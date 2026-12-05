@@ -43,7 +43,6 @@ export function createTypeIndex({ onSelect }: TypeIndexOptions) {
     return `<button class="type-button ${r.kind} ${present.has(r.id) ? "active" : ""}" data-type="${h(r.id)}" ${result?.field ? `data-field="${h(result.field.id)}"` : ""} title="${h(r.name)}"><span class="type-kind ${r.kind}">${r.kind[0].toUpperCase()}</span><span class="type-button-text"><span class="type-button-name">${name ? highlightMatch(r.name, name.indices) : h(r.name)}</span>${details}</span></button>`;
   }
 
-  const empty = '<div class="type-empty">No matching types</div>';
   function render(nextState = state) {
     state = nextState;
     const q = search.value.trim().toLowerCase();
@@ -71,7 +70,7 @@ export function createTypeIndex({ onSelect }: TypeIndexOptions) {
         : data.records.filter((r) => !r.anonymous);
       label.textContent = "ALL TYPES";
       list.setAttribute("aria-busy", "false");
-      results.set(records.length, (i) => row(records[i]), empty);
+      results.set(records.length, (i) => row(records[i]));
     }
     searchClient.search(q, showAnon);
   }
@@ -100,13 +99,10 @@ export function createTypeIndex({ onSelect }: TypeIndexOptions) {
           return;
         }
         label.textContent = `${filtered.length} RESULTS`;
-        results.setPages(
-          filtered.length,
-          (start, _end, paint) =>
-            filtered.read(start, (rows) =>
-              paint(rows.map((result) => row(result.record, result)).join("")),
-            ),
-          empty,
+        results.setPages(filtered.length, (start, _end, paint) =>
+          filtered.read(start, (rows) =>
+            paint(rows.map((result) => row(result.record, result)).join("")),
+          ),
         );
         list.setAttribute("aria-busy", "false");
       });

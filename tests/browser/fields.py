@@ -223,7 +223,7 @@ def run(url, chromium):
                 "heading", name="last_link"
             )
         ).to_be_visible()
-        inspector.get_by_role("tab", name="References").click()
+        inspector.get_by_role("tab", name="Field references").click()
         inspector.get_by_role("tab", name="Definition").click()
         expect(inspector_query).to_have_value(" STRUCT SHARED ")
         expect(inspector_rows).to_have_count(1)

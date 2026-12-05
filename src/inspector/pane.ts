@@ -57,7 +57,7 @@ export function createInspectorPane(
   }
 
   const detailTab = addTab("detail", "Definition");
-  const referencesTab = addTab("references", "References");
+  const referencesTab = addTab("references", "Field references");
   referencesTab.count.id = `${idPrefix}ref-count`;
   content.setAttribute("aria-labelledby", detailTab.button.id);
 
@@ -185,7 +185,7 @@ export function createInspectorPane(
         record.aliases.filter((alias) => alias !== record.name).join(", "),
       );
     summary.innerHTML = `${field ? "" : `<div class="selection-kind">${record.kind.toUpperCase()}</div>`}<h2 class="selection-title">${h(item.name)}</h2>${type ? `<div class="selection-type">${type}</div>` : ""}`;
-    referencesTab.count.textContent = refs.length ? String(refs.length) : "";
+    referencesTab.count.textContent = String(refs.length);
   }
 
   function renderContent(
@@ -206,8 +206,12 @@ export function createInspectorPane(
     }
     if (tab === "references") {
       const coverage = data.meta.referenceCoverage;
+      const coverageNotice =
+        coverage.parsed < coverage.total
+          ? `<p class="coverage">Analyzed ${coverage.parsed}/${coverage.total} files</p>`
+          : "";
       const key = `${data.meta.id}:${data.meta.commit}:${record.id}:${field?.id ?? ""}`;
-      content.innerHTML = `<p class="coverage">Analyzed ${coverage.parsed}/${coverage.total} files · ${refs.length} references<br>Direct field references (no read/write classification)</p>${references.render(refs, key) || '<p class="muted">No references in the analyzed files</p>'}`;
+      content.innerHTML = coverageNotice + references.render(refs, key);
     } else {
       content.innerHTML =
         extensionViews.get(tab)?.html ??
