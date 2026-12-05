@@ -322,7 +322,7 @@ $("#help").addEventListener("click", help);
 $("#about").addEventListener("click", () => {
   showInfo(
     "About",
-    `<p><strong>Struct Explorer</strong></p><dl><dt>Distribution</dt><dd>PLACEHOLDER</dd><dt>License</dt><dd><a href="${h(licenseUrl)}" target="_blank" rel="noopener">Unlicense</a></dd></dl><p><a href="licenses.txt" target="_blank" rel="noopener">Third-party licenses</a></p><p><a href="https://github.com/kieler/elkjs" target="_blank" rel="noopener">ELK source code</a> (EPL-2.0)</p>`,
+    `<p><strong>Struct Explorer</strong></p><dl><dt>Source code</dt><dd><a href="https://github.com/toratako/struct_explorer" target="_blank" rel="noopener">https://github.com/toratako/struct_explorer</a></dd><dt>License</dt><dd><a href="${h(licenseUrl)}" target="_blank" rel="noopener">Unlicense</a></dd></dl><p><a href="licenses.txt" target="_blank" rel="noopener">Third-party licenses</a></p><p><a href="https://github.com/kieler/elkjs" target="_blank" rel="noopener">ELK source code</a> (EPL-2.0)</p>`,
   );
 });
 $("#data-info").addEventListener("click", () => {
