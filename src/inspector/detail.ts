@@ -125,8 +125,8 @@ export function renderTypeDetail(
         ["FIELDS", record.fields.length || record.values?.length || 0],
       ])}
       ${memoryView(record, records, showReserved)}
-      ${sourceButton(record.location)}
-      ${record.kind === "enum" ? enumList(record.values) : ""}`;
+      ${record.kind === "enum" ? enumList(record.values) : ""}
+      ${sourceButton(record.location)}`;
 }
 
 export function renderFieldDetail(field: Field, records: RecordMap) {
