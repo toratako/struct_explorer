@@ -10,6 +10,7 @@ from urllib.parse import urlsplit
 from .preparation import validate_recipe
 
 LIST_KEYS = {
+    "source_link_exclude",
     "license_files",
     "headers",
     "translation_units",
@@ -61,6 +62,7 @@ DEFAULTS = {
     "source_url_template": None,
     "source_revision": None,
     "source_label": None,
+    "source_link_exclude": [],
     "compilation_database": None,
     "cache_dir": None,
     "allow_partial": False,
@@ -94,7 +96,7 @@ class Config:
     license_files: tuple[Path, ...]
     abi: Path | None
     abi_scopes: tuple[str, ...]
-    source_link: dict[str, str] | None
+    source_link: dict[str, str | list[str]] | None
     annotations: Path | None
     compilation_database: Path | None
     cache_dir: Path | None
@@ -116,9 +118,13 @@ class Config:
 def source_link_settings(values):
     template = values["source_url_template"]
     if template is None:
-        if values["source_revision"] is not None or values["source_label"] is not None:
+        if (
+            values["source_revision"] is not None
+            or values["source_label"] is not None
+            or values["source_link_exclude"]
+        ):
             raise ValueError(
-                "source_revision and source_label require source_url_template"
+                "source_revision, source_label and source_link_exclude require source_url_template"
             )
         return None
     expanded = template
@@ -140,6 +146,14 @@ def source_link_settings(values):
     for key in ("revision", "label"):
         if values[f"source_{key}"] is not None:
             link[key] = values[f"source_{key}"]
+    if values["source_link_exclude"]:
+        for pattern in values["source_link_exclude"]:
+            path = pattern.removesuffix("/**")
+            if not path or any(c in path for c in "*?[]\\"):
+                raise ValueError(
+                    "source_link_exclude entries must be file paths or directory/**"
+                )
+        link["exclude"] = values["source_link_exclude"]
     return link
 
 
@@ -206,6 +220,7 @@ def resolve_config(overrides, configured=None, config_directory=None):
     ):
         values["reference_globs"] = ["**/*"]
     for key in (
+        "source_link_exclude",
         "source_globs",
         "exclude_globs",
         "header_globs",

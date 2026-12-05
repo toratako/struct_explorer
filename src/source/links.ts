@@ -1,5 +1,12 @@
 import type { SourceLink } from "../types.ts";
 
+function excluded(file: string, pattern: string) {
+  // Exclusions name a file or a complete directory subtree.
+  return pattern.endsWith("/**")
+    ? file.startsWith(pattern.slice(0, -2))
+    : file === pattern;
+}
+
 export function externalSourceLink(
   config: SourceLink | undefined,
   commit: string,
@@ -9,7 +16,8 @@ export function externalSourceLink(
   if (
     !config ||
     typeof config.urlTemplate !== "string" ||
-    file.startsWith("@build/")
+    file.startsWith("@build/") ||
+    config.exclude?.some((pattern) => excluded(file, pattern))
   )
     return null;
   const revision = config.revision ?? commit;

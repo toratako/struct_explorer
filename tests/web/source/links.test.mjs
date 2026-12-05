@@ -2,6 +2,35 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { externalSourceLink } from "../../../src/source/links.ts";
 
+test("source exclusions hide generated files without hiding neighboring source paths", () => {
+  const config = {
+    urlTemplate: "https://sources.example.org/{revision}/{path}#L{line}",
+    exclude: ["out/generated/**", "include/generated.h"],
+  };
+  for (const file of [
+    "out/generated/node.h",
+    "out/generated/nested/node.h",
+    "include/generated.h",
+    "@build/node.h",
+  ])
+    assert.equal(externalSourceLink(config, "abc", file, 1), null, file);
+  for (const file of [
+    "out/generated-other/node.h",
+    "src/out/generated/node.h",
+    "include/generated.hpp",
+    "include/node.h",
+  ])
+    assert.ok(externalSourceLink(config, "abc", file, 1), file);
+  assert.ok(
+    externalSourceLink(
+      { ...config, exclude: [] },
+      "abc",
+      "include/generated.h",
+      1,
+    ),
+  );
+});
+
 test("source templates support different hosts, public revisions and encoded paths", () => {
   assert.deepEqual(
     externalSourceLink(

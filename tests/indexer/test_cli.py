@@ -492,9 +492,12 @@ class CliTests(unittest.TestCase):
             source_url_template="https://code.example.org/repo/-/blob/{revision}/{path}#L{line}",
             source_revision="public/v1",
             source_label="Browse code",
+            source_link_exclude=["api/model.h", "out/generated/**"],
         )
         self.path.write_text(json.dumps(self.config))
-        self.result(self.cli("--config", str(self.path), "--json"))
+        _, data = self.result(self.cli("--config", str(self.path), "--json"))
+        self.assertIn("api/model.h", data["sources"])
+        self.assertTrue(any(record["name"] == "Node" for record in data["records"]))
         path = self.base / "result/manifest.json"
         entry = json.loads(path.read_text())["datasets"][0]
         self.assertEqual(
@@ -503,6 +506,7 @@ class CliTests(unittest.TestCase):
                 "urlTemplate": self.config["source_url_template"],
                 "revision": "public/v1",
                 "label": "Browse code",
+                "exclude": ["api/model.h", "out/generated/**"],
             },
         )
         self.result(
@@ -525,10 +529,12 @@ class CliTests(unittest.TestCase):
                 "urlTemplate": "https://src.example.org/{path}?rev={revision}",
                 "revision": "main",
                 "label": "Read source",
+                "exclude": ["api/model.h", "out/generated/**"],
             },
         )
         for key in ("source_url_template", "source_revision", "source_label"):
             self.config[key] = None
+        self.config["source_link_exclude"] = []
         self.path.write_text(json.dumps(self.config))
         self.result(self.cli("--config", str(self.path), "--json"))
         self.assertNotIn("sourceLink", json.loads(path.read_text())["datasets"][0])
@@ -537,6 +543,15 @@ class CliTests(unittest.TestCase):
         for changes in [
             {"source_revision": "main"},
             {"source_label": "Source"},
+            {"source_link_exclude": ["build/**"]},
+            {
+                "source_url_template": "https://example.org/{path}",
+                "source_link_exclude": ["../build/**"],
+            },
+            {
+                "source_url_template": "https://example.org/{path}",
+                "source_link_exclude": ["src/*.h"],
+            },
             {"source_url_template": "javascript:alert('{path}')"},
             {"source_url_template": "https://example.org/{unknown}/{path}"},
             {"source_url_template": "https://example.org/no-path"},

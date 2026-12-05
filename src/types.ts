@@ -105,6 +105,7 @@ export interface SourceLink {
   urlTemplate: string;
   revision?: string;
   label?: string;
+  exclude?: string[];
 }
 
 export interface DatasetEntry {

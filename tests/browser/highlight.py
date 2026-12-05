@@ -1,6 +1,10 @@
 """Source highlighting, lazy loading, fallback and async dialog regressions."""
 
+import json
 import re
+import shutil
+import tempfile
+from pathlib import Path
 from urllib.parse import urlsplit
 
 from playwright.sync_api import expect
@@ -14,6 +18,7 @@ from tests.browser.support import (
 )
 from tests.browser.support.actions import open_type, select_dataset
 from tests.browser.support.assertions import contrast_check
+from tests.browser.support.fixtures import fixture_directory
 
 HIGHLIGHT = re.compile(
     r"/(?:assets/highlight-[^/]+\.js|src/source/highlight\.ts)(?:\?|$)"
@@ -98,6 +103,35 @@ def run(url, chromium):
             urlsplit(request).netloc == urlsplit(url).netloc for request in requests
         )
         page.close()
+
+        # An excluded source remains readable, and switching datasets restores
+        # the external link when the same path is not excluded there.
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / "data"
+            shutil.copytree(fixture_directory(), output)
+            manifest_path = output / "manifest.json"
+            manifest = json.loads(manifest_path.read_text())
+            current = next(
+                entry for entry in manifest["datasets"] if entry["id"] == "fixture-v2"
+            )
+            current["sourceLink"]["exclude"] = [source]
+            manifest_path.write_text(json.dumps(manifest))
+            page = browser.new_page()
+            page.on("pageerror", lambda error: errors.append(str(error)))
+            open_app(page, url, fixture_output=output)
+            open_type(page, "document_t")
+            excluded_source = open_source(page)
+            expect(page.locator("#source-external")).to_be_hidden()
+            assert page.locator("#source-external").get_attribute("href") is None
+            assert rendered_lines(page) == source_snapshot(
+                "fixture-v2", excluded_source
+            )
+            page.keyboard.press("Escape")
+            select_dataset(page, "fixture-v1")
+            open_type(page, "document_t")
+            open_source(page)
+            expect(page.locator("#source-external")).to_be_visible()
+            page.close()
 
         # Plain source is available even if the optional bundle cannot load.
         page = browser.new_page()
