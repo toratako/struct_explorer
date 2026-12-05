@@ -3,6 +3,7 @@
   "label": "tmux 3.8",
   "clang_args": [],
   "source_url_template": "https://github.com/tmux/tmux/blob/{revision}/{path}#L{line}",
+  "source_link_exclude": ["build/**"],
   "license": "COPYING",
   "header_globs": ["*.h"],
   "exclude_globs": ["regress/**", "tools/**"],

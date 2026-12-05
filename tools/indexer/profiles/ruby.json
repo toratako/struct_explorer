@@ -6,6 +6,23 @@
   "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
   "license": "COPYING",
   "source_url_template": "https://github.com/ruby/ruby/blob/{revision}/{path}#L{line}",
+  "source_link_exclude": [
+    "enc/jis/props.h",
+    "enc/trans/iso2022.c",
+    "enc/trans/utf8_mac.c",
+    "ext/ripper/eventids1.h",
+    "ext/ripper/ripper.c",
+    "ext/ripper/ripper_init.c",
+    "id.c",
+    "id.h",
+    "lex.c",
+    "parse.c",
+    "parse.h",
+    "prism/api_node.c",
+    "prism/ast.h",
+    "prism/diagnostic.c",
+    "prism/diagnostic.h"
+  ],
   "header_globs": [
     "*.h",
     "include/**/*.h",

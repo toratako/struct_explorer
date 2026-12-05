@@ -4,6 +4,11 @@
   "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
   "license": "COPYING",
   "source_url_template": "https://git.netfilter.org/nftables/tree/{path}?id={revision}#n{line}",
+  "source_link_exclude": [
+    "src/parser_bison.c",
+    "src/parser_bison.h",
+    "src/scanner.c"
+  ],
   "build": {
     "directory": ".",
     "commands": [

@@ -4,6 +4,7 @@
   "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
   "license": "llvm/LICENSE.TXT",
   "source_url_template": "https://github.com/llvm/llvm-project/blob/{revision}/{path}#L{line}",
+  "source_link_exclude": ["build/**"],
   "compilation_database": "build/compile_commands.selected.json",
   "source_globs": [
     "llvm/include/**",

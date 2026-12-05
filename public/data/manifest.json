@@ -37,7 +37,10 @@
       "license": "aws-lc/LICENSE.txt",
       "sourceLink": {
         "urlTemplate": "https://github.com/aws/aws-lc/blob/{revision}/{path}#L{line}",
-        "revision": "4378134b6206a0a0fa62f31367d0729ca0780e4c"
+        "revision": "4378134b6206a0a0fa62f31367d0729ca0780e4c",
+        "exclude": [
+          "build/**"
+        ]
       }
     },
     {
@@ -47,7 +50,45 @@
       "license": "bash/LICENSE.txt",
       "sourceLink": {
         "urlTemplate": "https://git.savannah.gnu.org/cgit/bash.git/tree/{path}?id={revision}#n{line}",
-        "revision": "b8c60bc9ca365f8261fa97900b6fa939f6ebc303"
+        "revision": "b8c60bc9ca365f8261fa97900b6fa939f6ebc303",
+        "exclude": [
+          "builtins/alias.c",
+          "builtins/bind.c",
+          "builtins/break.c",
+          "builtins/builtin.c",
+          "builtins/caller.c",
+          "builtins/cd.c",
+          "builtins/command.c",
+          "builtins/complete.c",
+          "builtins/declare.c",
+          "builtins/echo.c",
+          "builtins/enable.c",
+          "builtins/exit.c",
+          "builtins/fc.c",
+          "builtins/fg_bg.c",
+          "builtins/getopts.c",
+          "builtins/hash.c",
+          "builtins/help.c",
+          "builtins/history.c",
+          "builtins/jobs.c",
+          "builtins/kill.c",
+          "builtins/let.c",
+          "builtins/mapfile.c",
+          "builtins/printf.c",
+          "builtins/pushd.c",
+          "builtins/read.c",
+          "builtins/return.c",
+          "builtins/set.c",
+          "builtins/setattr.c",
+          "builtins/shift.c",
+          "builtins/shopt.c",
+          "builtins/source.c",
+          "builtins/trap.c",
+          "builtins/type.c",
+          "builtins/ulimit.c",
+          "builtins/umask.c",
+          "builtins/wait.c"
+        ]
       }
     },
     {
@@ -67,7 +108,10 @@
       "license": "busybox/LICENSE.txt",
       "sourceLink": {
         "urlTemplate": "https://github.com/mirror/busybox/blob/{revision}/{path}#L{line}",
-        "revision": "fc71374dfccd46448c62947269a35f1420d7ee28"
+        "revision": "fc71374dfccd46448c62947269a35f1420d7ee28",
+        "exclude": [
+          "include/common_bufsiz.h"
+        ]
       }
     },
     {
@@ -95,7 +139,11 @@
       "path": "chromium/index.json.gz",
       "license": "chromium/LICENSE.txt",
       "sourceLink": {
-        "urlTemplate": "https://chromium.googlesource.com/chromium/src/+/{revision}/{path}#{line}"
+        "urlTemplate": "https://chromium.googlesource.com/chromium/src/+/{revision}/{path}#{line}",
+        "exclude": [
+          "media/cdm/api/**",
+          "out/struct-explorer/**"
+        ]
       },
       "viewerIndex": "viewer-256204208e0db2fdfb4f.json.gz"
     },
@@ -146,7 +194,10 @@
       "license": "dpdk/LICENSE.txt",
       "sourceLink": {
         "urlTemplate": "https://github.com/DPDK/dpdk/blob/{revision}/{path}#L{line}",
-        "revision": "b848f8e183a39e53d21c9041b7dd251114cf2860"
+        "revision": "b848f8e183a39e53d21c9041b7dd251114cf2860",
+        "exclude": [
+          "build/**"
+        ]
       }
     },
     {
@@ -156,7 +207,15 @@
       "license": "drgn/LICENSE.txt",
       "sourceLink": {
         "urlTemplate": "https://github.com/osandov/drgn/blob/{revision}/{path}#L{line}",
-        "revision": "1bc2cc580e75bb09d95550ac7179432ef7f8810b"
+        "revision": "1bc2cc580e75bb09d95550ac7179432ef7f8810b",
+        "exclude": [
+          "libdrgn/arch_aarch64_defs.inc",
+          "libdrgn/arch_arm_defs.inc",
+          "libdrgn/arch_ppc64_defs.inc",
+          "libdrgn/arch_s390x_defs.inc",
+          "libdrgn/arch_x86_64_defs.inc",
+          "libdrgn/elf_sections.h"
+        ]
       }
     },
     {
@@ -195,7 +254,10 @@
       "path": "firefox/index.json.gz",
       "license": "firefox/LICENSE.txt",
       "sourceLink": {
-        "urlTemplate": "https://github.com/mozilla-firefox/firefox/blob/{revision}/{path}#L{line}"
+        "urlTemplate": "https://github.com/mozilla-firefox/firefox/blob/{revision}/{path}#L{line}",
+        "exclude": [
+          "obj-x86_64-pc-linux-gnu/**"
+        ]
       },
       "viewerIndex": "viewer-a5fbc1b9f75adef9f27c.json.gz"
     },
@@ -206,7 +268,10 @@
       "license": "freebsd/LICENSE.txt",
       "sourceLink": {
         "urlTemplate": "https://github.com/freebsd/freebsd-src/blob/{revision}/{path}#L{line}",
-        "revision": "3eb35a58c777061124012cd868fda7e47771c022"
+        "revision": "3eb35a58c777061124012cd868fda7e47771c022",
+        "exclude": [
+          "analysis-include/**"
+        ]
       }
     },
     {
@@ -226,7 +291,10 @@
       "license": "gcc/LICENSE.txt",
       "sourceLink": {
         "urlTemplate": "https://github.com/gcc-mirror/gcc/blob/{revision}/{path}#L{line}",
-        "revision": "78d4ac73dd391005b895a6148cd9831e28e1208b"
+        "revision": "78d4ac73dd391005b895a6148cd9831e28e1208b",
+        "exclude": [
+          "build/**"
+        ]
       }
     },
     {
@@ -236,7 +304,11 @@
       "license": "git/LICENSE.txt",
       "sourceLink": {
         "urlTemplate": "https://github.com/git/git/blob/{revision}/{path}#L{line}",
-        "revision": "03b41523c576f26ad34085378717a0c1b287470f"
+        "revision": "03b41523c576f26ad34085378717a0c1b287470f",
+        "exclude": [
+          "command-list.h",
+          "sha1collisiondetection/**"
+        ]
       }
     },
     {
@@ -246,7 +318,10 @@
       "license": "glibc/LICENSE.txt",
       "sourceLink": {
         "urlTemplate": "https://sourceware.org/git/?p=glibc.git;a=blob;f={path};hb={revision}#l{line}",
-        "revision": "c3a3a9808ad3ab4a3336836833f83288b672ccbf"
+        "revision": "c3a3a9808ad3ab4a3336836833f83288b672ccbf",
+        "exclude": [
+          "build/**"
+        ]
       }
     },
     {
@@ -255,7 +330,10 @@
       "path": "binutils-gdb/index.json.gz",
       "license": "binutils-gdb/LICENSE.txt",
       "sourceLink": {
-        "urlTemplate": "https://sourceware.org/git/?p=binutils-gdb.git;a=blob;f={path};hb={revision}#l{line}"
+        "urlTemplate": "https://sourceware.org/git/?p=binutils-gdb.git;a=blob;f={path};hb={revision}#l{line}",
+        "exclude": [
+          "build/**"
+        ]
       }
     },
     {
@@ -275,7 +353,10 @@
       "license": "gstreamer/LICENSE.txt",
       "sourceLink": {
         "urlTemplate": "https://gitlab.freedesktop.org/gstreamer/gstreamer/-/blob/{revision}/{path}#L{line}",
-        "revision": "3ced45da096032bdac8e0922faa492a079c3180e"
+        "revision": "3ced45da096032bdac8e0922faa492a079c3180e",
+        "exclude": [
+          "build/**"
+        ]
       }
     },
     {
@@ -285,7 +366,10 @@
       "license": "gtk/LICENSE.txt",
       "sourceLink": {
         "urlTemplate": "https://github.com/GNOME/gtk/blob/{revision}/{path}#L{line}",
-        "revision": "2938ffc815387baf7c7894dfe6e345fa35761eaf"
+        "revision": "2938ffc815387baf7c7894dfe6e345fa35761eaf",
+        "exclude": [
+          "build/**"
+        ]
       }
     },
     {
@@ -345,7 +429,10 @@
       "license": "jemalloc/LICENSE.txt",
       "sourceLink": {
         "urlTemplate": "https://github.com/jemalloc/jemalloc/blob/{revision}/{path}#L{line}",
-        "revision": "7a34f18502e7b222724097cdcd499b437d189acc"
+        "revision": "7a34f18502e7b222724097cdcd499b437d189acc",
+        "exclude": [
+          "include/jemalloc/jemalloc.h"
+        ]
       }
     },
     {
@@ -404,7 +491,11 @@
       "license": "libseccomp/LICENSE.txt",
       "sourceLink": {
         "urlTemplate": "https://github.com/seccomp/libseccomp/blob/{revision}/{path}#L{line}",
-        "revision": "72d90906ebcc6a2706868d58404e10a3086ed142"
+        "revision": "72d90906ebcc6a2706868d58404e10a3086ed142",
+        "exclude": [
+          "include/seccomp.h",
+          "src/syscalls.perf.c"
+        ]
       }
     },
     {
@@ -454,7 +545,10 @@
       "license": "linux-x86/LICENSE.txt",
       "sourceLink": {
         "urlTemplate": "https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git/tree/{path}?id={revision}#n{line}",
-        "revision": "c75c928bb4af01748aa107d9fb254e7ac79c49a9"
+        "revision": "c75c928bb4af01748aa107d9fb254e7ac79c49a9",
+        "exclude": [
+          "out/struct-exp/**"
+        ]
       }
     },
     {
@@ -464,7 +558,10 @@
       "license": "llvm/LICENSE.txt",
       "sourceLink": {
         "urlTemplate": "https://github.com/llvm/llvm-project/blob/{revision}/{path}#L{line}",
-        "revision": "6532c21545b74e8dbc62183785d397da73e2442e"
+        "revision": "6532c21545b74e8dbc62183785d397da73e2442e",
+        "exclude": [
+          "build/**"
+        ]
       },
       "viewerIndex": "viewer-38de8cf862978bb4ff7b.json.gz"
     },
@@ -485,7 +582,10 @@
       "license": "mariadb/LICENSE.txt",
       "sourceLink": {
         "urlTemplate": "https://github.com/MariaDB/server/blob/{revision}/{path}#L{line}",
-        "revision": "8d58226507635114bf4547ce4e10a61f3e578c00"
+        "revision": "8d58226507635114bf4547ce4e10a61f3e578c00",
+        "exclude": [
+          "build/**"
+        ]
       }
     },
     {
@@ -515,7 +615,10 @@
       "license": "mesa/LICENSE.txt",
       "sourceLink": {
         "urlTemplate": "https://gitlab.freedesktop.org/mesa/mesa/-/blob/{revision}/{path}#L{line}",
-        "revision": "fec8830e9c94b1d67f3d8469467d5529fb2978cd"
+        "revision": "fec8830e9c94b1d67f3d8469467d5529fb2978cd",
+        "exclude": [
+          "build/**"
+        ]
       }
     },
     {
@@ -535,7 +638,10 @@
       "license": "msquic/LICENSE.txt",
       "sourceLink": {
         "urlTemplate": "https://github.com/microsoft/msquic/blob/{revision}/{path}#L{line}",
-        "revision": "4504c53564948c8075d6854a08c77e574c5cd3f9"
+        "revision": "4504c53564948c8075d6854a08c77e574c5cd3f9",
+        "exclude": [
+          "build/**"
+        ]
       }
     },
     {
@@ -545,7 +651,10 @@
       "license": "musl/LICENSE.txt",
       "sourceLink": {
         "urlTemplate": "https://git.musl-libc.org/cgit/musl/tree/{path}?id={revision}#n{line}",
-        "revision": "9fa28ece75d8a2191de7c5bb53bed224c5947417"
+        "revision": "9fa28ece75d8a2191de7c5bb53bed224c5947417",
+        "exclude": [
+          "build/**"
+        ]
       }
     },
     {
@@ -555,7 +664,16 @@
       "license": "nasm/LICENSE.txt",
       "sourceLink": {
         "urlTemplate": "https://github.com/netwide-assembler/nasm/blob/{revision}/{path}#L{line}",
-        "revision": "4a56d66ed9626d5a3ded5414c9d8b7f1a48ce065"
+        "revision": "4a56d66ed9626d5a3ded5414c9d8b7f1a48ce065",
+        "exclude": [
+          "asm/directiv.h",
+          "asm/pptok.h",
+          "asm/tokhash.c",
+          "include/warnings.h",
+          "x86/iflaggen.h",
+          "x86/insnsi.h",
+          "x86/regs.h"
+        ]
       }
     },
     {
@@ -565,7 +683,12 @@
       "license": "nftables/LICENSE.txt",
       "sourceLink": {
         "urlTemplate": "https://git.netfilter.org/nftables/tree/{path}?id={revision}#n{line}",
-        "revision": "8c2f60661c9e8e85869f82db25961b45a8d07554"
+        "revision": "8c2f60661c9e8e85869f82db25961b45a8d07554",
+        "exclude": [
+          "src/parser_bison.c",
+          "src/parser_bison.h",
+          "src/scanner.c"
+        ]
       }
     },
     {
@@ -645,7 +768,10 @@
       "license": "openssl/LICENSE.txt",
       "sourceLink": {
         "urlTemplate": "https://github.com/openssl/openssl/blob/{revision}/{path}#L{line}",
-        "revision": "e6d19b7ea82019f3b12f1dc6c291e4d7bda36e39"
+        "revision": "e6d19b7ea82019f3b12f1dc6c291e4d7bda36e39",
+        "exclude": [
+          "build/**"
+        ]
       }
     },
     {
@@ -655,7 +781,45 @@
       "license": "perl/LICENSE.txt",
       "sourceLink": {
         "urlTemplate": "https://github.com/Perl/perl5/blob/{revision}/{path}#L{line}",
-        "revision": "e634cc838fb1785dfafb5d13b52807ea16b5c52c"
+        "revision": "e634cc838fb1785dfafb5d13b52807ea16b5c52c",
+        "exclude": [
+          "cpan/Compress-Raw-Bzip2/Bzip2.c",
+          "cpan/Compress-Raw-Bzip2/bzlib.h",
+          "cpan/Compress-Raw-Bzip2/bzlib_private.h",
+          "cpan/Compress-Raw-Zlib/Zlib.c",
+          "cpan/Compress-Raw-Zlib/deflate.c",
+          "cpan/Compress-Raw-Zlib/trees.c",
+          "cpan/Digest-MD5/MD5.c",
+          "cpan/Filter-Util-Call/Call.c",
+          "cpan/Scalar-List-Utils/ListUtil.c",
+          "cpan/Socket/const-c.inc",
+          "cpan/Sys-Syslog/const-c.inc",
+          "dist/Data-Dumper/Dumper.c",
+          "dist/Devel-PPPort/RealPPPort.c",
+          "dist/PathTools/Cwd.c",
+          "dist/Storable/Storable.c",
+          "dist/Unicode-Normalize/Normalize.c",
+          "dist/Unicode-Normalize/unfcmp.h",
+          "ext/B/B.c",
+          "ext/B/const-c.inc",
+          "ext/Fcntl/const-c.inc",
+          "ext/File-DosGlob/DosGlob.c",
+          "ext/File-Glob/Glob.c",
+          "ext/File-Glob/const-c.inc",
+          "ext/GDBM_File/GDBM_File.c",
+          "ext/GDBM_File/const-c.inc",
+          "ext/Hash-Util-FieldHash/FieldHash.c",
+          "ext/I18N-Langinfo/const-c.inc",
+          "ext/NDBM_File/NDBM_File.c",
+          "ext/ODBM_File/ODBM_File.c",
+          "ext/Opcode/Opcode.c",
+          "ext/POSIX/const-c.inc",
+          "ext/PerlIO-encoding/encoding.c",
+          "ext/PerlIO-mmap/mmap.c",
+          "ext/PerlIO-via/via.c",
+          "ext/SDBM_File/SDBM_File.c",
+          "ext/re/re_comp.c"
+        ]
       }
     },
     {
@@ -665,7 +829,28 @@
       "license": "php/LICENSE.txt",
       "sourceLink": {
         "urlTemplate": "https://github.com/php/php-src/blob/{revision}/{path}#L{line}",
-        "revision": "8aaada3f9605d81a38b8240f93c7389dfbc77ef9"
+        "revision": "8aaada3f9605d81a38b8240f93c7389dfbc77ef9",
+        "exclude": [
+          "Zend/zend_ini_parser.c",
+          "Zend/zend_ini_parser.h",
+          "Zend/zend_ini_scanner.c",
+          "Zend/zend_ini_scanner_defs.h",
+          "Zend/zend_language_parser.c",
+          "Zend/zend_language_parser.h",
+          "Zend/zend_language_scanner.c",
+          "Zend/zend_language_scanner_defs.h",
+          "ext/json/json_parser.tab.c",
+          "ext/json/json_parser.tab.h",
+          "ext/json/json_scanner.c",
+          "ext/json/php_json_scanner_defs.h",
+          "ext/pdo/pdo_sql_parser.c",
+          "ext/pdo_sqlite/sqlite_sql_parser.c",
+          "ext/standard/url_scanner_ex.c",
+          "ext/standard/var_unserializer.c",
+          "sapi/phpdbg/phpdbg_lexer.c",
+          "sapi/phpdbg/phpdbg_parser.c",
+          "sapi/phpdbg/phpdbg_parser.h"
+        ]
       }
     },
     {
@@ -684,7 +869,10 @@
       "license": "pipewire/LICENSE.txt",
       "sourceLink": {
         "urlTemplate": "https://gitlab.freedesktop.org/pipewire/pipewire/-/blob/{revision}/{path}#L{line}",
-        "revision": "d3069f761fe7d6e54980d55d59de22ce8cdf6bb4"
+        "revision": "d3069f761fe7d6e54980d55d59de22ce8cdf6bb4",
+        "exclude": [
+          "build/**"
+        ]
       }
     },
     {
@@ -694,7 +882,10 @@
       "license": "postgres/LICENSE.txt",
       "sourceLink": {
         "urlTemplate": "https://github.com/postgres/postgres/blob/{revision}/{path}#L{line}",
-        "revision": "5c839a2a08b9b87a349be97371fac6c5a2873b10"
+        "revision": "5c839a2a08b9b87a349be97371fac6c5a2873b10",
+        "exclude": [
+          "build/**"
+        ]
       }
     },
     {
@@ -704,7 +895,10 @@
       "license": "pulseaudio/LICENSE.txt",
       "sourceLink": {
         "urlTemplate": "https://gitlab.freedesktop.org/pulseaudio/pulseaudio/-/blob/{revision}/{path}#L{line}",
-        "revision": "1f020889c9aa44ea0f63d7222e8c2b62c3f45f68"
+        "revision": "1f020889c9aa44ea0f63d7222e8c2b62c3f45f68",
+        "exclude": [
+          "build/**"
+        ]
       }
     },
     {
@@ -714,7 +908,10 @@
       "license": "qemu/LICENSE.txt",
       "sourceLink": {
         "urlTemplate": "https://github.com/qemu/qemu/blob/{revision}/{path}#L{line}",
-        "revision": "d82d183997549b1c62836a19621dad1cb48fbaf5"
+        "revision": "d82d183997549b1c62836a19621dad1cb48fbaf5",
+        "exclude": [
+          "build/**"
+        ]
       }
     },
     {
@@ -744,7 +941,10 @@
       "license": "reactos/LICENSE.txt",
       "sourceLink": {
         "urlTemplate": "https://github.com/reactos/reactos/blob/{revision}/{path}#L{line}",
-        "revision": "822e8647792a2c43f033e3e00ed273d59f163c7b"
+        "revision": "822e8647792a2c43f033e3e00ed273d59f163c7b",
+        "exclude": [
+          "build-reference/**"
+        ]
       },
       "viewerIndex": "viewer-e4e84375141879274385.json.gz"
     },
@@ -775,7 +975,24 @@
       "license": "ruby/LICENSE.txt",
       "sourceLink": {
         "urlTemplate": "https://github.com/ruby/ruby/blob/{revision}/{path}#L{line}",
-        "revision": "a704b7cd95a42cc0cf5f307137bf3aac0285b915"
+        "revision": "a704b7cd95a42cc0cf5f307137bf3aac0285b915",
+        "exclude": [
+          "enc/jis/props.h",
+          "enc/trans/iso2022.c",
+          "enc/trans/utf8_mac.c",
+          "ext/ripper/eventids1.h",
+          "ext/ripper/ripper.c",
+          "ext/ripper/ripper_init.c",
+          "id.c",
+          "id.h",
+          "lex.c",
+          "parse.c",
+          "parse.h",
+          "prism/api_node.c",
+          "prism/ast.h",
+          "prism/diagnostic.c",
+          "prism/diagnostic.h"
+        ]
       }
     },
     {
@@ -795,7 +1012,10 @@
       "license": "sel4/LICENSE.txt",
       "sourceLink": {
         "urlTemplate": "https://github.com/seL4/seL4/blob/{revision}/{path}#L{line}",
-        "revision": "62e345c240a15671484530b4e6e069ce266c28d7"
+        "revision": "62e345c240a15671484530b4e6e069ce266c28d7",
+        "exclude": [
+          "build/**"
+        ]
       }
     },
     {
@@ -805,7 +1025,11 @@
       "license": "sqlite/LICENSE.txt",
       "sourceLink": {
         "urlTemplate": "https://github.com/sqlite/sqlite/blob/{revision}/{path}#L{line}",
-        "revision": "57520227c95396ce39ba6ecaac8d475b78dd3964"
+        "revision": "57520227c95396ce39ba6ecaac8d475b78dd3964",
+        "exclude": [
+          "parse.c",
+          "sqlite3.h"
+        ]
       }
     },
     {
@@ -835,7 +1059,10 @@
       "license": "systemd/LICENSE.txt",
       "sourceLink": {
         "urlTemplate": "https://github.com/systemd/systemd/blob/{revision}/{path}#L{line}",
-        "revision": "63511d7283d7d0e2a2fc28075481afaf1a7be8f5"
+        "revision": "63511d7283d7d0e2a2fc28075481afaf1a7be8f5",
+        "exclude": [
+          "build-clang/**"
+        ]
       }
     },
     {
@@ -887,7 +1114,10 @@
       "license": "tmux/LICENSE.txt",
       "sourceLink": {
         "urlTemplate": "https://github.com/tmux/tmux/blob/{revision}/{path}#L{line}",
-        "revision": "7f2a35ad3321f9ba57a1062ca73b1f3ff26aca53"
+        "revision": "7f2a35ad3321f9ba57a1062ca73b1f3ff26aca53",
+        "exclude": [
+          "build/**"
+        ]
       }
     },
     {
@@ -917,7 +1147,10 @@
       "license": "u-boot/LICENSE.txt",
       "sourceLink": {
         "urlTemplate": "https://github.com/u-boot/u-boot/blob/{revision}/{path}#L{line}",
-        "revision": "5508406582f6f7120dce0c4b3059819a41788db2"
+        "revision": "5508406582f6f7120dce0c4b3059819a41788db2",
+        "exclude": [
+          "out/struct-exp/**"
+        ]
       }
     },
     {
@@ -947,7 +1180,10 @@
       "license": "v8/LICENSE.txt",
       "sourceLink": {
         "urlTemplate": "https://chromium.googlesource.com/v8/v8/+/{revision}/{path}#{line}",
-        "revision": "9da9adf9fb7342ca8aeb403a4bdbe1c1d18d399d"
+        "revision": "9da9adf9fb7342ca8aeb403a4bdbe1c1d18d399d",
+        "exclude": [
+          "out/struct-explorer/**"
+        ]
       }
     },
     {
@@ -967,7 +1203,34 @@
       "license": "varnish-cache/LICENSE.txt",
       "sourceLink": {
         "urlTemplate": "https://github.com/varnishcache/varnish-cache/blob/{revision}/{path}#L{line}",
-        "revision": "71d4d75665f4d1949f7eeca28092a12df7037f3a"
+        "revision": "71d4d75665f4d1949f7eeca28092a12df7037f3a",
+        "exclude": [
+          "bin/varnishd/vhp_hufdec.h",
+          "include/tbl/vrt_stv_var.h",
+          "include/vcl.h",
+          "lib/libvsc/VSC_lck.h",
+          "lib/libvsc/VSC_main.h",
+          "lib/libvsc/VSC_mempool.h",
+          "lib/libvsc/VSC_mgt.h",
+          "lib/libvsc/VSC_sma.h",
+          "lib/libvsc/VSC_smf.h",
+          "lib/libvsc/VSC_smu.h",
+          "lib/libvsc/VSC_vbe.h",
+          "lib/libvsc/VSC_vcp.h",
+          "lib/libvsc/VSC_waiter.h",
+          "vmod/vcc_blob_if.c",
+          "vmod/vcc_cookie_if.c",
+          "vmod/vcc_directors_if.c",
+          "vmod/vcc_directors_if.h",
+          "vmod/vcc_h2_if.c",
+          "vmod/vcc_h2_if.h",
+          "vmod/vcc_proxy_if.c",
+          "vmod/vcc_purge_if.c",
+          "vmod/vcc_std_if.c",
+          "vmod/vcc_std_if.h",
+          "vmod/vcc_unix_if.c",
+          "vmod/vcc_vtc_if.c"
+        ]
       }
     },
     {
@@ -977,7 +1240,12 @@
       "license": "vim/LICENSE.txt",
       "sourceLink": {
         "urlTemplate": "https://github.com/vim/vim/blob/{revision}/{path}#L{line}",
-        "revision": "816b2a05e6b8235a002fff719ea91e0f532a50f6"
+        "revision": "816b2a05e6b8235a002fff719ea91e0f532a50f6",
+        "exclude": [
+          "src/auto/gui_gtk_gresources.c",
+          "src/auto/wayland/ext-data-control-v1.h",
+          "src/auto/wayland/wlr-data-control-unstable-v1.h"
+        ]
       }
     },
     {
@@ -987,7 +1255,10 @@
       "license": "virtualbox/LICENSE.txt",
       "sourceLink": {
         "urlTemplate": "https://github.com/VirtualBox/virtualbox/blob/{revision}/{path}#L{line}",
-        "revision": "1a6d24cb4a45f57aabfbad86811553e004f060f7"
+        "revision": "1a6d24cb4a45f57aabfbad86811553e004f060f7",
+        "exclude": [
+          "out/**"
+        ]
       }
     },
     {
@@ -997,7 +1268,10 @@
       "license": "wayland/LICENSE.txt",
       "sourceLink": {
         "urlTemplate": "https://gitlab.freedesktop.org/wayland/wayland/-/blob/{revision}/{path}#L{line}",
-        "revision": "87cc8a8728a923fc57938faa81ba0e74f34ecdc7"
+        "revision": "87cc8a8728a923fc57938faa81ba0e74f34ecdc7",
+        "exclude": [
+          "build/**"
+        ]
       }
     },
     {
@@ -1006,7 +1280,10 @@
       "path": "webkit/index.json.gz",
       "license": "webkit/LICENSE.txt",
       "sourceLink": {
-        "urlTemplate": "https://github.com/WebKit/WebKit/blob/{revision}/{path}#L{line}"
+        "urlTemplate": "https://github.com/WebKit/WebKit/blob/{revision}/{path}#L{line}",
+        "exclude": [
+          "build-gtk/**"
+        ]
       },
       "viewerIndex": "viewer-a983a8aa16397ff19c68.json.gz"
     },
@@ -1017,7 +1294,570 @@
       "license": "wine/LICENSE.txt",
       "sourceLink": {
         "urlTemplate": "https://github.com/wine-mirror/wine/blob/{revision}/{path}#L{line}",
-        "revision": "6a4bd25bb98dd0a840bef4a5ee8e8f4e07f3a987"
+        "revision": "6a4bd25bb98dd0a840bef4a5ee8e8f4e07f3a987",
+        "exclude": [
+          "analysis-include/**",
+          "dlls/actxprxy/actxprxy_activscp.h",
+          "dlls/actxprxy/actxprxy_comcat.h",
+          "dlls/actxprxy/actxprxy_docobj.h",
+          "dlls/actxprxy/actxprxy_hlink.h",
+          "dlls/actxprxy/actxprxy_htiface.h",
+          "dlls/actxprxy/actxprxy_htiframe.h",
+          "dlls/actxprxy/actxprxy_objsafe.h",
+          "dlls/actxprxy/actxprxy_ocmm.h",
+          "dlls/actxprxy/actxprxy_servprov.h",
+          "dlls/actxprxy/actxprxy_shldisp.h",
+          "dlls/actxprxy/actxprxy_shobjidl.h",
+          "dlls/actxprxy/actxprxy_urlhist.h",
+          "dlls/actxprxy/x86_64-windows/**",
+          "dlls/advapi32/svcctl.h",
+          "dlls/advapi32/x86_64-windows/**",
+          "dlls/avifil32/avifil32.h",
+          "dlls/avifil32/x86_64-windows/**",
+          "dlls/combase/dcom.h",
+          "dlls/combase/irpcss.h",
+          "dlls/combase/x86_64-windows/**",
+          "dlls/comsvcs/comsvcs_classes.h",
+          "dlls/coremessaging/async_private.h",
+          "dlls/cryptowinrt/async_private.h",
+          "dlls/d3dcompiler_33/asmshader.tab.c",
+          "dlls/d3dcompiler_33/asmshader.tab.h",
+          "dlls/d3dcompiler_33/asmshader.yy.c",
+          "dlls/d3dcompiler_34/asmshader.tab.c",
+          "dlls/d3dcompiler_34/asmshader.tab.h",
+          "dlls/d3dcompiler_34/asmshader.yy.c",
+          "dlls/d3dcompiler_35/asmshader.tab.c",
+          "dlls/d3dcompiler_35/asmshader.tab.h",
+          "dlls/d3dcompiler_35/asmshader.yy.c",
+          "dlls/d3dcompiler_36/asmshader.tab.c",
+          "dlls/d3dcompiler_36/asmshader.tab.h",
+          "dlls/d3dcompiler_36/asmshader.yy.c",
+          "dlls/d3dcompiler_37/asmshader.tab.c",
+          "dlls/d3dcompiler_37/asmshader.tab.h",
+          "dlls/d3dcompiler_37/asmshader.yy.c",
+          "dlls/d3dcompiler_38/asmshader.tab.c",
+          "dlls/d3dcompiler_38/asmshader.tab.h",
+          "dlls/d3dcompiler_38/asmshader.yy.c",
+          "dlls/d3dcompiler_39/asmshader.tab.c",
+          "dlls/d3dcompiler_39/asmshader.tab.h",
+          "dlls/d3dcompiler_39/asmshader.yy.c",
+          "dlls/d3dcompiler_40/asmshader.tab.c",
+          "dlls/d3dcompiler_40/asmshader.tab.h",
+          "dlls/d3dcompiler_40/asmshader.yy.c",
+          "dlls/d3dcompiler_41/asmshader.tab.c",
+          "dlls/d3dcompiler_41/asmshader.tab.h",
+          "dlls/d3dcompiler_41/asmshader.yy.c",
+          "dlls/d3dcompiler_42/asmshader.tab.c",
+          "dlls/d3dcompiler_42/asmshader.tab.h",
+          "dlls/d3dcompiler_42/asmshader.yy.c",
+          "dlls/d3dcompiler_43/asmshader.tab.c",
+          "dlls/d3dcompiler_43/asmshader.tab.h",
+          "dlls/d3dcompiler_43/asmshader.yy.c",
+          "dlls/d3dcompiler_46/asmshader.tab.c",
+          "dlls/d3dcompiler_46/asmshader.tab.h",
+          "dlls/d3dcompiler_46/asmshader.yy.c",
+          "dlls/d3dcompiler_47/asmshader.tab.c",
+          "dlls/d3dcompiler_47/asmshader.tab.h",
+          "dlls/d3dcompiler_47/asmshader.yy.c",
+          "dlls/diasymreader/diasymreader.h",
+          "dlls/dispex/disp_ex.h",
+          "dlls/dispex/x86_64-windows/**",
+          "dlls/evr/evr_classes.h",
+          "dlls/ia2comproxy/ia2_classes.h",
+          "dlls/ia2comproxy/x86_64-windows/**",
+          "dlls/ieproxy/ieproxy_ieautomation.h",
+          "dlls/ieproxy/ieproxy_perhist.h",
+          "dlls/ieproxy/x86_64-windows/**",
+          "dlls/iertutil/iertutil_classes.h",
+          "dlls/infosoft/infosoft.h",
+          "dlls/jscript/cc_parser.tab.c",
+          "dlls/jscript/jscript_classes.h",
+          "dlls/jscript/jsdisp.h",
+          "dlls/jscript/parser.tab.c",
+          "dlls/jscript/parser.tab.h",
+          "dlls/msctfp/msctfp.h",
+          "dlls/msctfp/x86_64-windows/**",
+          "dlls/msdaps/msdaps.h",
+          "dlls/msdaps/row_server.h",
+          "dlls/msdaps/x86_64-windows/**",
+          "dlls/mshtml/mshtml_private_iface.h",
+          "dlls/mshtml/nsiface.h",
+          "dlls/msi/cond.tab.c",
+          "dlls/msi/msiserver.h",
+          "dlls/msi/sql.tab.c",
+          "dlls/msi/sql.tab.h",
+          "dlls/msi/winemsi.h",
+          "dlls/msi/x86_64-windows/**",
+          "dlls/mstask/atsvc.h",
+          "dlls/mstask/x86_64-windows/**",
+          "dlls/msttsengine/ttseng_classes.h",
+          "dlls/msxml3/saxreader_extensions.h",
+          "dlls/msxml3/xmlparser.h",
+          "dlls/netapi32/atsvc.h",
+          "dlls/netapi32/x86_64-windows/**",
+          "dlls/ntoskrnl.exe/x86_64-windows/**",
+          "dlls/ole32/dcom.h",
+          "dlls/ole32/irot.h",
+          "dlls/ole32/ole32_objidl.h",
+          "dlls/ole32/ole32_oleidl.h",
+          "dlls/ole32/ole32_unknwn.h",
+          "dlls/ole32/x86_64-windows/**",
+          "dlls/oleacc/oleacc_classes.h",
+          "dlls/oleacc/x86_64-windows/**",
+          "dlls/oleaut32/oleaut32_oaidl.h",
+          "dlls/oleaut32/oleaut32_ocidl.h",
+          "dlls/oleaut32/x86_64-windows/**",
+          "dlls/propsys/propsys_store.h",
+          "dlls/propsys/x86_64-windows/**",
+          "dlls/qmgrprxy/qmgrprxy.h",
+          "dlls/qmgrprxy/x86_64-windows/**",
+          "dlls/quartz/quartz_strmif.h",
+          "dlls/quartz/x86_64-windows/**",
+          "dlls/rpcrt4/epm.h",
+          "dlls/rpcrt4/ndr_types.h",
+          "dlls/rpcrt4/x86_64-windows/**",
+          "dlls/schedsvc/atsvc.h",
+          "dlls/schedsvc/schrpc.h",
+          "dlls/schedsvc/x86_64-windows/**",
+          "dlls/scrobj/scrobj.h",
+          "dlls/scrrun/scrrun.h",
+          "dlls/sechost/svcctl.h",
+          "dlls/sechost/x86_64-windows/**",
+          "dlls/secur32/lsass.h",
+          "dlls/secur32/x86_64-windows/**",
+          "dlls/sti/sti_wia.h",
+          "dlls/sti/x86_64-windows/**",
+          "dlls/taskschd/schrpc.h",
+          "dlls/taskschd/x86_64-windows/**",
+          "dlls/uiautomationcore/uia_classes.h",
+          "dlls/urlmon/urlmon_urlmon.h",
+          "dlls/urlmon/x86_64-windows/**",
+          "dlls/vbscript/parser.tab.c",
+          "dlls/vbscript/parser.tab.h",
+          "dlls/vbscript/vbscript_classes.h",
+          "dlls/vbscript/vbsglobal.h",
+          "dlls/vbscript/vbsregexp55.h",
+          "dlls/wbemdisp/wbemdisp_classes.h",
+          "dlls/wbemprox/wql.tab.c",
+          "dlls/windows.devices.bluetooth/async_private.h",
+          "dlls/windows.devices.enumeration/aqs.tab.c",
+          "dlls/windows.devices.enumeration/aqs.tab.h",
+          "dlls/windows.devices.enumeration/async_private.h",
+          "dlls/windows.devices.radios/async_private.h",
+          "dlls/windows.gaming.input/async_private.h",
+          "dlls/windows.gaming.input/provider.h",
+          "dlls/windows.media.speech/async_private.h",
+          "dlls/windows.perception.stub/async_private.h",
+          "dlls/windows.security.credentials.ui.userconsentverifier/async_private.h",
+          "dlls/windows.storage/async_private.h",
+          "dlls/windowscodecs/windowscodecs_wincodec.h",
+          "dlls/windowscodecs/x86_64-windows/**",
+          "dlls/winewayland.drv/alpha-modifier-v1-client-protocol.h",
+          "dlls/winewayland.drv/color-management-v1-client-protocol.h",
+          "dlls/winewayland.drv/cursor-shape-v1-client-protocol.h",
+          "dlls/winewayland.drv/fractional-scale-v1-client-protocol.h",
+          "dlls/winewayland.drv/pointer-constraints-unstable-v1-client-protocol.h",
+          "dlls/winewayland.drv/pointer-warp-v1-client-protocol.h",
+          "dlls/winewayland.drv/relative-pointer-unstable-v1-client-protocol.h",
+          "dlls/winewayland.drv/text-input-unstable-v3-client-protocol.h",
+          "dlls/winewayland.drv/viewporter-client-protocol.h",
+          "dlls/winewayland.drv/wlr-data-control-unstable-v1-client-protocol.h",
+          "dlls/winewayland.drv/xdg-output-unstable-v1-client-protocol.h",
+          "dlls/winewayland.drv/xdg-shell-client-protocol.h",
+          "dlls/winewayland.drv/xdg-toplevel-icon-v1-client-protocol.h",
+          "dlls/wintypes/wintypes_private.h",
+          "dlls/wshom.ocx/wshom.h",
+          "dlls/xapofx1_1/xaudio_classes.h",
+          "dlls/xapofx1_2/xaudio_classes.h",
+          "dlls/xapofx1_3/xaudio_classes.h",
+          "dlls/xapofx1_4/xaudio_classes.h",
+          "dlls/xapofx1_5/xaudio_classes.h",
+          "dlls/xaudio2_0/xaudio_classes.h",
+          "dlls/xaudio2_1/xaudio_classes.h",
+          "dlls/xaudio2_2/xaudio_classes.h",
+          "dlls/xaudio2_3/xaudio_classes.h",
+          "dlls/xaudio2_4/xaudio_classes.h",
+          "dlls/xaudio2_5/xaudio_classes.h",
+          "dlls/xaudio2_6/xaudio_classes.h",
+          "dlls/xaudio2_7/xaudio_classes.h",
+          "dlls/xaudio2_8/xaudio_classes.h",
+          "dlls/xaudio2_9/xaudio_classes.h",
+          "include/activation.h",
+          "include/activdbg.h",
+          "include/activscp.h",
+          "include/amsi.h",
+          "include/amstream.h",
+          "include/amvideo.h",
+          "include/asptlb.h",
+          "include/asyncinfo.h",
+          "include/atliface.h",
+          "include/audioclient.h",
+          "include/audiopolicy.h",
+          "include/austream.h",
+          "include/bdaiface.h",
+          "include/bits.h",
+          "include/bits1_5.h",
+          "include/bits2_0.h",
+          "include/bits2_5.h",
+          "include/bits3_0.h",
+          "include/bits5_0.h",
+          "include/cdosys.h",
+          "include/cmnquery.h",
+          "include/comcat.h",
+          "include/commoncontrols.h",
+          "include/comsvcs.h",
+          "include/control.h",
+          "include/cor.h",
+          "include/cordebug.h",
+          "include/corsym.h",
+          "include/ctffunc.h",
+          "include/ctfutb.h",
+          "include/ctxtcall.h",
+          "include/d2d1.h",
+          "include/d2d1_1.h",
+          "include/d2d1_2.h",
+          "include/d2d1_3.h",
+          "include/d2d1effectauthor.h",
+          "include/d2d1effects.h",
+          "include/d2d1effects_1.h",
+          "include/d2d1effects_2.h",
+          "include/d3d10.h",
+          "include/d3d10_1.h",
+          "include/d3d10_1shader.h",
+          "include/d3d10effect.h",
+          "include/d3d10sdklayers.h",
+          "include/d3d10shader.h",
+          "include/d3d11.h",
+          "include/d3d11_1.h",
+          "include/d3d11_2.h",
+          "include/d3d11_3.h",
+          "include/d3d11_4.h",
+          "include/d3d11on12.h",
+          "include/d3d11sdklayers.h",
+          "include/d3d12.h",
+          "include/d3d12sdklayers.h",
+          "include/d3d12shader.h",
+          "include/d3d12video.h",
+          "include/d3d9on12.h",
+          "include/d3dcommon.h",
+          "include/d3dx11core.h",
+          "include/dcommon.h",
+          "include/dcomp.h",
+          "include/dcompanimation.h",
+          "include/dcomptypes.h",
+          "include/ddstream.h",
+          "include/devicetopology.h",
+          "include/dhtmled.h",
+          "include/dimm.h",
+          "include/directmanipulation.h",
+          "include/dispatcherqueue.h",
+          "include/dispex.h",
+          "include/dmodshow.h",
+          "include/docobj.h",
+          "include/docobjectservice.h",
+          "include/documenttarget.h",
+          "include/downloadmgr.h",
+          "include/dragdropinterop.h",
+          "include/drmexternals.h",
+          "include/dvdif.h",
+          "include/dwrite.h",
+          "include/dwrite_1.h",
+          "include/dwrite_2.h",
+          "include/dwrite_3.h",
+          "include/dxgi.h",
+          "include/dxgi1_2.h",
+          "include/dxgi1_3.h",
+          "include/dxgi1_4.h",
+          "include/dxgi1_5.h",
+          "include/dxgi1_6.h",
+          "include/dxgicommon.h",
+          "include/dxgidebug.h",
+          "include/dxgiformat.h",
+          "include/dxgitype.h",
+          "include/dxprogrammablecapture.h",
+          "include/dxva2api.h",
+          "include/dxvahd.h",
+          "include/endpointvolume.h",
+          "include/eventtoken.h",
+          "include/evr.h",
+          "include/evr9.h",
+          "include/exdisp.h",
+          "include/filter.h",
+          "include/fusion.h",
+          "include/gameinput.h",
+          "include/gameux.h",
+          "include/hlink.h",
+          "include/holographicspaceinterop.h",
+          "include/hrtfapoapi.h",
+          "include/hstring.h",
+          "include/htiface.h",
+          "include/htiframe.h",
+          "include/httprequest.h",
+          "include/iads.h",
+          "include/icftypes.h",
+          "include/icodecapi.h",
+          "include/ieautomation.h",
+          "include/iextag.h",
+          "include/iimgctx.h",
+          "include/imnact.h",
+          "include/imnxport.h",
+          "include/indexsrv.h",
+          "include/inputpaneinterop.h",
+          "include/inputscope.h",
+          "include/inseng.h",
+          "include/inspectable.h",
+          "include/ivectorchangedeventargs.h",
+          "include/mediaobj.h",
+          "include/medparam.h",
+          "include/metahost.h",
+          "include/mfd3d12.h",
+          "include/mfidl.h",
+          "include/mfmediaengine.h",
+          "include/mfobjects.h",
+          "include/mfplay.h",
+          "include/mfreadwrite.h",
+          "include/mftransform.h",
+          "include/mimeinfo.h",
+          "include/mimeole.h",
+          "include/mlang.h",
+          "include/mmc.h",
+          "include/mmdeviceapi.h",
+          "include/mmstream.h",
+          "include/mpeg2data.h",
+          "include/mpeg2structs.h",
+          "include/mpegtype.h",
+          "include/msado15_backcompat.h",
+          "include/mscoree.h",
+          "include/msctf.h",
+          "include/msdadc.h",
+          "include/msdasc.h",
+          "include/mshtmhst.h",
+          "include/mshtml.h",
+          "include/msident.h",
+          "include/msinkaut.h",
+          "include/msopc.h",
+          "include/mstask.h",
+          "include/msxml.h",
+          "include/msxml2.h",
+          "include/msxml6.h",
+          "include/natupnp.h",
+          "include/ndattrib.h",
+          "include/netcfgx.h",
+          "include/netcon.h",
+          "include/netfw.h",
+          "include/netlistmgr.h",
+          "include/notificationactivationcallback.h",
+          "include/oaidl.h",
+          "include/objectarray.h",
+          "include/objidl.h",
+          "include/objidlbase.h",
+          "include/objsafe.h",
+          "include/ocidl.h",
+          "include/ocmm.h",
+          "include/oleacc.h",
+          "include/oledb.h",
+          "include/oleidl.h",
+          "include/optary.h",
+          "include/peninputpanel.h",
+          "include/perhist.h",
+          "include/proofofpossessioncookieinfo.h",
+          "include/propidl.h",
+          "include/propsys.h",
+          "include/pstore.h",
+          "include/qedit.h",
+          "include/relogger.h",
+          "include/restrictederrorinfo.h",
+          "include/richole.h",
+          "include/robuffer.h",
+          "include/rometadataapi.h",
+          "include/roparameterizediid.h",
+          "include/rtscom.h",
+          "include/rtworkq.h",
+          "include/sapi.h",
+          "include/sapiddk.h",
+          "include/sensevts.h",
+          "include/servprov.h",
+          "include/shdeprecated.h",
+          "include/shimgdata.h",
+          "include/shldisp.h",
+          "include/shobjidl.h",
+          "include/shobjidl_core.h",
+          "include/shtypes.h",
+          "include/spatialaudioclient.h",
+          "include/strmif.h",
+          "include/structuredquerycondition.h",
+          "include/systemmediatransportcontrolsinterop.h",
+          "include/taskschd.h",
+          "include/textstor.h",
+          "include/thumbcache.h",
+          "include/tlogstg.h",
+          "include/tom.h",
+          "include/tpcshrd.h",
+          "include/transact.h",
+          "include/txcoord.h",
+          "include/txdtc.h",
+          "include/uianimation.h",
+          "include/uiautomationclient.h",
+          "include/uiautomationcore.h",
+          "include/uiribbon.h",
+          "include/uiviewsettingsinterop.h",
+          "include/unknwn.h",
+          "include/urlhist.h",
+          "include/urlmon.h",
+          "include/videoacc.h",
+          "include/vmr9.h",
+          "include/vsbackup.h",
+          "include/vss.h",
+          "include/vswriter.h",
+          "include/wbemcli.h",
+          "include/wbemdisp.h",
+          "include/wbemprov.h",
+          "include/weakreference.h",
+          "include/wia_lh.h",
+          "include/wia_xp.h",
+          "include/wincodec.h",
+          "include/wincodecsdk.h",
+          "include/windows.applicationmodel.activation.h",
+          "include/windows.applicationmodel.background.h",
+          "include/windows.applicationmodel.core.h",
+          "include/windows.applicationmodel.datatransfer.dragdrop.core.h",
+          "include/windows.applicationmodel.datatransfer.dragdrop.h",
+          "include/windows.applicationmodel.datatransfer.h",
+          "include/windows.data.json.h",
+          "include/windows.data.xml.dom.h",
+          "include/windows.devices.bluetooth.advertisement.h",
+          "include/windows.devices.bluetooth.genericattributeprofile.h",
+          "include/windows.devices.bluetooth.h",
+          "include/windows.devices.bluetooth.rfcomm.h",
+          "include/windows.devices.enumeration.h",
+          "include/windows.devices.geolocation.h",
+          "include/windows.devices.haptics.h",
+          "include/windows.devices.input.h",
+          "include/windows.devices.power.h",
+          "include/windows.devices.radios.h",
+          "include/windows.devices.usb.h",
+          "include/windows.foundation.h",
+          "include/windows.foundation.metadata.h",
+          "include/windows.foundation.numerics.h",
+          "include/windows.gaming.input.custom.h",
+          "include/windows.gaming.input.forcefeedback.h",
+          "include/windows.gaming.input.h",
+          "include/windows.gaming.ui.h",
+          "include/windows.graphics.capture.h",
+          "include/windows.graphics.capture.interop.h",
+          "include/windows.graphics.directx.direct3d11.h",
+          "include/windows.graphics.directx.direct3d11.interop.h",
+          "include/windows.graphics.directx.h",
+          "include/windows.graphics.display.h",
+          "include/windows.graphics.effects.h",
+          "include/windows.graphics.holographic.h",
+          "include/windows.graphics.imaging.h",
+          "include/windows.management.deployment.h",
+          "include/windows.media.capture.h",
+          "include/windows.media.closedcaptioning.h",
+          "include/windows.media.core.h",
+          "include/windows.media.devices.h",
+          "include/windows.media.effects.h",
+          "include/windows.media.faceanalysis.h",
+          "include/windows.media.mediaproperties.h",
+          "include/windows.media.playback.h",
+          "include/windows.media.render.h",
+          "include/windows.media.speechrecognition.h",
+          "include/windows.media.speechsynthesis.h",
+          "include/windows.media.transcoding.h",
+          "include/windows.networking.connectivity.h",
+          "include/windows.networking.sockets.h",
+          "include/windows.perception.spatial.h",
+          "include/windows.perception.spatial.surfaces.h",
+          "include/windows.security.authentication.onlineid.h",
+          "include/windows.security.authorization.appcapabilityaccess.h",
+          "include/windows.security.credentials.h",
+          "include/windows.security.credentials.ui.h",
+          "include/windows.security.cryptography.core.h",
+          "include/windows.security.cryptography.h",
+          "include/windows.security.enterprisedata.h",
+          "include/windows.security.exchangeactivesyncprovisioning.h",
+          "include/windows.security.isolation.h",
+          "include/windows.storage.fileproperties.h",
+          "include/windows.storage.search.h",
+          "include/windows.storage.streams.h",
+          "include/windows.system.power.h",
+          "include/windows.system.profile.h",
+          "include/windows.system.profile.systemmanufacturers.h",
+          "include/windows.system.threading.h",
+          "include/windows.system.userprofile.h",
+          "include/windows.ui.composition.h",
+          "include/windows.ui.composition.interop.h",
+          "include/windows.ui.core.h",
+          "include/windows.ui.input.h",
+          "include/windows.ui.notifications.h",
+          "include/windows.ui.text.core.h",
+          "include/windows.ui.text.h",
+          "include/windows.ui.viewmanagement.core.h",
+          "include/windows.ui.viewmanagement.h",
+          "include/windows.ui.windowmanagement.h",
+          "include/windows.ui.xaml.hosting.desktopwindowxamlsource.h",
+          "include/windows.ui.xaml.interop.h",
+          "include/wine/fil_data.h",
+          "include/wine/iaccessible2.h",
+          "include/wine/itss.h",
+          "include/wine/mfinternal.h",
+          "include/wine/orpc.h",
+          "include/wine/svcctl.h",
+          "include/wine/winedxgi.h",
+          "include/winsxs.h",
+          "include/wmcodecdsp.h",
+          "include/wmdrmsdk.h",
+          "include/wmiutils.h",
+          "include/wmp.h",
+          "include/wmprealestate.h",
+          "include/wmpservices.h",
+          "include/wmsbuffer.h",
+          "include/wmsdkidl.h",
+          "include/wmsecure.h",
+          "include/wpcapi.h",
+          "include/wsdbase.h",
+          "include/wsddisco.h",
+          "include/wsdxml.h",
+          "include/wtypes.h",
+          "include/wtypesbase.h",
+          "include/wuapi.h",
+          "include/xamlom.h",
+          "include/xapo.h",
+          "include/xaudio2.h",
+          "include/xmllite.h",
+          "include/xpsobjectmodel.h",
+          "include/xpsobjectmodel_1.h",
+          "programs/cscript/ihost.h",
+          "programs/lsass/lsass.h",
+          "programs/lsass/x86_64-windows/**",
+          "programs/plugplay/x86_64-windows/**",
+          "programs/rpcss/epm.h",
+          "programs/rpcss/irot.h",
+          "programs/rpcss/irpcss.h",
+          "programs/rpcss/x86_64-windows/**",
+          "programs/services/svcctl.h",
+          "programs/services/x86_64-windows/**",
+          "programs/winedbg/dbg.tab.c",
+          "programs/winedbg/dbg.tab.h",
+          "programs/winedbg/debug.yy.c",
+          "programs/winhlp32/macro.lex.yy.c",
+          "programs/wscript/ihost.h",
+          "tools/widl/parser.tab.c",
+          "tools/widl/parser.tab.h",
+          "tools/widl/parser.yy.c",
+          "tools/widl/ppl.yy.c",
+          "tools/widl/ppy.tab.c",
+          "tools/widl/ppy.tab.h",
+          "tools/wmc/mcy.tab.c",
+          "tools/wmc/mcy.tab.h",
+          "tools/wrc/parser.tab.c",
+          "tools/wrc/parser.tab.h",
+          "tools/wrc/parser.yy.c",
+          "tools/wrc/ppl.yy.c",
+          "tools/wrc/ppy.tab.c",
+          "tools/wrc/ppy.tab.h"
+        ]
       },
       "viewerIndex": "viewer-d29c2cd1276bba29be54.json.gz"
     },
@@ -1028,7 +1868,10 @@
       "license": "wlroots/LICENSE.txt",
       "sourceLink": {
         "urlTemplate": "https://gitlab.freedesktop.org/wlroots/wlroots/-/blob/{revision}/{path}#L{line}",
-        "revision": "d783533489e1f75d6886c2ab5c5960090ef268f8"
+        "revision": "d783533489e1f75d6886c2ab5c5960090ef268f8",
+        "exclude": [
+          "build/**"
+        ]
       }
     },
     {
@@ -1078,7 +1921,19 @@
       "license": "xen/LICENSE.txt",
       "sourceLink": {
         "urlTemplate": "https://xenbits.xen.org/gitweb/?p=xen.git;a=blob;f={path};hb={revision}#l{line}",
-        "revision": "fca4befacbcc427a9f123ca5135ae43f199883e8"
+        "revision": "fca4befacbcc427a9f123ca5135ae43f199883e8",
+        "exclude": [
+          "tools/include/_libxl_types.h",
+          "tools/include/xen-foreign/arm32.h",
+          "tools/include/xen-foreign/arm64.h",
+          "tools/include/xen-foreign/x86_32.h",
+          "tools/include/xen-foreign/x86_64.h",
+          "tools/libs/light/_libxl_save_msgs_callout.h",
+          "tools/libs/light/_libxl_save_msgs_helper.h",
+          "tools/libs/light/_libxl_types_internal.h",
+          "xen/include/compat/**",
+          "xen/include/xen/hypercall-defs.h"
+        ]
       }
     },
     {

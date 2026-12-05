@@ -4,6 +4,7 @@
   "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
   "license": "Source/WebCore/LICENSE-LGPL-2.1",
   "source_url_template": "https://github.com/WebKit/WebKit/blob/{revision}/{path}#L{line}",
+  "source_link_exclude": ["build-gtk/**"],
   "compilation_database": "build-gtk/compile_commands.json",
   "source_globs": [
     "Source/**",

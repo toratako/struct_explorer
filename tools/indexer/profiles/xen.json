@@ -4,6 +4,18 @@
   "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
   "license": "COPYING",
   "source_url_template": "https://xenbits.xen.org/gitweb/?p=xen.git;a=blob;f={path};hb={revision}#l{line}",
+  "source_link_exclude": [
+    "tools/include/_libxl_types.h",
+    "tools/include/xen-foreign/arm32.h",
+    "tools/include/xen-foreign/arm64.h",
+    "tools/include/xen-foreign/x86_32.h",
+    "tools/include/xen-foreign/x86_64.h",
+    "tools/libs/light/_libxl_save_msgs_callout.h",
+    "tools/libs/light/_libxl_save_msgs_helper.h",
+    "tools/libs/light/_libxl_types_internal.h",
+    "xen/include/compat/**",
+    "xen/include/xen/hypercall-defs.h"
+  ],
   "compilation_database": "compile_commands.all.json",
   "source_globs": ["xen/**", "tools/**"],
   "header_globs": [

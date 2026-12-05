@@ -5,6 +5,11 @@
   "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
   "license": "LICENSE",
   "source_url_template": "https://github.com/vim/vim/blob/{revision}/{path}#L{line}",
+  "source_link_exclude": [
+    "src/auto/gui_gtk_gresources.c",
+    "src/auto/wayland/ext-data-control-v1.h",
+    "src/auto/wayland/wlr-data-control-unstable-v1.h"
+  ],
   "reference_globs": [
     "src/buffer.c",
     "src/window.c",

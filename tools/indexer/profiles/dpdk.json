@@ -4,6 +4,7 @@
   "clang_args": [],
   "license": "license/bsd-3-clause.txt",
   "source_url_template": "https://github.com/DPDK/dpdk/blob/{revision}/{path}#L{line}",
+  "source_link_exclude": ["build/**"],
   "compilation_database": "build/compile_commands.json",
   "header_globs": ["lib/**/*.h"],
   "exclude_globs": [

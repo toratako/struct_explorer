@@ -14,6 +14,7 @@
   "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
   "license": "COPYING",
   "source_url_template": "https://github.com/git/git/blob/{revision}/{path}#L{line}",
+  "source_link_exclude": ["command-list.h", "sha1collisiondetection/**"],
   "reference_globs": [
     "repository.c",
     "object.c",

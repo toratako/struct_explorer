@@ -4,6 +4,7 @@
   "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
   "license": "LICENSE",
   "source_url_template": "https://chromium.googlesource.com/chromium/src/+/{revision}/{path}#{line}",
+  "source_link_exclude": ["media/cdm/api/**", "out/struct-explorer/**"],
   "compilation_database": "out/struct-explorer/compile_commands.indexer.json",
   "source_globs": [
     "ash/**",

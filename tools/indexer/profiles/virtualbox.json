@@ -4,6 +4,7 @@
   "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
   "license": "COPYING",
   "source_url_template": "https://github.com/VirtualBox/virtualbox/blob/{revision}/{path}#L{line}",
+  "source_link_exclude": ["out/**"],
   "compilation_database": "compile_commands.indexer.json",
   "source_globs": [
     "include/**",

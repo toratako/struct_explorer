@@ -4,6 +4,7 @@
   "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
   "license": "LICENSE",
   "source_url_template": "https://gitlab.freedesktop.org/gstreamer/gstreamer/-/blob/{revision}/{path}#L{line}",
+  "source_link_exclude": ["build/**"],
   "compilation_database": "build/compile_commands.indexer.json",
   "source_globs": [
     "subprojects/gst-devtools/**",

@@ -4,6 +4,7 @@
   "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
   "license": "docs/license.rst",
   "source_url_template": "https://gitlab.freedesktop.org/mesa/mesa/-/blob/{revision}/{path}#L{line}",
+  "source_link_exclude": ["build/**"],
   "compilation_database": "build/compile_commands.indexer.json",
   "source_globs": ["src/**", "include/**", "build/src/**", "build/include/**"],
   "header_globs": [

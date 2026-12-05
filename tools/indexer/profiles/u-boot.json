@@ -8,6 +8,7 @@
   ],
   "license": "Licenses/gpl-2.0.txt",
   "source_url_template": "https://github.com/u-boot/u-boot/blob/{revision}/{path}#L{line}",
+  "source_link_exclude": ["out/struct-exp/**"],
   "reference_globs": [
     "drivers/core/device.c",
     "drivers/core/uclass.c",

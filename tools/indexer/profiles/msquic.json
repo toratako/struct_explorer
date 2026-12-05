@@ -3,6 +3,7 @@
   "label": "MsQuic 2.6.4",
   "clang_args": [],
   "source_url_template": "https://github.com/microsoft/msquic/blob/{revision}/{path}#L{line}",
+  "source_link_exclude": ["build/**"],
   "license": "LICENSE",
   "compilation_database": "build/compile_commands.json",
   "header_globs": ["src/core/*.h", "src/inc/*.h"],

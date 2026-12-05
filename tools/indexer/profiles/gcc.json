@@ -14,6 +14,7 @@
   "clang_args": [],
   "license": "COPYING3",
   "source_url_template": "https://github.com/gcc-mirror/gcc/blob/{revision}/{path}#L{line}",
+  "source_link_exclude": ["build/**"],
   "header_globs": ["gcc/*.h", "libcpp/include/*.h"],
   "source_globs": ["gcc/**", "libcpp/**", "include/**", "build/gcc/**"],
   "exclude_globs": ["gcc/testsuite/**", "gcc/limitx.h", "gcc/limity.h"],

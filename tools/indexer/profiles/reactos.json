@@ -4,6 +4,7 @@
   "clang_args": [],
   "license": "COPYING",
   "source_url_template": "https://github.com/reactos/reactos/blob/{revision}/{path}#L{line}",
+  "source_link_exclude": ["build-reference/**"],
   "compilation_database": "build-reference/compile_commands.json",
   "build": {
     "directory": "build-reference",

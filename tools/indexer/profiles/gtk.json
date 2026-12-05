@@ -3,6 +3,7 @@
   "label": "GTK 4.24.2",
   "clang_args": [],
   "source_url_template": "https://github.com/GNOME/gtk/blob/{revision}/{path}#L{line}",
+  "source_link_exclude": ["build/**"],
   "license": "COPYING",
   "compilation_database": "build/compile_commands.json",
   "build": {

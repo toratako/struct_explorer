@@ -52,6 +52,7 @@
   ],
   "license": "COPYRIGHT",
   "source_url_template": "https://github.com/freebsd/freebsd-src/blob/{revision}/{path}#L{line}",
+  "source_link_exclude": ["analysis-include/**"],
   "header_globs": [
     "sys/sys/*.h",
     "sys/vm/*.h",

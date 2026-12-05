@@ -4,6 +4,7 @@
   "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
   "license": "LICENSE",
   "source_url_template": "https://github.com/qemu/qemu/blob/{revision}/{path}#L{line}",
+  "source_link_exclude": ["build/**"],
   "compilation_database": "build/struct-explorer-commands.json",
   "header_globs": [
     "include/qemu/*.h",

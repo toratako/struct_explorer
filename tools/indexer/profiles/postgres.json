@@ -4,6 +4,7 @@
   "clang_args": [],
   "license": "COPYRIGHT",
   "source_url_template": "https://github.com/postgres/postgres/blob/{revision}/{path}#L{line}",
+  "source_link_exclude": ["build/**"],
   "compilation_database": "build/compile_commands.json",
   "header_globs": ["src/include/**/*.h"],
   "exclude_globs": [

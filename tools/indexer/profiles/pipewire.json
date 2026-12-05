@@ -4,6 +4,7 @@
   "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
   "license": "COPYING",
   "source_url_template": "https://gitlab.freedesktop.org/pipewire/pipewire/-/blob/{revision}/{path}#L{line}",
+  "source_link_exclude": ["build/**"],
   "compilation_database": "build/compile_commands.json",
   "source_globs": ["src/**", "spa/**", "build/src/**", "build/spa/**"],
   "header_globs": [

@@ -9,6 +9,15 @@
   "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
   "license": "LICENSE",
   "source_url_template": "https://github.com/netwide-assembler/nasm/blob/{revision}/{path}#L{line}",
+  "source_link_exclude": [
+    "asm/directiv.h",
+    "asm/pptok.h",
+    "asm/tokhash.c",
+    "include/warnings.h",
+    "x86/iflaggen.h",
+    "x86/insnsi.h",
+    "x86/regs.h"
+  ],
   "defines": ["HAVE_CONFIG_H"],
   "translation_unit_globs": [
     "asm/*.c",

@@ -4,6 +4,7 @@
   "clang_args": ["-resource-dir", "/usr/lib/clang/23", "-Ibuild/kernel-uapi"],
   "license": "LICENSE",
   "source_url_template": "https://github.com/mirror/busybox/blob/{revision}/{path}#L{line}",
+  "source_link_exclude": ["include/common_bufsiz.h"],
   "compilation_database": "compile_commands.json",
   "build": {
     "directory": ".",

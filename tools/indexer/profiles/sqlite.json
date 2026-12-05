@@ -5,6 +5,7 @@
   "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
   "license": "LICENSE.md",
   "source_url_template": "https://github.com/sqlite/sqlite/blob/{revision}/{path}#L{line}",
+  "source_link_exclude": ["parse.c", "sqlite3.h"],
   "reference_globs": [
     "src/btree.c",
     "src/pager.c",

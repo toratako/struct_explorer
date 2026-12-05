@@ -9,6 +9,7 @@
   ],
   "license": "COPYRIGHT",
   "source_url_template": "https://git.musl-libc.org/cgit/musl/tree/{path}?id={revision}#n{line}",
+  "source_link_exclude": ["build/**"],
   "compilation_database": "build/compile_commands.json",
   "build": {
     "directory": "build",

@@ -11,6 +11,7 @@
   ],
   "license": "LICENSES/preferred/GPL-2.0",
   "source_url_template": "https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git/tree/{path}?id={revision}#n{line}",
+  "source_link_exclude": ["out/struct-exp/**"],
   "header_globs": [
     "include/linux/*.h",
     "include/uapi/linux/*.h",

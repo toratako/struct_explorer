@@ -15,6 +15,14 @@
     "libdrgn/object.c"
   ],
   "source_url_template": "https://github.com/osandov/drgn/blob/{revision}/{path}#L{line}",
+  "source_link_exclude": [
+    "libdrgn/arch_aarch64_defs.inc",
+    "libdrgn/arch_arm_defs.inc",
+    "libdrgn/arch_ppc64_defs.inc",
+    "libdrgn/arch_s390x_defs.inc",
+    "libdrgn/arch_x86_64_defs.inc",
+    "libdrgn/elf_sections.h"
+  ],
   "headers": ["libdrgn/program.h", "libdrgn/object.h"],
   "license": "COPYING",
   "header_globs": ["libdrgn/*.h", "libdrgn/arch_*.h"],

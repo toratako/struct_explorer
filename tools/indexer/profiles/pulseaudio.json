@@ -4,6 +4,7 @@
   "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
   "license": "LICENSE",
   "source_url_template": "https://gitlab.freedesktop.org/pulseaudio/pulseaudio/-/blob/{revision}/{path}#L{line}",
+  "source_link_exclude": ["build/**"],
   "build": {
     "directory": "build",
     "commands": [

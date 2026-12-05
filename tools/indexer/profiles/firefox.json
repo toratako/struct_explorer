@@ -4,6 +4,7 @@
   "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
   "license": "LICENSE",
   "source_url_template": "https://github.com/mozilla-firefox/firefox/blob/{revision}/{path}#L{line}",
+  "source_link_exclude": ["obj-x86_64-pc-linux-gnu/**"],
   "compilation_database": "obj-x86_64-pc-linux-gnu/compile_commands.struct-explorer.json",
   "source_globs": [
     "accessible/**",

@@ -4,6 +4,7 @@
   "clang_args": [],
   "license": "LICENSE.GPL2",
   "source_url_template": "https://github.com/systemd/systemd/blob/{revision}/{path}#L{line}",
+  "source_link_exclude": ["build-clang/**"],
   "compilation_database": "build-clang/compile_commands.json",
   "build": {
     "directory": "build-clang",
