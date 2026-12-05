@@ -197,6 +197,7 @@ indexerは `clang_args` 内のパスを変換しない。共通引数で解析�
 | `source_url_template` | HTTP(S) URL。ソースの相対パスを入れる `{path}` は必須。`{revision}` と `{line}` も使える | リンクなし     |
 | `source_revision`     | URLの `{revision}` に入れるバージョン                                                    | 解析したcommit |
 | `source_label`        | リンクの表示名                                                                           | `Open source`  |
+| `source_link_exclude` | リンクを表示しない相対パスの配列（`dir/**` で配下を除外）                                | `[]`           |
 
 ## 配布
 
