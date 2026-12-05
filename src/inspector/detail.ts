@@ -82,9 +82,10 @@ function memoryView(
     ? `<div class="memory-strip">${buttons.join("")}</div><div class="memory-range"><span>0x00</span><span>${hex(record.size)}</span></div>`
     : "";
   const padding = record.padding.reduce((n, p) => n + p.sizeBits, 0);
-  const search = record.fields.length
-    ? '<input class="memory-search" type="search" aria-label="Search fields" placeholder="Search fields"><p class="memory-search-status muted" role="status"></p>'
-    : "";
+  const search =
+    record.fields.length > 10
+      ? '<input class="memory-search" type="search" aria-label="Search fields" placeholder="Search fields"><p class="memory-search-status muted" role="status"></p>'
+      : "";
   return `<div class="detail-label">MEMORY LAYOUT ${record.kind === "union" ? "· UNION" : ""}</div>${strip}${search}<div class="memory-list">${rows.join("")}</div>${padding ? `<div class="coverage" style="margin-top:10px">Padding ${padding / 8} B</div>` : ""}`;
 }
 
