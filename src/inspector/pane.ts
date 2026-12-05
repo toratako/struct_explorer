@@ -40,7 +40,7 @@ export function createInspectorPane(
   const extensionViews = new Map<string, ReturnType<InspectorTab["render"]>>();
   let pressedRow: HTMLElement | null = null;
 
-  function addTab(id: string, label: string) {
+  function addTab(id: string, label: string, title?: string) {
     const button = document.createElement("button");
     button.type = "button";
     button.id = `${idPrefix}tab-${id}`;
@@ -50,6 +50,7 @@ export function createInspectorPane(
     button.setAttribute("aria-selected", String(id === tab));
     button.tabIndex = id === tab ? 0 : -1;
     button.textContent = label;
+    if (title) button.title = title;
     const count = document.createElement("span");
     if (id !== "detail") button.append(" ", count);
     tablist.append(button);
@@ -57,7 +58,11 @@ export function createInspectorPane(
   }
 
   const detailTab = addTab("detail", "Definition");
-  const referencesTab = addTab("references", "Field references");
+  const referencesTab = addTab(
+    "references",
+    "Field references",
+    "Find field uses in source code",
+  );
   referencesTab.count.id = `${idPrefix}ref-count`;
   content.setAttribute("aria-labelledby", detailTab.button.id);
 
@@ -258,7 +263,7 @@ export function createInspectorPane(
       tab = "detail";
       extensions = tabs.map((extension) => ({
         extension,
-        ...addTab(extension.id, extension.label),
+        ...addTab(extension.id, extension.label, extension.title),
       }));
       selection = undefined;
       rendered = undefined;

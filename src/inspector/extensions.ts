@@ -4,6 +4,7 @@ import type { Field, TypeRecord } from "../types.ts";
 export interface InspectorTab {
   id: string;
   label: string;
+  title?: string;
   fieldOnly?: boolean;
   render(
     record: TypeRecord,

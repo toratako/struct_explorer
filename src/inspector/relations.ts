@@ -35,6 +35,7 @@ export function createRelationsTab(
   return {
     id: "relations",
     label: "Relations",
+    title: "Trace nested embeddings and container contents",
     render(record, field) {
       const outgoing = (contents.get(record.id) ?? []).filter(
         (a) => !field || a.field === field.id,
