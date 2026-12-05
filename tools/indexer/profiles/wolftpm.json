@@ -1,0 +1,33 @@
+{
+  "id": "wolftpm",
+  "label": "wolfTPM 4.2.0",
+  "headers": ["wolftpm/tpm2_wrap.h"],
+  "include_dirs": [".", "build", "build/src"],
+  "defines": ["WOLFTPM2_NO_WOLFCRYPT", "HAVE_CONFIG_H"],
+  "standard": "gnu11",
+  "target": "x86_64-pc-linux-gnu",
+  "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
+  "license": "COPYING",
+  "source_url_template": "https://github.com/wolfSSL/wolfTPM/blob/{revision}/{path}#L{line}",
+  "reference_globs": ["src/tpm2.c", "src/tpm2_packet.c", "src/tpm2_wrap.c"],
+  "translation_unit_globs": ["src/*.c"],
+  "header_globs": ["wolftpm/*.h"],
+  "source_globs": ["src/**", "wolftpm/**"],
+  "source_revision": "c3c0621333f6bf8795eace065b3903d54289adc8",
+  "build": {
+    "directory": "build",
+    "revision": "c3c0621333f6bf8795eace065b3903d54289adc8",
+    "commands": [
+      {
+        "argv": ["autoreconf", "-fi"],
+        "cwd": "source"
+      },
+      {
+        "argv": ["{source}/configure", "--disable-wolfcrypt"],
+        "cwd": "build"
+      }
+    ],
+    "configuration_files": ["src/config.h"]
+  },
+  "license_files": ["LICENSE"]
+}

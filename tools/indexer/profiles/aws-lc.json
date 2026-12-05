@@ -1,0 +1,48 @@
+{
+  "id": "aws-lc",
+  "label": "AWS-LC 5.15.0",
+  "clang_args": [],
+  "license": "LICENSE",
+  "source_url_template": "https://github.com/aws/aws-lc/blob/{revision}/{path}#L{line}",
+  "compilation_database": "build/compile_commands.json",
+  "build": {
+    "directory": "build",
+    "revision": "4378134b6206a0a0fa62f31367d0729ca0780e4c",
+    "commands": [
+      {
+        "argv": [
+          "cmake",
+          "-S",
+          "{source}",
+          "-B",
+          "{build}",
+          "-G",
+          "Ninja",
+          "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON"
+        ]
+      },
+      {
+        "argv": ["ninja", "-C", "{build}", "crypto/err_data.c"]
+      }
+    ],
+    "configuration_files": ["CMakeCache.txt"]
+  },
+  "header_globs": ["include/openssl/**/*.h", "ssl/**/*.h", "crypto/**/*.h"],
+  "exclude_globs": [
+    "third_party/**",
+    "tests/**",
+    "**/*_test.c",
+    "**/*_test.cc",
+    "**/test/**",
+    "crypto/test/**",
+    "tool/test/**",
+    "fuzz/**",
+    "build/crypto_test_data.cc",
+    "**/*_test.h",
+    "crypto/fipsmodule/ml_dsa/mldsa/native/aarch64/**",
+    "crypto/fipsmodule/ml_kem/mlkem/native/aarch64/**"
+  ],
+  "reference_globs": ["ssl/ssl_lib.cc", "ssl/handshake_client.cc"],
+  "source_revision": "4378134b6206a0a0fa62f31367d0729ca0780e4c",
+  "license_files": ["NOTICE"]
+}

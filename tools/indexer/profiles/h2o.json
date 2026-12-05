@@ -1,0 +1,32 @@
+{
+  "id": "h2o",
+  "label": "H2O 2.2.6",
+  "clang_args": [],
+  "source_url_template": "https://github.com/h2o/h2o/blob/{revision}/{path}#L{line}",
+  "license": "LICENSE",
+  "compilation_database": "build/compile_commands.json",
+  "header_globs": ["include/h2o*.h", "include/h2o/*.h"],
+  "exclude_globs": ["deps/**", "t/**", "examples/**", "fuzz/**"],
+  "build": {
+    "directory": "build",
+    "revision": "7359e98d78d018a35f5da7523feac69f64eddb4b",
+    "commands": [
+      {
+        "argv": [
+          "cmake",
+          "-S",
+          "{source}",
+          "-B",
+          "{build}",
+          "-G",
+          "Ninja",
+          "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
+          "-DCMAKE_POLICY_VERSION_MINIMUM=3.5"
+        ]
+      }
+    ],
+    "configuration_files": ["CMakeCache.txt"]
+  },
+  "reference_globs": ["lib/core/context.c", "lib/core/request.c"],
+  "source_revision": "7359e98d78d018a35f5da7523feac69f64eddb4b"
+}

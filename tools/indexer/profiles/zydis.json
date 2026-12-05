@@ -1,0 +1,34 @@
+{
+  "id": "zydis",
+  "label": "Zydis 4.1.1",
+  "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
+  "license": "LICENSE",
+  "source_url_template": "https://github.com/zyantific/zydis/blob/{revision}/{path}#L{line}",
+  "compilation_database": "build/compile_commands.json",
+  "build": {
+    "directory": "build",
+    "commands": [
+      {
+        "argv": [
+          "cmake",
+          "-S",
+          "{source}",
+          "-B",
+          "{build}",
+          "-G",
+          "Ninja",
+          "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
+          "-DCMAKE_BUILD_TYPE=RelWithDebInfo"
+        ],
+        "cwd": "build"
+      }
+    ],
+    "configuration_files": ["CMakeCache.txt"],
+    "revision": "a2278f1d254e492f6a6b39f6cb5d1f5d515659dc"
+  },
+  "source_globs": ["src/**", "include/**", "tools/**"],
+  "header_globs": ["src/**/*.h", "include/**/*.h", "tools/**/*.h"],
+  "exclude_globs": ["tools/ZydisFuzz*", "tools/ZydisTest*"],
+  "reference_globs": ["src/**/*.c", "tools/**/*.c"],
+  "source_revision": "a2278f1d254e492f6a6b39f6cb5d1f5d515659dc"
+}

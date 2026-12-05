@@ -1,0 +1,46 @@
+{
+  "id": "nftables",
+  "label": "nftables 1.1.7",
+  "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
+  "license": "COPYING",
+  "source_url_template": "https://git.netfilter.org/nftables/tree/{path}?id={revision}#n{line}",
+  "build": {
+    "directory": ".",
+    "commands": [
+      {
+        "argv": ["sh", "autogen.sh"],
+        "cwd": "source"
+      },
+      {
+        "argv": ["{source}/configure", "--disable-man-doc"],
+        "cwd": "source"
+      },
+      {
+        "argv": ["make", "src/parser_bison.c", "src/scanner.c"],
+        "cwd": "source"
+      },
+      {
+        "argv": [
+          "/usr/bin/python3",
+          "{profile}/../capture_make.py",
+          "--source",
+          "{source}",
+          "--output",
+          "{source}/compile_commands.json",
+          "--",
+          "MAKE=make -o ../src/libnftables.la",
+          "all"
+        ],
+        "cwd": "source"
+      }
+    ],
+    "configuration_files": ["config.h", "Makefile"],
+    "revision": "8c2f60661c9e8e85869f82db25961b45a8d07554"
+  },
+  "compilation_database": "compile_commands.json",
+  "source_globs": ["src/**", "include/**"],
+  "header_globs": ["src/**/*.h", "include/**/*.h"],
+  "exclude_globs": ["src/mini-gmp*", "include/mini-gmp.h", "include/linux/**"],
+  "reference_globs": ["src/**/*.c"],
+  "source_revision": "8c2f60661c9e8e85869f82db25961b45a8d07554"
+}

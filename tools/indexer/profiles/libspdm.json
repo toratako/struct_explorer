@@ -1,0 +1,22 @@
+{
+  "id": "libspdm",
+  "label": "libspdm 4.0.0",
+  "include_dirs": ["include", "os_stub/include"],
+  "standard": "gnu11",
+  "target": "x86_64-pc-linux-gnu",
+  "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
+  "reference_globs": [
+    "library/spdm_common_lib/libspdm_com_context_data.c",
+    "library/spdm_common_lib/libspdm_com_context_data_session.c",
+    "library/spdm_secured_message_lib/libspdm_secmes_context_data.c",
+    "library/spdm_secured_message_lib/libspdm_secmes_session.c"
+  ],
+  "source_url_template": "https://github.com/DMTF/libspdm/blob/{revision}/{path}#L{line}",
+  "headers": ["include/internal/libspdm_secured_message_lib.h"],
+  "license": "LICENSE.md",
+  "translation_unit_globs": ["library/**/*.c"],
+  "header_globs": ["include/**/*.h"],
+  "source_globs": ["library/**", "include/**"],
+  "exclude_globs": [],
+  "source_revision": "2a44d71c982ac08a50ab682290c9c88ca2a52230"
+}

@@ -1,0 +1,31 @@
+{
+  "id": "readpe",
+  "label": "readpe 0.85.1",
+  "include_dirs": ["lib/libpe/include", "include"],
+  "standard": "gnu11",
+  "target": "x86_64-pc-linux-gnu",
+  "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
+  "reference_globs": ["lib/libpe/pe.c", "lib/libpe/resources.c"],
+  "source_url_template": "https://github.com/mentebinaria/readpe/blob/{revision}/{path}#L{line}",
+  "headers": [
+    "lib/libpe/include/libpe/pe.h",
+    "lib/libpe/include/libpe/resources.h"
+  ],
+  "license": "LICENSE",
+  "translation_unit_globs": [
+    "lib/libpe/*.c",
+    "src/*.c",
+    "src/plugins/*.c",
+    "src/compat/*.c"
+  ],
+  "header_globs": ["lib/libpe/include/**/*.h", "src/**/*.h", "include/**/*.h"],
+  "source_globs": ["lib/libpe/**", "src/**", "include/**"],
+  "exclude_globs": ["src/windows/**", "lib/libpe/libfuzzy/**"],
+  "defines": [
+    "_GNU_SOURCE",
+    "SHAREDIR=\"/usr/local/share/pev\"",
+    "PLUGINSDIR=\"/usr/local/lib/pev/plugins\""
+  ],
+  "source_revision": "d1e885a271de3477bea212508be88aecff171a26",
+  "license_files": ["LICENSE.OpenSSL", "lib/libpe/LICENSE"]
+}

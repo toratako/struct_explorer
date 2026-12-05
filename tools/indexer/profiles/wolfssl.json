@@ -1,0 +1,48 @@
+{
+  "id": "wolfssl",
+  "label": "wolfSSL 5.9.4",
+  "clang_args": [],
+  "source_url_template": "https://github.com/wolfSSL/wolfssl/blob/{revision}/{path}#L{line}",
+  "license": "COPYING",
+  "compilation_database": "build/compile_commands.json",
+  "build": {
+    "directory": "build",
+    "revision": "3c5eead44904df64e6a5a1f4ebdce377d35a849a",
+    "commands": [
+      {
+        "argv": [
+          "cmake",
+          "-S",
+          "{source}",
+          "-B",
+          "{build}",
+          "-G",
+          "Ninja",
+          "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON"
+        ]
+      }
+    ],
+    "configuration_files": ["CMakeCache.txt"]
+  },
+  "source_globs": ["wolfssl/**", "wolfcrypt/src/**", "src/**"],
+  "exclude_globs": [
+    "wolfssl/test.h",
+    "wolfssl/openssl/rand.h",
+    "wolfssl/openssl/txt_db.h",
+    "wolfssl/wolfcrypt/tfm.h"
+  ],
+  "header_globs": [
+    "wolfssl/*.h",
+    "wolfssl/wolfcrypt/*.h",
+    "wolfssl/openssl/*.h"
+  ],
+  "reference_globs": [
+    "src/ssl.c",
+    "src/internal.c",
+    "src/tls.c",
+    "src/tls13.c",
+    "src/keys.c",
+    "src/x509.c"
+  ],
+  "source_revision": "3c5eead44904df64e6a5a1f4ebdce377d35a849a"
+}

@@ -1,0 +1,52 @@
+{
+  "id": "tpm-reference",
+  "label": "TCG TPM 2.0 Reference Implementation 184",
+  "clang_args": [],
+  "license": "LICENSE",
+  "source_url_template": "https://github.com/TrustedComputingGroup/TPM/blob/{revision}/{path}#L{line}",
+  "compilation_database": "build/compile_commands.json",
+  "header_globs": [
+    "TPMCmd/tpm/include/private/*.h",
+    "TPMCmd/tpm/include/public/*.h"
+  ],
+  "exclude_globs": [],
+  "build": {
+    "directory": "build",
+    "revision": "bc29a21d44b01396223c152a4834e52318591770",
+    "commands": [
+      {
+        "argv": [
+          "python3",
+          "{build}/prepare_tpm.py",
+          "--source",
+          "{source}",
+          "--build",
+          "{build}"
+        ]
+      }
+    ],
+    "configuration_files": ["CMakeCache.txt"],
+    "inputs": {
+      "prepare_tpm.py": "../prepare_tpm.py"
+    }
+  },
+  "reference_globs": [
+    "TPMCmd/tpm/src/support/Manufacture.c",
+    "TPMCmd/tpm/src/subsystem/Hierarchy.c",
+    "TPMCmd/tpm/src/subsystem/DA.c",
+    "TPMCmd/tpm/src/subsystem/NvReserved.c",
+    "TPMCmd/tpm/src/subsystem/NvDynamic.c",
+    "TPMCmd/tpm/src/command/Startup/Startup.c",
+    "TPMCmd/tpm/src/command/Context/EvictControl.c",
+    "TPMCmd/tpm/src/command/NVStorage/NV_DefineSpace.c",
+    "TPMCmd/tpm/src/command/NVStorage/NV_Increment.c",
+    "TPMCmd/tpm/src/command/Attestation/Quote.c",
+    "TPMCmd/tpm/src/command/Hierarchy/CreatePrimary.c",
+    "TPMCmd/tpm/src/command/Object/Create.c",
+    "TPMCmd/tpm/src/command/Object/Load.c",
+    "TPMCmd/tpm/src/command/Object/Unseal.c"
+  ],
+  "headers": ["TPMCmd/tpm/include/private/Tpm.h"],
+  "source_globs": ["TPMCmd/**"],
+  "source_revision": "bc29a21d44b01396223c152a4834e52318591770"
+}

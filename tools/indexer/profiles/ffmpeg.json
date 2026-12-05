@@ -1,0 +1,123 @@
+{
+  "id": "ffmpeg",
+  "label": "FFmpeg 9.1",
+  "clang_args": [],
+  "license": "COPYING.LGPLv2.1",
+  "source_url_template": "https://github.com/FFmpeg/FFmpeg/blob/{revision}/{path}#L{line}",
+  "compilation_database": "build/compile_commands.json",
+  "build": {
+    "directory": "build",
+    "revision": "74e4393595cf2b5857f0da925c4e0dd74ea306e5",
+    "commands": [
+      {
+        "cwd": "build",
+        "argv": ["{source}/configure"]
+      },
+      {
+        "argv": [
+          "python3",
+          "{build}/capture_make.py",
+          "--source",
+          "{build}",
+          "--output",
+          "{build}/compile_commands.json",
+          "--",
+          "-B",
+          "all"
+        ]
+      },
+      {
+        "argv": [
+          "python3",
+          "{profile}/../prepare_generated_sources.py",
+          "ffmpeg",
+          "{build}"
+        ]
+      }
+    ],
+    "inputs": {
+      "capture_make.py": "../capture_make.py"
+    },
+    "configuration_files": [
+      "config.h",
+      "config_components.h",
+      "ffbuild/config.mak"
+    ]
+  },
+  "reference_globs": [
+    "libavformat/avformat.c",
+    "libavformat/demux.c",
+    "libavcodec/avcodec.c",
+    "libavutil/frame.c",
+    "libavfilter/avfilter.c"
+  ],
+  "header_globs": [
+    "libavcodec/**/*.h",
+    "libavformat/**/*.h",
+    "libavfilter/**/*.h",
+    "libavutil/**/*.h",
+    "libswscale/**/*.h",
+    "libswresample/**/*.h"
+  ],
+  "exclude_globs": [
+    "tests/**",
+    "doc/examples/**",
+    "tools/**",
+    "libavcodec/amfdec.h",
+    "libavcodec/amfenc.h",
+    "libavcodec/d3d11va.h",
+    "libavcodec/d3d12va_decode.h",
+    "libavcodec/d3d12va_encode.h",
+    "libavcodec/dxva2.h",
+    "libavcodec/dxva2_internal.h",
+    "libavcodec/ffjni.h",
+    "libavcodec/mf_utils.h",
+    "libavcodec/nvdec.h",
+    "libavcodec/nvenc.h",
+    "libavcodec/ohcodec.h",
+    "libavcodec/qsv.h",
+    "libavcodec/qsv_internal.h",
+    "libavcodec/qsvenc.h",
+    "libavcodec/videotoolbox.h",
+    "libavcodec/vt_internal.h",
+    "libavfilter/opencl.h",
+    "libavfilter/qsvvpp.h",
+    "libavfilter/vf_amf_common.h",
+    "libavfilter/vf_scale_cuda.h",
+    "libavformat/imf.h",
+    "libavformat/rtmpdh.h",
+    "libavutil/cuda_check.h",
+    "libavutil/hwcontext_amf.h",
+    "libavutil/hwcontext_amf_internal.h",
+    "libavutil/hwcontext_cuda.h",
+    "libavutil/hwcontext_cuda_internal.h",
+    "libavutil/hwcontext_d3d11va.h",
+    "libavutil/hwcontext_d3d12va.h",
+    "libavutil/hwcontext_dxva2.h",
+    "libavutil/hwcontext_opencl.h",
+    "libavutil/hwcontext_qsv.h",
+    "libavutil/hwcontext_videotoolbox.h",
+    "libavutil/objc.h",
+    "**/tests/**",
+    "**/aarch64/**",
+    "**/arm/**",
+    "**/loongarch/**",
+    "**/mips/**",
+    "**/neon/**",
+    "**/ppc/**",
+    "**/riscv/**",
+    "**/wasm/**",
+    "**/metal/**",
+    "libavfilter/dnn/**",
+    "libavfilter/cuda/**",
+    "libswscale/vulkan/**",
+    "**/*.asm.h"
+  ],
+  "source_revision": "74e4393595cf2b5857f0da925c4e0dd74ea306e5",
+  "license_files": [
+    "COPYING.GPLv2",
+    "COPYING.GPLv3",
+    "COPYING.LGPLv3",
+    "LICENSE.md"
+  ]
+}

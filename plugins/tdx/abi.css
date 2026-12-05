@@ -1,0 +1,66 @@
+.abi-notice {
+  font-size: 0.8125rem;
+  color: var(--amber);
+  padding: 9px 11px;
+  background: #dfb77c09;
+  border: 1px solid #dfb77c25;
+  border-radius: 5px;
+  margin-bottom: 16px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.abi-card {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 14px;
+  margin-bottom: 12px;
+}
+.abi-card h3 {
+  font: 0.875rem var(--mono);
+  margin: 8px 0;
+}
+.abi-id {
+  color: var(--accent);
+  font: 0.75rem var(--mono);
+}
+.abi-access {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 13px;
+}
+.abi-badge {
+  font: 0.75rem var(--mono);
+  background: #252d37;
+  color: #aabaca;
+  border-radius: 3px;
+  padding: 4px 6px;
+}
+
+.abi-card .description {
+  margin-top: 14px;
+}
+
+:root:is([data-theme="workbench"], [data-theme="workbench-black"]) {
+  .abi-badge {
+    background: var(--wb-surface-chrome);
+    color: var(--text);
+    border: 1px solid var(--line);
+  }
+
+  .abi-id {
+    font-weight: 700;
+    color: var(--wb-text-primary);
+  }
+
+  .abi-notice {
+    background: var(--wb-warning-bg);
+    border: 1px solid var(--wb-warning-border);
+    color: var(--wb-warning-fg);
+  }
+
+  .abi-card {
+    padding: 6px;
+    border: 1px solid var(--line);
+  }
+}

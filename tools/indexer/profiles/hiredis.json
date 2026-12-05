@@ -1,0 +1,26 @@
+{
+  "id": "hiredis",
+  "label": "hiredis 1.5.1",
+  "include_dirs": ["."],
+  "standard": "gnu11",
+  "target": "x86_64-pc-linux-gnu",
+  "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
+  "reference_globs": ["hiredis.c", "async.c", "read.c", "net.c"],
+  "source_url_template": "https://github.com/redis/hiredis/blob/{revision}/{path}#L{line}",
+  "headers": ["hiredis.h", "async.h", "read.h"],
+  "license": "COPYING",
+  "translation_units": [
+    "alloc.c",
+    "async.c",
+    "dict.c",
+    "hiredis.c",
+    "net.c",
+    "read.c",
+    "sds.c",
+    "sockcompat.c"
+  ],
+  "header_globs": ["*.h", "adapters/poll.h"],
+  "source_globs": ["*.c", "*.h", "adapters/poll.h"],
+  "exclude_globs": ["test.c", "ffc.h"],
+  "source_revision": "644e39907c7722a992a51e54f892f4d416a910bd"
+}

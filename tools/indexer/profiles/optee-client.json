@@ -1,0 +1,39 @@
+{
+  "id": "optee-client",
+  "label": "OP-TEE Client 4.11.0",
+  "clang_args": [],
+  "source_url_template": "https://github.com/OP-TEE/optee_client/blob/{revision}/{path}#L{line}",
+  "license": "LICENSE",
+  "compilation_database": "build/compile_commands.json",
+  "header_globs": [
+    "libteec/include/*.h",
+    "libckteec/include/*.h",
+    "libckteec/src/*.h",
+    "tee-supplicant/src/*.h"
+  ],
+  "exclude_globs": ["tests/**"],
+  "build": {
+    "directory": "build",
+    "revision": "da81fb7b30781029bc9d4acfddc7c60b08deb1f3",
+    "commands": [
+      {
+        "argv": [
+          "cmake",
+          "-S",
+          "{source}",
+          "-B",
+          "{build}",
+          "-G",
+          "Ninja",
+          "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON"
+        ]
+      }
+    ],
+    "configuration_files": ["CMakeCache.txt"]
+  },
+  "reference_globs": [
+    "libteec/src/tee_client_api.c",
+    "libckteec/src/invoke_ta.c"
+  ],
+  "source_revision": "da81fb7b30781029bc9d4acfddc7c60b08deb1f3"
+}

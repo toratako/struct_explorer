@@ -1,0 +1,17 @@
+/tmp/
+node_modules/
+dist/
+.npm/
+__pycache__/
+*.pyc
+.venv/
+test-results/
+.ruff_cache/
+!/public/data/**/*.json.gz
+
+.claude
+.agents
+
+skills-lock.json
+
+/docs/local/

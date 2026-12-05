@@ -1,0 +1,78 @@
+{
+  "id": "sel4",
+  "label": "seL4 17.0.0",
+  "clang_args": ["-fasm"],
+  "license": "LICENSES/GPL-2.0-only.txt",
+  "source_url_template": "https://github.com/seL4/seL4/blob/{revision}/{path}#L{line}",
+  "compilation_database": "build/compile_commands.json",
+  "build": {
+    "directory": "build",
+    "revision": "62e345c240a15671484530b4e6e069ce266c28d7",
+    "commands": [
+      {
+        "argv": [
+          "cmake",
+          "-S",
+          "{source}",
+          "-B",
+          "{build}",
+          "-G",
+          "Ninja",
+          "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
+          "-DKernelPlatform=pc99",
+          "-DKernelSel4Arch=x86_64",
+          "-DCMAKE_TOOLCHAIN_FILE={source}/gcc.cmake"
+        ]
+      },
+      {
+        "argv": [
+          "ninja",
+          "-C",
+          "{build}",
+          "kernel_all.c",
+          "libsel4/sel4_generated",
+          "kernel_headers"
+        ]
+      }
+    ],
+    "configuration_files": ["CMakeCache.txt"]
+  },
+  "header_globs": [
+    "include/*.h",
+    "include/api/**/*.h",
+    "include/kernel/**/*.h",
+    "include/object/**/*.h",
+    "include/machine/**/*.h",
+    "include/64/**/*.h",
+    "include/arch/x86/arch/*.h",
+    "include/arch/x86/arch/64/**/*.h",
+    "include/plat/pc99/**/*.h",
+    "libsel4/include/**/*.h",
+    "libsel4/arch_include/x86/**/*.h",
+    "libsel4/sel4_arch_include/x86_64/**/*.h",
+    "libsel4/mode_include/64/**/*.h",
+    "libsel4/sel4_plat_include/pc99/**/*.h"
+  ],
+  "exclude_globs": [
+    "include/kernel/sporadic.h",
+    "include/object/reply.h",
+    "include/object/schedcontext.h",
+    "include/machine/profiler.h",
+    "libsel4/include/sel4/syscalls_mcs.h",
+    "libsel4/sel4_arch_include/x86_64/sel4/sel4_arch/syscalls_sysenter.h"
+  ],
+  "reference_globs": ["build/kernel_all.c"],
+  "source_revision": "62e345c240a15671484530b4e6e069ce266c28d7",
+  "license_files": [
+    "LICENSE.md",
+    "LICENSES/Apache-2.0.txt",
+    "LICENSES/BSD-2-Clause.txt",
+    "LICENSES/BSD-3-Clause.txt",
+    "LICENSES/CC-BY-SA-4.0.txt",
+    "LICENSES/GPL-2.0-or-later.txt",
+    "LICENSES/LPPL-1.3c.txt",
+    "LICENSES/LicenseRef-Trademark.txt",
+    "LICENSES/MIT.txt",
+    "LICENSES/SHL-0.51.txt"
+  ]
+}

@@ -1,0 +1,1119 @@
+{
+  "datasets": [
+    {
+      "id": "aflplusplus",
+      "label": "AFL++ 5.03c",
+      "path": "aflplusplus/index.json.gz",
+      "license": "aflplusplus/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/AFLplusplus/AFLplusplus/blob/{revision}/{path}#L{line}",
+        "revision": "dbaf11913c1b2702dee5b4d3dcfffd52f1defe50"
+      }
+    },
+    {
+      "id": "alsa",
+      "label": "ALSA 1.2.16.1",
+      "path": "alsa/index.json.gz",
+      "license": "alsa/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/alsa-project/alsa-lib/blob/{revision}/{path}#L{line}",
+        "revision": "a7babcb8e6361719bf18fa96f11354d125447500"
+      }
+    },
+    {
+      "id": "httpd",
+      "label": "Apache HTTP Server 2.4.71",
+      "path": "httpd/index.json.gz",
+      "license": "httpd/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/apache/httpd/blob/{revision}/{path}#L{line}",
+        "revision": "4554c7436049b6a68bfee7fbae32fc5ced666355"
+      }
+    },
+    {
+      "id": "aws-lc",
+      "label": "AWS-LC 5.15.0",
+      "path": "aws-lc/index.json.gz",
+      "license": "aws-lc/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/aws/aws-lc/blob/{revision}/{path}#L{line}",
+        "revision": "4378134b6206a0a0fa62f31367d0729ca0780e4c"
+      }
+    },
+    {
+      "id": "bash",
+      "label": "Bash 5.3",
+      "path": "bash/index.json.gz",
+      "license": "bash/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://git.savannah.gnu.org/cgit/bash.git/tree/{path}?id={revision}#n{line}",
+        "revision": "b8c60bc9ca365f8261fa97900b6fa939f6ebc303"
+      }
+    },
+    {
+      "id": "bluez",
+      "label": "BlueZ 5.88",
+      "path": "bluez/index.json.gz",
+      "license": "bluez/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/bluez/bluez/blob/{revision}/{path}#L{line}",
+        "revision": "34b6f8e0e998728ce9e8e64e280d9d390c511804"
+      }
+    },
+    {
+      "id": "busybox",
+      "label": "BusyBox 1.38.0",
+      "path": "busybox/index.json.gz",
+      "license": "busybox/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/mirror/busybox/blob/{revision}/{path}#L{line}",
+        "revision": "fc71374dfccd46448c62947269a35f1420d7ee28"
+      }
+    },
+    {
+      "id": "capstone",
+      "label": "Capstone 5.0.9",
+      "path": "capstone/index.json.gz",
+      "license": "capstone/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/capstone-engine/capstone/blob/{revision}/{path}#L{line}",
+        "revision": "022575848782a4801fd150fdbc927effcbca0864"
+      }
+    },
+    {
+      "id": "chibicc",
+      "label": "chibicc",
+      "path": "chibicc/index.json.gz",
+      "license": "chibicc/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/rui314/chibicc/blob/{revision}/{path}#L{line}"
+      }
+    },
+    {
+      "id": "chromium",
+      "label": "Chromium",
+      "path": "chromium/index.json.gz",
+      "license": "chromium/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://chromium.googlesource.com/chromium/src/+/{revision}/{path}#{line}"
+      },
+      "viewerIndex": "viewer-256204208e0db2fdfb4f.json.gz"
+    },
+    {
+      "id": "cmark",
+      "label": "cmark 0.31.2",
+      "path": "cmark/index.json.gz",
+      "license": "cmark/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/commonmark/cmark/blob/{revision}/{path}#L{line}",
+        "revision": "eec0eeba6d31189fd828314576494566d539b1e3"
+      }
+    },
+    {
+      "id": "coreboot",
+      "label": "coreboot 26.09",
+      "path": "coreboot/index.json.gz",
+      "license": "coreboot/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/coreboot/coreboot/blob/{revision}/{path}#L{line}",
+        "revision": "8b0e34f90e08547cf19e550a43ed72f69c39d6ed"
+      }
+    },
+    {
+      "id": "cpython",
+      "label": "CPython 3.15.2",
+      "path": "cpython/index.json.gz",
+      "license": "cpython/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/python/cpython/blob/{revision}/{path}#L{line}",
+        "revision": "5e58eaad7c58df58dfa8ea549c87996e01dd1077"
+      }
+    },
+    {
+      "id": "curl",
+      "label": "curl 8.23.0",
+      "path": "curl/index.json.gz",
+      "license": "curl/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/curl/curl/blob/{revision}/{path}#L{line}",
+        "revision": "3163ec065643ba20709f190111f42c3e1fe95273"
+      }
+    },
+    {
+      "id": "dpdk",
+      "label": "DPDK 26.11",
+      "path": "dpdk/index.json.gz",
+      "license": "dpdk/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/DPDK/dpdk/blob/{revision}/{path}#L{line}",
+        "revision": "b848f8e183a39e53d21c9041b7dd251114cf2860"
+      }
+    },
+    {
+      "id": "drgn",
+      "label": "drgn 0.3.0",
+      "path": "drgn/index.json.gz",
+      "license": "drgn/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/osandov/drgn/blob/{revision}/{path}#L{line}",
+        "revision": "1bc2cc580e75bb09d95550ac7179432ef7f8810b"
+      }
+    },
+    {
+      "id": "duckdb",
+      "label": "DuckDB 2.0.1",
+      "path": "duckdb/index.json.gz",
+      "license": "duckdb/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/duckdb/duckdb/blob/{revision}/{path}#L{line}",
+        "revision": "8d78114e90a53823803660bf821f6073ac87da8c"
+      }
+    },
+    {
+      "id": "edk2",
+      "label": "EDK II 202611",
+      "path": "edk2/index.json.gz",
+      "license": "edk2/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/tianocore/edk2/blob/{revision}/{path}#L{line}",
+        "revision": "556dcfb466e9f05affeaff881d738807f8156d3c"
+      }
+    },
+    {
+      "id": "ffmpeg",
+      "label": "FFmpeg 9.1",
+      "path": "ffmpeg/index.json.gz",
+      "license": "ffmpeg/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/FFmpeg/FFmpeg/blob/{revision}/{path}#L{line}",
+        "revision": "74e4393595cf2b5857f0da925c4e0dd74ea306e5"
+      }
+    },
+    {
+      "id": "firefox",
+      "label": "Firefox",
+      "path": "firefox/index.json.gz",
+      "license": "firefox/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/mozilla-firefox/firefox/blob/{revision}/{path}#L{line}"
+      },
+      "viewerIndex": "viewer-a5fbc1b9f75adef9f27c.json.gz"
+    },
+    {
+      "id": "freebsd",
+      "label": "FreeBSD 15.1.0-p8",
+      "path": "freebsd/index.json.gz",
+      "license": "freebsd/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/freebsd/freebsd-src/blob/{revision}/{path}#L{line}",
+        "revision": "3eb35a58c777061124012cd868fda7e47771c022"
+      }
+    },
+    {
+      "id": "freertos",
+      "label": "FreeRTOS 11.3.3",
+      "path": "freertos/index.json",
+      "license": "freertos/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/FreeRTOS/FreeRTOS-Kernel/blob/{revision}/{path}#L{line}",
+        "revision": "89592801dd8b73329a7583719b7e3567b50910e5"
+      }
+    },
+    {
+      "id": "gcc",
+      "label": "GCC 16.2.0",
+      "path": "gcc/index.json.gz",
+      "license": "gcc/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/gcc-mirror/gcc/blob/{revision}/{path}#L{line}",
+        "revision": "78d4ac73dd391005b895a6148cd9831e28e1208b"
+      }
+    },
+    {
+      "id": "git",
+      "label": "Git 2.56.1",
+      "path": "git/index.json.gz",
+      "license": "git/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/git/git/blob/{revision}/{path}#L{line}",
+        "revision": "03b41523c576f26ad34085378717a0c1b287470f"
+      }
+    },
+    {
+      "id": "glibc",
+      "label": "glibc 2.44",
+      "path": "glibc/index.json.gz",
+      "license": "glibc/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://sourceware.org/git/?p=glibc.git;a=blob;f={path};hb={revision}#l{line}",
+        "revision": "c3a3a9808ad3ab4a3336836833f83288b672ccbf"
+      }
+    },
+    {
+      "id": "binutils-gdb",
+      "label": "GNU Binutils / GDB",
+      "path": "binutils-gdb/index.json.gz",
+      "license": "binutils-gdb/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://sourceware.org/git/?p=binutils-gdb.git;a=blob;f={path};hb={revision}#l{line}"
+      }
+    },
+    {
+      "id": "gramine-libos",
+      "label": "Gramine LibOS 1.9",
+      "path": "gramine-libos/index.json.gz",
+      "license": "gramine-libos/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/gramineproject/gramine/blob/{revision}/{path}#L{line}",
+        "revision": "0d1a4b7607592dab4c8a720c962acee3de6b4ca8"
+      }
+    },
+    {
+      "id": "gstreamer",
+      "label": "GStreamer 1.28.9",
+      "path": "gstreamer/index.json.gz",
+      "license": "gstreamer/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://gitlab.freedesktop.org/gstreamer/gstreamer/-/blob/{revision}/{path}#L{line}",
+        "revision": "3ced45da096032bdac8e0922faa492a079c3180e"
+      }
+    },
+    {
+      "id": "gtk",
+      "label": "GTK 4.24.2",
+      "path": "gtk/index.json.gz",
+      "license": "gtk/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/GNOME/gtk/blob/{revision}/{path}#L{line}",
+        "revision": "2938ffc815387baf7c7894dfe6e345fa35761eaf"
+      }
+    },
+    {
+      "id": "h2o",
+      "label": "H2O 2.2.6",
+      "path": "h2o/index.json.gz",
+      "license": "h2o/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/h2o/h2o/blob/{revision}/{path}#L{line}",
+        "revision": "7359e98d78d018a35f5da7523feac69f64eddb4b"
+      }
+    },
+    {
+      "id": "haproxy",
+      "label": "HAProxy 3.5.0",
+      "path": "haproxy/index.json.gz",
+      "license": "haproxy/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/haproxy/haproxy/blob/{revision}/{path}#L{line}",
+        "revision": "cf7df90c5e5f6e0629cfe1626be938c5739a8385"
+      }
+    },
+    {
+      "id": "hiredis",
+      "label": "hiredis 1.5.1",
+      "path": "hiredis/index.json",
+      "license": "hiredis/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/redis/hiredis/blob/{revision}/{path}#L{line}",
+        "revision": "644e39907c7722a992a51e54f892f4d416a910bd"
+      }
+    },
+    {
+      "id": "honggfuzz",
+      "label": "honggfuzz 2.6",
+      "path": "honggfuzz/index.json.gz",
+      "license": "honggfuzz/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/google/honggfuzz/blob/{revision}/{path}#L{line}",
+        "revision": "83a8415a372d84dcc69ac1e2c2f152190bcf76d1"
+      }
+    },
+    {
+      "id": "imagemagick",
+      "label": "ImageMagick 7.1.2-36",
+      "path": "imagemagick/index.json.gz",
+      "license": "imagemagick/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/ImageMagick/ImageMagick/blob/{revision}/{path}#L{line}",
+        "revision": "dcec873ede2912a1b045a50fd54cd138ee5f3fa4"
+      }
+    },
+    {
+      "id": "jemalloc",
+      "label": "jemalloc 5.4.0",
+      "path": "jemalloc/index.json.gz",
+      "license": "jemalloc/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/jemalloc/jemalloc/blob/{revision}/{path}#L{line}",
+        "revision": "7a34f18502e7b222724097cdcd499b437d189acc"
+      }
+    },
+    {
+      "id": "jq",
+      "label": "jq 1.8.2",
+      "path": "jq/index.json.gz",
+      "license": "jq/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/jqlang/jq/blob/{revision}/{path}#L{line}",
+        "revision": "34f7186b86743a083a589741b6cea95293524108"
+      }
+    },
+    {
+      "id": "kvmtool-x86",
+      "label": "kvmtool (x86-64)",
+      "path": "kvmtool-x86/index.json.gz",
+      "license": "kvmtool-x86/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/kvmtool/kvmtool/blob/{revision}/{path}#L{line}"
+      }
+    },
+    {
+      "id": "libbpf",
+      "label": "libbpf 1.8.0",
+      "path": "libbpf/index.json.gz",
+      "license": "libbpf/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/libbpf/libbpf/blob/{revision}/{path}#L{line}",
+        "revision": "85c0d575a447651bbeb8e2376eacd64c30dce9a6"
+      }
+    },
+    {
+      "id": "libevent",
+      "label": "libevent 2.1.13",
+      "path": "libevent/index.json.gz",
+      "license": "libevent/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/libevent/libevent/blob/{revision}/{path}#L{line}",
+        "revision": "79ddfb460847999b807cba76d04e73891f29c6ee"
+      }
+    },
+    {
+      "id": "libgit2",
+      "label": "libgit2 1.9.7",
+      "path": "libgit2/index.json.gz",
+      "license": "libgit2/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/libgit2/libgit2/blob/{revision}/{path}#L{line}",
+        "revision": "49e408b3208bc3093757a1c2db938d3590f3f412"
+      }
+    },
+    {
+      "id": "libseccomp",
+      "label": "libseccomp 2.6.2",
+      "path": "libseccomp/index.json.gz",
+      "license": "libseccomp/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/seccomp/libseccomp/blob/{revision}/{path}#L{line}",
+        "revision": "72d90906ebcc6a2706868d58404e10a3086ed142"
+      }
+    },
+    {
+      "id": "libspdm",
+      "label": "libspdm 4.0.0",
+      "path": "libspdm/index.json.gz",
+      "license": "libspdm/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/DMTF/libspdm/blob/{revision}/{path}#L{line}",
+        "revision": "2a44d71c982ac08a50ab682290c9c88ca2a52230"
+      }
+    },
+    {
+      "id": "libtomcrypt",
+      "label": "LibTomCrypt 1.18.2",
+      "path": "libtomcrypt/index.json",
+      "license": "libtomcrypt/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/libtom/libtomcrypt/blob/{revision}/{path}#L{line}",
+        "revision": "7e7eb695d581782f04b24dc444cbfde86af59853"
+      }
+    },
+    {
+      "id": "liburing",
+      "label": "liburing 2.15",
+      "path": "liburing/index.json",
+      "license": "liburing/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/axboe/liburing/blob/{revision}/{path}#L{line}",
+        "revision": "d41bf9220ec39277ff235379e9089d9e0fd6c2a5"
+      }
+    },
+    {
+      "id": "libuv",
+      "label": "libuv 1.53.0",
+      "path": "libuv/index.json.gz",
+      "license": "libuv/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/libuv/libuv/blob/{revision}/{path}#L{line}",
+        "revision": "840404ce8ba7cc0204be52389a6cfff9f2c90fb6"
+      }
+    },
+    {
+      "id": "linux-x86",
+      "label": "Linux 7.3.7 (x86-64, defconfig)",
+      "path": "linux-x86/index.json.gz",
+      "license": "linux-x86/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git/tree/{path}?id={revision}#n{line}",
+        "revision": "c75c928bb4af01748aa107d9fb254e7ac79c49a9"
+      }
+    },
+    {
+      "id": "llvm",
+      "label": "LLVM / Clang 23.1.7",
+      "path": "llvm/index.json.gz",
+      "license": "llvm/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/llvm/llvm-project/blob/{revision}/{path}#L{line}",
+        "revision": "6532c21545b74e8dbc62183785d397da73e2442e"
+      },
+      "viewerIndex": "viewer-38de8cf862978bb4ff7b.json.gz"
+    },
+    {
+      "id": "lua",
+      "label": "Lua 5.5.1",
+      "path": "lua/index.json.gz",
+      "license": "lua/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/lua/lua/blob/{revision}/{path}#L{line}",
+        "revision": "7579fc9d7ed90240487251dfb69168f8e64e9294"
+      }
+    },
+    {
+      "id": "mariadb",
+      "label": "MariaDB 13.1.2",
+      "path": "mariadb/index.json.gz",
+      "license": "mariadb/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/MariaDB/server/blob/{revision}/{path}#L{line}",
+        "revision": "8d58226507635114bf4547ce4e10a61f3e578c00"
+      }
+    },
+    {
+      "id": "masscan",
+      "label": "Masscan 1.3.2",
+      "path": "masscan/index.json.gz",
+      "license": "masscan/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/robertdavidgraham/masscan/blob/{revision}/{path}#L{line}",
+        "revision": "06902c40d1494881c17b7968ef530e1d6bbd320c"
+      }
+    },
+    {
+      "id": "memcached",
+      "label": "Memcached 1.6.46",
+      "path": "memcached/index.json.gz",
+      "license": "memcached/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/memcached/memcached/blob/{revision}/{path}#L{line}",
+        "revision": "9169bcaacbb2a11859fe6a7fc3a370a1385bf9a2"
+      }
+    },
+    {
+      "id": "mesa",
+      "label": "Mesa 26.3.1",
+      "path": "mesa/index.json.gz",
+      "license": "mesa/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://gitlab.freedesktop.org/mesa/mesa/-/blob/{revision}/{path}#L{line}",
+        "revision": "fec8830e9c94b1d67f3d8469467d5529fb2978cd"
+      }
+    },
+    {
+      "id": "mimalloc",
+      "label": "mimalloc 3.7.2",
+      "path": "mimalloc/index.json",
+      "license": "mimalloc/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/microsoft/mimalloc/blob/{revision}/{path}#L{line}",
+        "revision": "d152301e379fd5040408a9a1f60b4b0db9811ab4"
+      }
+    },
+    {
+      "id": "msquic",
+      "label": "MsQuic 2.6.4",
+      "path": "msquic/index.json.gz",
+      "license": "msquic/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/microsoft/msquic/blob/{revision}/{path}#L{line}",
+        "revision": "4504c53564948c8075d6854a08c77e574c5cd3f9"
+      }
+    },
+    {
+      "id": "musl",
+      "label": "musl 1.2.6",
+      "path": "musl/index.json.gz",
+      "license": "musl/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://git.musl-libc.org/cgit/musl/tree/{path}?id={revision}#n{line}",
+        "revision": "9fa28ece75d8a2191de7c5bb53bed224c5947417"
+      }
+    },
+    {
+      "id": "nasm",
+      "label": "NASM 3.02",
+      "path": "nasm/index.json.gz",
+      "license": "nasm/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/netwide-assembler/nasm/blob/{revision}/{path}#L{line}",
+        "revision": "4a56d66ed9626d5a3ded5414c9d8b7f1a48ce065"
+      }
+    },
+    {
+      "id": "nftables",
+      "label": "nftables 1.1.7",
+      "path": "nftables/index.json.gz",
+      "license": "nftables/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://git.netfilter.org/nftables/tree/{path}?id={revision}#n{line}",
+        "revision": "8c2f60661c9e8e85869f82db25961b45a8d07554"
+      }
+    },
+    {
+      "id": "nghttp2",
+      "label": "nghttp2 1.71.0",
+      "path": "nghttp2/index.json.gz",
+      "license": "nghttp2/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/nghttp2/nghttp2/blob/{revision}/{path}#L{line}",
+        "revision": "80dcb8140af050fac91a7e6af4fc6dd013404bd1"
+      }
+    },
+    {
+      "id": "nginx",
+      "label": "nginx 1.31.10",
+      "path": "nginx/index.json.gz",
+      "license": "nginx/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/nginx/nginx/blob/{revision}/{path}#L{line}",
+        "revision": "6c42faed5ed3b296074dfe59dea3d9312118702f"
+      }
+    },
+    {
+      "id": "open-gpu-kernel-modules",
+      "label": "NVIDIA Open GPU Kernel Modules 620.85.02",
+      "path": "open-gpu-kernel-modules/index.json.gz",
+      "license": "open-gpu-kernel-modules/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/NVIDIA/open-gpu-kernel-modules/blob/{revision}/{path}#L{line}",
+        "revision": "f6913565e860631c94879f463d0f3e0a7e7da9e2"
+      }
+    },
+    {
+      "id": "optee-arm64",
+      "label": "OP-TEE 4.11.0 (ARM64)",
+      "path": "optee-arm64/index.json.gz",
+      "license": "optee-arm64/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/OP-TEE/optee_os/blob/{revision}/{path}#L{line}",
+        "revision": "f54190f22611dd5ad5d22546fd4209aa100f56bd"
+      }
+    },
+    {
+      "id": "optee-client",
+      "label": "OP-TEE Client 4.11.0",
+      "path": "optee-client/index.json.gz",
+      "license": "optee-client/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/OP-TEE/optee_client/blob/{revision}/{path}#L{line}",
+        "revision": "da81fb7b30781029bc9d4acfddc7c60b08deb1f3"
+      }
+    },
+    {
+      "id": "openbsd",
+      "label": "OpenBSD 8.0",
+      "path": "openbsd/index.json.gz",
+      "license": "openbsd/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://cvsweb.openbsd.org/src/{path}?rev={revision}",
+        "revision": "OPENBSD_8_0"
+      }
+    },
+    {
+      "id": "openssh",
+      "label": "OpenSSH 10.6p2",
+      "path": "openssh/index.json.gz",
+      "license": "openssh/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/openssh/openssh-portable/blob/{revision}/{path}#L{line}",
+        "revision": "d449e662b6b8b8cb20e852d8084c269af1c5e8f1"
+      }
+    },
+    {
+      "id": "openssl",
+      "label": "OpenSSL 4.1.1",
+      "path": "openssl/index.json.gz",
+      "license": "openssl/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/openssl/openssl/blob/{revision}/{path}#L{line}",
+        "revision": "e6d19b7ea82019f3b12f1dc6c291e4d7bda36e39"
+      }
+    },
+    {
+      "id": "perl",
+      "label": "Perl 5.44.0",
+      "path": "perl/index.json.gz",
+      "license": "perl/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/Perl/perl5/blob/{revision}/{path}#L{line}",
+        "revision": "e634cc838fb1785dfafb5d13b52807ea16b5c52c"
+      }
+    },
+    {
+      "id": "php",
+      "label": "PHP 8.6.0",
+      "path": "php/index.json.gz",
+      "license": "php/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/php/php-src/blob/{revision}/{path}#L{line}",
+        "revision": "8aaada3f9605d81a38b8240f93c7389dfbc77ef9"
+      }
+    },
+    {
+      "id": "picotls",
+      "label": "picotls",
+      "path": "picotls/index.json.gz",
+      "license": "picotls/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/h2o/picotls/blob/{revision}/{path}#L{line}"
+      }
+    },
+    {
+      "id": "pipewire",
+      "label": "PipeWire 1.6.12",
+      "path": "pipewire/index.json.gz",
+      "license": "pipewire/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://gitlab.freedesktop.org/pipewire/pipewire/-/blob/{revision}/{path}#L{line}",
+        "revision": "d3069f761fe7d6e54980d55d59de22ce8cdf6bb4"
+      }
+    },
+    {
+      "id": "postgres",
+      "label": "PostgreSQL 19.0",
+      "path": "postgres/index.json.gz",
+      "license": "postgres/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/postgres/postgres/blob/{revision}/{path}#L{line}",
+        "revision": "5c839a2a08b9b87a349be97371fac6c5a2873b10"
+      }
+    },
+    {
+      "id": "pulseaudio",
+      "label": "PulseAudio 17.0",
+      "path": "pulseaudio/index.json.gz",
+      "license": "pulseaudio/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://gitlab.freedesktop.org/pulseaudio/pulseaudio/-/blob/{revision}/{path}#L{line}",
+        "revision": "1f020889c9aa44ea0f63d7222e8c2b62c3f45f68"
+      }
+    },
+    {
+      "id": "qemu",
+      "label": "QEMU 11.1.4",
+      "path": "qemu/index.json.gz",
+      "license": "qemu/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/qemu/qemu/blob/{revision}/{path}#L{line}",
+        "revision": "d82d183997549b1c62836a19621dad1cb48fbaf5"
+      }
+    },
+    {
+      "id": "quickjs",
+      "label": "QuickJS 2026-06-04",
+      "path": "quickjs/index.json.gz",
+      "license": "quickjs/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/bellard/quickjs/blob/{revision}/{path}#L{line}",
+        "revision": "3d5e064e9dd67c70f7962836505a7fa067bf0a4e"
+      }
+    },
+    {
+      "id": "radare2",
+      "label": "radare2 6.2.6",
+      "path": "radare2/index.json.gz",
+      "license": "radare2/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/radareorg/radare2/blob/{revision}/{path}#L{line}",
+        "revision": "06a7c9d35468676cc3fe6ea299885cf53aa8ad9b"
+      }
+    },
+    {
+      "id": "reactos",
+      "label": "ReactOS 0.4.16",
+      "path": "reactos/index.json.gz",
+      "license": "reactos/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/reactos/reactos/blob/{revision}/{path}#L{line}",
+        "revision": "822e8647792a2c43f033e3e00ed273d59f163c7b"
+      },
+      "viewerIndex": "viewer-e4e84375141879274385.json.gz"
+    },
+    {
+      "id": "readpe",
+      "label": "readpe 0.85.1",
+      "path": "readpe/index.json.gz",
+      "license": "readpe/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/mentebinaria/readpe/blob/{revision}/{path}#L{line}",
+        "revision": "d1e885a271de3477bea212508be88aecff171a26"
+      }
+    },
+    {
+      "id": "redis",
+      "label": "Redis 8.12.1",
+      "path": "redis/index.json.gz",
+      "license": "redis/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/redis/redis/blob/{revision}/{path}#L{line}",
+        "revision": "ee35d3c2accbd98d304b2720cca576ea4ec88f9f"
+      }
+    },
+    {
+      "id": "ruby",
+      "label": "Ruby 4.0.10",
+      "path": "ruby/index.json.gz",
+      "license": "ruby/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/ruby/ruby/blob/{revision}/{path}#L{line}",
+        "revision": "a704b7cd95a42cc0cf5f307137bf3aac0285b915"
+      }
+    },
+    {
+      "id": "seabios",
+      "label": "SeaBIOS 1.17.0",
+      "path": "seabios/index.json.gz",
+      "license": "seabios/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://git.seabios.org/seabios.git/tree/{path}?id={revision}#n{line}",
+        "revision": "b52ca86e094d19b58e2304417787e96b940e39c6"
+      }
+    },
+    {
+      "id": "sel4",
+      "label": "seL4 17.0.0",
+      "path": "sel4/index.json.gz",
+      "license": "sel4/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/seL4/seL4/blob/{revision}/{path}#L{line}",
+        "revision": "62e345c240a15671484530b4e6e069ce266c28d7"
+      }
+    },
+    {
+      "id": "sqlite",
+      "label": "SQLite 3.54.1",
+      "path": "sqlite/index.json.gz",
+      "license": "sqlite/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/sqlite/sqlite/blob/{revision}/{path}#L{line}",
+        "revision": "57520227c95396ce39ba6ecaac8d475b78dd3964"
+      }
+    },
+    {
+      "id": "sudo",
+      "label": "sudo 1.9.17p2",
+      "path": "sudo/index.json.gz",
+      "license": "sudo/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/sudo-project/sudo/blob/{revision}/{path}#L{line}",
+        "revision": "d1b48c651cec19fe37d1f0d3299d2283fb0f88e4"
+      }
+    },
+    {
+      "id": "sway",
+      "label": "Sway 1.12",
+      "path": "sway/index.json.gz",
+      "license": "sway/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/swaywm/sway/blob/{revision}/{path}#L{line}",
+        "revision": "88869399f421d9180dd8b6ed0b5a1f4a3585d252"
+      }
+    },
+    {
+      "id": "systemd",
+      "label": "systemd 262.2",
+      "path": "systemd/index.json.gz",
+      "license": "systemd/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/systemd/systemd/blob/{revision}/{path}#L{line}",
+        "revision": "63511d7283d7d0e2a2fc28075481afaf1a7be8f5"
+      }
+    },
+    {
+      "id": "tpm-reference",
+      "label": "TCG TPM 2.0 Reference Implementation 184",
+      "path": "tpm-reference/index.json.gz",
+      "license": "tpm-reference/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/TrustedComputingGroup/TPM/blob/{revision}/{path}#L{line}",
+        "revision": "bc29a21d44b01396223c152a4834e52318591770"
+      }
+    },
+    {
+      "id": "tdx-1.5",
+      "label": "TDX Module 1.5.36",
+      "path": "tdx-1.5/index.json.gz",
+      "license": "tdx-1.5/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/intel/confidential-computing.tdx.tdx-module/blob/{revision}/{path}#L{line}",
+        "revision": "72232c15ab1190fbb070d04e896ffe2c9ea3531a",
+        "label": "Open on GitHub"
+      }
+    },
+    {
+      "id": "tdx-2.0",
+      "label": "TDX Module 2.0.20",
+      "path": "tdx-2.0/index.json.gz",
+      "license": "tdx-2.0/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/intel/confidential-computing.tdx.tdx-module/blob/{revision}/{path}#L{line}",
+        "revision": "abd4d8ab7e18a345ba33e32335577f550f7b0e83",
+        "label": "Open on GitHub"
+      }
+    },
+    {
+      "id": "tlse",
+      "label": "TLSe 1.0.7",
+      "path": "tlse/index.json.gz",
+      "license": "tlse/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/eduardsui/tlse/blob/{revision}/{path}#L{line}",
+        "revision": "3b215a149fb650298dd36f5abab9a42e3bd63439"
+      }
+    },
+    {
+      "id": "tmux",
+      "label": "tmux 3.8",
+      "path": "tmux/index.json.gz",
+      "license": "tmux/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/tmux/tmux/blob/{revision}/{path}#L{line}",
+        "revision": "7f2a35ad3321f9ba57a1062ca73b1f3ff26aca53"
+      }
+    },
+    {
+      "id": "tpm2-tss",
+      "label": "TPM2-TSS 4.2.3",
+      "path": "tpm2-tss/index.json.gz",
+      "license": "tpm2-tss/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/tpm2-software/tpm2-tss/blob/{revision}/{path}#L{line}",
+        "revision": "b2d9cc978cd12e6b3782025273e98df8206af278"
+      }
+    },
+    {
+      "id": "tree-sitter",
+      "label": "Tree-sitter 0.27.2",
+      "path": "tree-sitter/index.json.gz",
+      "license": "tree-sitter/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/tree-sitter/tree-sitter/blob/{revision}/{path}#L{line}",
+        "revision": "3fb7be49145acfb07e33b61ed5689e2b6771b2e9"
+      }
+    },
+    {
+      "id": "u-boot",
+      "label": "U-Boot 2026.10",
+      "path": "u-boot/index.json.gz",
+      "license": "u-boot/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/u-boot/u-boot/blob/{revision}/{path}#L{line}",
+        "revision": "5508406582f6f7120dce0c4b3059819a41788db2"
+      }
+    },
+    {
+      "id": "unicorn",
+      "label": "Unicorn 2.1.4",
+      "path": "unicorn/index.json.gz",
+      "license": "unicorn/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/unicorn-engine/unicorn/blob/{revision}/{path}#L{line}",
+        "revision": "8028ec436f2d9376525352dd38ed9ed6b9f6be10"
+      }
+    },
+    {
+      "id": "unikraft",
+      "label": "Unikraft 0.21.0",
+      "path": "unikraft/index.json.gz",
+      "license": "unikraft/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/unikraft/unikraft/blob/{revision}/{path}#L{line}",
+        "revision": "7351f8b563c9e6773da9fdd5bacde6ac91e32112"
+      }
+    },
+    {
+      "id": "v8",
+      "label": "V8 16.1.66",
+      "path": "v8/index.json.gz",
+      "license": "v8/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://chromium.googlesource.com/v8/v8/+/{revision}/{path}#{line}",
+        "revision": "9da9adf9fb7342ca8aeb403a4bdbe1c1d18d399d"
+      }
+    },
+    {
+      "id": "valkey",
+      "label": "Valkey 9.2.1",
+      "path": "valkey/index.json.gz",
+      "license": "valkey/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/valkey-io/valkey/blob/{revision}/{path}#L{line}",
+        "revision": "d1a551720f5feb1a2ff5b9a7b5e22520ae77eeef"
+      }
+    },
+    {
+      "id": "varnish-cache",
+      "label": "Varnish 8.0.0",
+      "path": "varnish-cache/index.json.gz",
+      "license": "varnish-cache/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/varnishcache/varnish-cache/blob/{revision}/{path}#L{line}",
+        "revision": "71d4d75665f4d1949f7eeca28092a12df7037f3a"
+      }
+    },
+    {
+      "id": "vim",
+      "label": "Vim 9.2.1470",
+      "path": "vim/index.json.gz",
+      "license": "vim/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/vim/vim/blob/{revision}/{path}#L{line}",
+        "revision": "816b2a05e6b8235a002fff719ea91e0f532a50f6"
+      }
+    },
+    {
+      "id": "virtualbox",
+      "label": "VirtualBox 7.2.22",
+      "path": "virtualbox/index.json.gz",
+      "license": "virtualbox/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/VirtualBox/virtualbox/blob/{revision}/{path}#L{line}",
+        "revision": "1a6d24cb4a45f57aabfbad86811553e004f060f7"
+      }
+    },
+    {
+      "id": "wayland",
+      "label": "Wayland 1.26.0",
+      "path": "wayland/index.json.gz",
+      "license": "wayland/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://gitlab.freedesktop.org/wayland/wayland/-/blob/{revision}/{path}#L{line}",
+        "revision": "87cc8a8728a923fc57938faa81ba0e74f34ecdc7"
+      }
+    },
+    {
+      "id": "webkit",
+      "label": "WebKitGTK",
+      "path": "webkit/index.json.gz",
+      "license": "webkit/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/WebKit/WebKit/blob/{revision}/{path}#L{line}"
+      },
+      "viewerIndex": "viewer-a983a8aa16397ff19c68.json.gz"
+    },
+    {
+      "id": "wine",
+      "label": "Wine 11.23",
+      "path": "wine/index.json.gz",
+      "license": "wine/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/wine-mirror/wine/blob/{revision}/{path}#L{line}",
+        "revision": "6a4bd25bb98dd0a840bef4a5ee8e8f4e07f3a987"
+      },
+      "viewerIndex": "viewer-d29c2cd1276bba29be54.json.gz"
+    },
+    {
+      "id": "wlroots",
+      "label": "wlroots 0.20.2",
+      "path": "wlroots/index.json.gz",
+      "license": "wlroots/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://gitlab.freedesktop.org/wlroots/wlroots/-/blob/{revision}/{path}#L{line}",
+        "revision": "d783533489e1f75d6886c2ab5c5960090ef268f8"
+      }
+    },
+    {
+      "id": "wolfip",
+      "label": "wolfIP 1.1.0",
+      "path": "wolfip/index.json.gz",
+      "license": "wolfip/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/wolfSSL/wolfip/blob/{revision}/{path}#L{line}",
+        "revision": "eba8379d59339254a66c664fba66bac7ada02993"
+      }
+    },
+    {
+      "id": "wolfssl",
+      "label": "wolfSSL 5.9.4",
+      "path": "wolfssl/index.json.gz",
+      "license": "wolfssl/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/wolfSSL/wolfssl/blob/{revision}/{path}#L{line}",
+        "revision": "3c5eead44904df64e6a5a1f4ebdce377d35a849a"
+      }
+    },
+    {
+      "id": "wolftpm",
+      "label": "wolfTPM 4.2.0",
+      "path": "wolftpm/index.json.gz",
+      "license": "wolftpm/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/wolfSSL/wolfTPM/blob/{revision}/{path}#L{line}",
+        "revision": "c3c0621333f6bf8795eace065b3903d54289adc8"
+      }
+    },
+    {
+      "id": "wsl",
+      "label": "WSL 3.0.5",
+      "path": "wsl/index.json.gz",
+      "license": "wsl/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/microsoft/WSL/blob/{revision}/{path}#L{line}",
+        "revision": "e7ef9a88db1e5e5745ed93bdce3eb9d8ee5f8aee"
+      }
+    },
+    {
+      "id": "xen",
+      "label": "Xen 4.22.1 (x86-64)",
+      "path": "xen/index.json.gz",
+      "license": "xen/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://xenbits.xen.org/gitweb/?p=xen.git;a=blob;f={path};hb={revision}#l{line}",
+        "revision": "fca4befacbcc427a9f123ca5135ae43f199883e8"
+      }
+    },
+    {
+      "id": "xv6-riscv",
+      "label": "xv6 rev5 (RISC-V)",
+      "path": "xv6-riscv/index.json",
+      "license": "xv6-riscv/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/mit-pdos/xv6-riscv/blob/{revision}/{path}#L{line}",
+        "revision": "7d7adbb1b0acbd67c9766a20d0f9900fef2789fa"
+      }
+    },
+    {
+      "id": "zstd",
+      "label": "Zstandard 1.6.0",
+      "path": "zstd/index.json.gz",
+      "license": "zstd/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/facebook/zstd/blob/{revision}/{path}#L{line}",
+        "revision": "916e8e70b33317d469a41ee837e47317807815c8"
+      }
+    },
+    {
+      "id": "zydis",
+      "label": "Zydis 4.1.1",
+      "path": "zydis/index.json.gz",
+      "license": "zydis/LICENSE.txt",
+      "sourceLink": {
+        "urlTemplate": "https://github.com/zyantific/zydis/blob/{revision}/{path}#L{line}",
+        "revision": "a2278f1d254e492f6a6b39f6cb5d1f5d515659dc"
+      }
+    }
+  ],
+  "app": {
+    "name": "Struct Explorer",
+    "shortName": "STRUCT"
+  }
+}

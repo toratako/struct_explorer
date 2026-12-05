@@ -1,0 +1,37 @@
+{
+  "id": "cmark",
+  "label": "cmark 0.31.2",
+  "include_dirs": ["src", "build/src"],
+  "standard": "c23",
+  "target": "x86_64-pc-linux-gnu",
+  "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
+  "reference_globs": ["src/*.c"],
+  "source_url_template": "https://github.com/commonmark/cmark/blob/{revision}/{path}#L{line}",
+  "headers": ["src/node.h", "src/parser.h", "src/references.h"],
+  "license": "COPYING",
+  "defines": ["CMARK_STATIC_DEFINE"],
+  "translation_unit_globs": ["src/*.c"],
+  "header_globs": ["src/*.h", "build/src/*.h"],
+  "source_globs": ["src/**", "build/src/**"],
+  "source_revision": "eec0eeba6d31189fd828314576494566d539b1e3",
+  "build": {
+    "directory": "build",
+    "revision": "eec0eeba6d31189fd828314576494566d539b1e3",
+    "commands": [
+      {
+        "argv": [
+          "cmake",
+          "-S",
+          "{source}",
+          "-B",
+          "{build}",
+          "-G",
+          "Ninja",
+          "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON"
+        ],
+        "cwd": "source"
+      }
+    ],
+    "configuration_files": ["CMakeCache.txt"]
+  }
+}

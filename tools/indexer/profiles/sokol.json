@@ -1,0 +1,39 @@
+{
+  "id": "sokol",
+  "label": "Sokol",
+  "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
+  "reference_globs": ["bindgen/impl/sokol_gfx.c"],
+  "source_url_template": "https://github.com/floooh/sokol/blob/{revision}/{path}#L{line}",
+  "headers": [],
+  "license": "LICENSE",
+  "header_globs": ["sokol_*.h", "util/sokol_*.h"],
+  "source_globs": [
+    "sokol_*.h",
+    "util/sokol_*.h",
+    "bindgen/impl/*.c",
+    "build/struct-exp/*.c",
+    "@build/*.c"
+  ],
+  "exclude_globs": [],
+  "compilation_database": "build/struct-exp/compile_commands.json",
+  "build": {
+    "directory": "build/struct-exp",
+    "revision": "09558a10085705e664eed01bdaf0a6cdadd960dd",
+    "commands": [
+      {
+        "argv": [
+          "python3",
+          "{build}/prepare_sokol.py",
+          "--source",
+          "{source}",
+          "--build",
+          "{build}"
+        ]
+      }
+    ],
+    "inputs": {
+      "prepare_sokol.py": "../prepare_sokol.py"
+    },
+    "configuration_files": ["dependencies.json"]
+  }
+}

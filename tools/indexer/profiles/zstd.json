@@ -1,0 +1,37 @@
+{
+  "id": "zstd",
+  "label": "Zstandard 1.6.0",
+  "headers": [
+    "lib/compress/zstd_compress_internal.h",
+    "lib/decompress/zstd_decompress_internal.h"
+  ],
+  "include_dirs": ["lib", "lib/common", "lib/compress", "lib/decompress"],
+  "defines": [],
+  "standard": "gnu11",
+  "target": "x86_64-pc-linux-gnu",
+  "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
+  "license": "LICENSE",
+  "source_url_template": "https://github.com/facebook/zstd/blob/{revision}/{path}#L{line}",
+  "reference_globs": [
+    "lib/compress/zstd_compress.c",
+    "lib/decompress/zstd_decompress.c",
+    "lib/decompress/zstd_decompress_block.c"
+  ],
+  "translation_unit_globs": [
+    "lib/common/*.c",
+    "lib/compress/*.c",
+    "lib/decompress/*.c",
+    "lib/dictBuilder/*.c"
+  ],
+  "header_globs": [
+    "lib/*.h",
+    "lib/common/*.h",
+    "lib/compress/*.h",
+    "lib/decompress/*.h",
+    "lib/dictBuilder/*.h"
+  ],
+  "source_globs": ["lib/**"],
+  "exclude_globs": ["lib/legacy/**"],
+  "source_revision": "916e8e70b33317d469a41ee837e47317807815c8",
+  "license_files": ["COPYING"]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "wolfip",
+  "label": "wolfIP 1.1.0",
+  "include_dirs": [".", "src"],
+  "standard": "gnu11",
+  "target": "x86_64-pc-linux-gnu",
+  "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
+  "reference_globs": ["src/wolfip.c"],
+  "source_url_template": "https://github.com/wolfSSL/wolfip/blob/{revision}/{path}#L{line}",
+  "headers": ["wolfip.h"],
+  "license": "LICENSE",
+  "translation_unit_globs": ["src/*.c"],
+  "header_globs": ["src/*.h", "wolfip*.h"],
+  "source_globs": ["src/**", "*.h"],
+  "exclude_globs": ["src/test*.c", "src/wolfip6.c"],
+  "translation_units": ["src/wolfip.c"],
+  "source_revision": "eba8379d59339254a66c664fba66bac7ada02993"
+}

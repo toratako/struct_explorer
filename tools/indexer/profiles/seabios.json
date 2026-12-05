@@ -1,0 +1,58 @@
+{
+  "id": "seabios",
+  "label": "SeaBIOS 1.17.0",
+  "clang_args": [
+    "-resource-dir",
+    "/usr/lib/clang/23",
+    "-ivfsoverlay",
+    ".struct-explorer/vfs-byte-operands.json"
+  ],
+  "license": "COPYING",
+  "source_url_template": "https://git.seabios.org/seabios.git/tree/{path}?id={revision}#n{line}",
+  "build": {
+    "directory": ".",
+    "commands": [
+      {
+        "argv": [
+          "/usr/bin/python3",
+          "{profile}/../prepare_seabios.py",
+          "{source}"
+        ]
+      },
+      {
+        "argv": ["make", "defconfig"],
+        "cwd": "source"
+      },
+      {
+        "argv": ["make", "out/autoconf.h", "out/asm-offsets.h"],
+        "cwd": "source"
+      },
+      {
+        "argv": [
+          "/usr/bin/python3",
+          "{profile}/../capture_make.py",
+          "--source",
+          "{source}",
+          "--output",
+          "{source}/compile_commands.json",
+          "--",
+          "V=1",
+          "all"
+        ],
+        "cwd": "source"
+      },
+      {
+        "argv": ["make", "-j4", "out/romlayout16.lds"],
+        "cwd": "source"
+      }
+    ],
+    "configuration_files": [".config", "out/autoconf.h"],
+    "revision": "b52ca86e094d19b58e2304417787e96b940e39c6"
+  },
+  "compilation_database": "compile_commands.json",
+  "source_globs": ["src/**", "out/*.c", "out/*.h"],
+  "header_globs": ["src/**/*.h", "out/*.h"],
+  "reference_globs": ["src/**/*.c", "out/*.c"],
+  "source_revision": "b52ca86e094d19b58e2304417787e96b940e39c6",
+  "license_files": ["COPYING.LESSER"]
+}

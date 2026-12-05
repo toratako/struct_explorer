@@ -1,0 +1,84 @@
+{
+  "id": "v8",
+  "label": "V8 16.1.66",
+  "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
+  "license": "LICENSE",
+  "source_url_template": "https://chromium.googlesource.com/v8/v8/+/{revision}/{path}#{line}",
+  "compilation_database": "out/struct-explorer/compile_commands.json",
+  "source_globs": ["src/**", "include/**", "out/struct-explorer/gen/src/**"],
+  "header_globs": ["include/**/*.h", "src/**/*.h"],
+  "exclude_globs": [
+    "**/test/**",
+    "**/tests/**",
+    "**/testing/**",
+    "src/**/arm/**",
+    "src/**/arm64/**",
+    "src/**/ia32/**",
+    "src/**/loong64/**",
+    "src/**/mips64/**",
+    "src/**/ppc/**",
+    "src/**/riscv/**",
+    "src/**/s390/**",
+    "src/base/ios-headers.h",
+    "src/base/win32-headers.h",
+    "src/base/platform/platform-win32.h",
+    "include/v8-wasm-trap-handler-win.h",
+    "src/diagnostics/etw-*-win.h",
+    "src/diagnostics/unwinding-info-win64.h",
+    "src/libplatform/etw/**",
+    "src/trap-handler/handler-inside-win.h",
+    "src/debug/wasm/gdb-server/**",
+    "src/wasm/interpreter/**",
+    "src/tracing/code-data-source.h",
+    "src/tracing/code-trace-context.h",
+    "src/tracing/perfetto-*.h",
+    "src/tracing/trace-categories.h",
+    "src/libplatform/tracing/trace-event-listener.h",
+    "src/libplatform/tracing/recorder.h",
+    "src/compiler/linear-scheduler.h",
+    "src/compiler/revectorizer.h",
+    "src/compiler/turboshaft/wasm-revec-phase.h",
+    "src/compiler/turboshaft/wasm-revec-reducer.h",
+    "src/compiler/backend/block-position.h",
+    "src/extensions/vtunedomain-support-extension.h",
+    "src/fuzzilli/**",
+    "src/dumpling/**",
+    "src/base/qnx-math.h"
+  ],
+  "reference_globs": [
+    "src/execution/isolate.cc",
+    "src/heap/heap.cc",
+    "src/objects/js-objects.cc",
+    "src/objects/map.cc"
+  ],
+  "build": {
+    "directory": "out/struct-explorer",
+    "revision": "9da9adf9fb7342ca8aeb403a4bdbe1c1d18d399d",
+    "commands": [
+      {
+        "argv": [
+          "{source}/buildtools/linux64/gn",
+          "gen",
+          "{build}",
+          "--export-compile-commands",
+          "--args=clang_use_chrome_plugins=false use_clang_modules=false"
+        ],
+        "cwd": "source"
+      },
+      {
+        "argv": [
+          "/usr/bin/python3",
+          "{profile}/../prepare_ninja_sources.py",
+          "{build}",
+          "--source",
+          "{source}",
+          "--profile",
+          "{profile}/v8.json"
+        ]
+      }
+    ],
+    "configuration_files": ["args.gn"]
+  },
+  "source_revision": "9da9adf9fb7342ca8aeb403a4bdbe1c1d18d399d",
+  "license_files": ["LICENSE.fdlibm", "LICENSE.strongtalk", "LICENSE.v8"]
+}

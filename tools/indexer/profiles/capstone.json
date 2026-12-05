@@ -1,0 +1,32 @@
+{
+  "id": "capstone",
+  "label": "Capstone 5.0.9",
+  "clang_args": [],
+  "source_url_template": "https://github.com/capstone-engine/capstone/blob/{revision}/{path}#L{line}",
+  "license": "LICENSE.TXT",
+  "compilation_database": "build/compile_commands.json",
+  "build": {
+    "directory": "build",
+    "revision": "022575848782a4801fd150fdbc927effcbca0864",
+    "commands": [
+      {
+        "argv": [
+          "cmake",
+          "-S",
+          "{source}",
+          "-B",
+          "{build}",
+          "-G",
+          "Ninja",
+          "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON"
+        ]
+      }
+    ],
+    "configuration_files": ["CMakeCache.txt"]
+  },
+  "header_globs": ["include/**/*.h", "arch/**/*.h", "*.h"],
+  "exclude_globs": ["tests/**", "suite/**", "bindings/**"],
+  "reference_globs": ["cs.c", "MCInst.c"],
+  "source_revision": "022575848782a4801fd150fdbc927effcbca0864",
+  "license_files": ["LICENSE_LLVM.TXT"]
+}

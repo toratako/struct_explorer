@@ -1,0 +1,18 @@
+{
+  "id": "tlse",
+  "label": "TLSe 1.0.7",
+  "include_dirs": ["."],
+  "standard": "gnu11",
+  "target": "x86_64-pc-linux-gnu",
+  "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
+  "reference_globs": ["tlse.c"],
+  "source_url_template": "https://github.com/eduardsui/tlse/blob/{revision}/{path}#L{line}",
+  "headers": ["tlse.c"],
+  "license": "LICENSE",
+  "defines": ["TLS_AMALGAMATION"],
+  "translation_unit_globs": ["tlse.c"],
+  "header_globs": ["tlse.h"],
+  "exclude_globs": ["examples/**", "libtomcrypt/**", "libtomcrypt.c"],
+  "source_globs": ["tlse.c", "tlse.h"],
+  "source_revision": "3b215a149fb650298dd36f5abab9a42e3bd63439"
+}

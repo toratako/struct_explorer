@@ -1,0 +1,23 @@
+{
+  "id": "quickjs",
+  "label": "QuickJS 2026-06-04",
+  "headers": ["quickjs.c"],
+  "include_dirs": ["."],
+  "defines": ["_GNU_SOURCE", "CONFIG_VERSION=\"2026-06-04\""],
+  "standard": "gnu11",
+  "target": "x86_64-pc-linux-gnu",
+  "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
+  "license": "LICENSE",
+  "source_url_template": "https://github.com/bellard/quickjs/blob/{revision}/{path}#L{line}",
+  "reference_globs": ["quickjs.c"],
+  "translation_unit_globs": ["*.c"],
+  "header_globs": ["*.h"],
+  "exclude_globs": [
+    "tests/**",
+    "examples/**",
+    "test*.c",
+    "run-test262.c",
+    "unicode_gen.c"
+  ],
+  "source_revision": "3d5e064e9dd67c70f7962836505a7fa067bf0a4e"
+}

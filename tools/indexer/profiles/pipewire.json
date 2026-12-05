@@ -1,0 +1,91 @@
+{
+  "id": "pipewire",
+  "label": "PipeWire 1.6.12",
+  "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
+  "license": "COPYING",
+  "source_url_template": "https://gitlab.freedesktop.org/pipewire/pipewire/-/blob/{revision}/{path}#L{line}",
+  "compilation_database": "build/compile_commands.json",
+  "source_globs": ["src/**", "spa/**", "build/src/**", "build/spa/**"],
+  "header_globs": [
+    "spa/include/**/*.h",
+    "build/src/**/*.h",
+    "build/spa/**/*.h",
+    "spa/examples/*.h",
+    "spa/lib/*.h",
+    "spa/plugins/aec/*.h",
+    "spa/plugins/alsa/*.h",
+    "spa/plugins/alsa/acp/*.h",
+    "spa/plugins/audioconvert/*.h",
+    "spa/plugins/audiomixer/*.h",
+    "spa/plugins/audiotestsrc/*.h",
+    "spa/plugins/avb/*.h",
+    "spa/plugins/bluez5/*.h",
+    "spa/plugins/bluez5/g722/*.h",
+    "spa/plugins/control/*.h",
+    "spa/plugins/filter-graph/*.h",
+    "spa/plugins/jack/*.h",
+    "spa/plugins/sndio/*.h",
+    "spa/plugins/support/*.h",
+    "spa/plugins/v4l2/*.h",
+    "spa/plugins/videoconvert/*.h",
+    "spa/plugins/videotestsrc/*.h",
+    "spa/tests/*.h",
+    "spa/tools/*.h",
+    "src/daemon/*.h",
+    "src/examples/*.h",
+    "src/gst/*.h",
+    "src/modules/*.h",
+    "src/modules/module-adapter/*.h",
+    "src/modules/module-avb/*.h",
+    "src/modules/module-avb/acmp-cmds-resps/*.h",
+    "src/modules/module-avb/aecp-aem-cmds-resps/*.h",
+    "src/modules/module-avb/aecp-vendor-unique-milan-v12-cmds-resps/*.h",
+    "src/modules/module-client-device/*.h",
+    "src/modules/module-client-node/*.h",
+    "src/modules/module-metadata/*.h",
+    "src/modules/module-profiler/*.h",
+    "src/modules/module-protocol-native/*.h",
+    "src/modules/module-protocol-pulse/*.h",
+    "src/modules/module-protocol-pulse/modules/*.h",
+    "src/modules/module-raop/*.h",
+    "src/modules/module-rtp/*.h",
+    "src/modules/module-sendspin/*.h",
+    "src/modules/module-session-manager/*.h",
+    "src/modules/module-session-manager/client-endpoint/*.h",
+    "src/modules/module-session-manager/client-session/*.h",
+    "src/modules/module-vban/*.h",
+    "src/modules/spa/*.h",
+    "src/modules/zeroconf-utils/*.h",
+    "src/pipewire/*.h",
+    "src/tests/*.h",
+    "src/tools/*.h"
+  ],
+  "exclude_globs": [
+    "src/tests/**",
+    "src/examples/**",
+    "spa/tests/**",
+    "spa/examples/**",
+    "**/test-*.c",
+    "**/benchmark-*.c"
+  ],
+  "reference_globs": ["src/**/*.c", "spa/**/*.c"],
+  "build": {
+    "directory": "build",
+    "revision": "d3069f761fe7d6e54980d55d59de22ce8cdf6bb4",
+    "commands": [
+      {
+        "argv": ["meson", "setup", "{build}", "{source}"]
+      },
+      {
+        "argv": [
+          "/usr/bin/python3",
+          "{profile}/../prepare_ninja_sources.py",
+          "{build}"
+        ]
+      }
+    ],
+    "configuration_files": ["config.h"]
+  },
+  "source_revision": "d3069f761fe7d6e54980d55d59de22ce8cdf6bb4",
+  "license_files": ["LICENSE"]
+}

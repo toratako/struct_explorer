@@ -1,0 +1,50 @@
+{
+  "id": "alsa",
+  "label": "ALSA 1.2.16.1",
+  "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
+  "license": "COPYING",
+  "source_url_template": "https://github.com/alsa-project/alsa-lib/blob/{revision}/{path}#L{line}",
+  "compilation_database": "compile_commands.json",
+  "build": {
+    "directory": ".",
+    "revision": "a7babcb8e6361719bf18fa96f11354d125447500",
+    "commands": [
+      {
+        "argv": ["autoreconf", "-fi"],
+        "cwd": "source"
+      },
+      {
+        "argv": ["{source}/configure"],
+        "cwd": "source"
+      },
+      {
+        "argv": ["make", "-C", "include", "version.h"],
+        "cwd": "source"
+      },
+      {
+        "argv": [
+          "/usr/bin/python3",
+          "{profile}/../capture_make.py",
+          "--source",
+          "{source}",
+          "--output",
+          "{source}/compile_commands.json",
+          "--",
+          "MAKE=make -o ../libasound.la",
+          "all"
+        ],
+        "cwd": "source"
+      }
+    ],
+    "configuration_files": ["include/config.h", "Makefile"]
+  },
+  "source_globs": ["src/**", "include/**"],
+  "header_globs": ["include/**/*.h", "src/**/*.h"],
+  "reference_globs": ["src/**/*.c"],
+  "exclude_globs": [
+    "include/asoundlib-head.h",
+    "include/asoundlib-tail.h",
+    "src/pcm/pcm_dmix_i386.h"
+  ],
+  "source_revision": "a7babcb8e6361719bf18fa96f11354d125447500"
+}

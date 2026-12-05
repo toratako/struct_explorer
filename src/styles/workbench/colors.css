@@ -1,0 +1,108 @@
+/* Palette values are private to Workbench. Components consume the roles below. */
+:root:is([data-theme="workbench"], [data-theme="workbench-black"]) {
+  color-scheme: light;
+  --wb-gray-0: #ffffff;
+  --wb-gray-5: #fafafa;
+  --wb-gray-10: #f4f4f4;
+  --wb-gray-20: #e0e0e0;
+  --wb-gray-30: #c6c6c6;
+  --wb-gray-50: #858585;
+  --wb-gray-60: #6f6f6f;
+  --wb-gray-70: #525252;
+  --wb-gray-90: #202020;
+  --wb-blue-2: #f1f6ff;
+  --wb-blue-5: #edf5ff;
+  --wb-blue-10: #dceaff;
+  --wb-blue-15: #d2e4ff;
+  --wb-blue-20: #c6dcff;
+  --wb-blue-40: #4f94cf;
+  --wb-blue-50: #2f7fbd;
+  --wb-blue-60: #005fcc;
+  --wb-blue-70: #004aa3;
+  --wb-blue-80: #003b80;
+  --wb-green-70: #137333;
+  --wb-purple-60: #6f42c1;
+  --wb-orange-80: #965000;
+  --wb-yellow-5: #fff4ce;
+  --wb-yellow-60: #9a6700;
+  --wb-yellow-80: #7a4d00;
+  --wb-red-5: #fff1f0;
+  --wb-red-60: #d92d20;
+  --wb-red-70: #b42318;
+
+  /* Surfaces follow existing regions, never introduce new panels. */
+  --wb-surface-canvas: var(--wb-gray-10);
+  --wb-surface-content: var(--wb-gray-0);
+  --wb-surface-chrome: var(--wb-gray-10);
+  --wb-surface-subtle: var(--wb-gray-5);
+  --wb-text-primary: var(--wb-gray-90);
+  --wb-text-secondary: var(--wb-gray-70);
+  --wb-text-disabled: var(--wb-gray-60);
+  --wb-border-divider: var(--wb-gray-30);
+  --wb-border-control: var(--wb-gray-50);
+  --wb-border-control-pressed: var(--wb-gray-60);
+  --wb-border-pane: var(--wb-gray-50);
+  --wb-border-card: var(--wb-gray-50);
+
+  /* Same blue family, distinct roles and state strengths. */
+  --wb-link: var(--wb-blue-60);
+  --wb-link-hover: var(--wb-blue-70);
+  --wb-focus: var(--wb-blue-60);
+  --wb-control-hover: var(--wb-gray-10);
+  --wb-control-pressed: var(--wb-gray-20);
+  --wb-hover-bg: var(--wb-blue-5);
+  --wb-selection-bg: var(--wb-blue-10);
+  --wb-selection-hover-bg: var(--wb-blue-20);
+  --wb-selection-fg: var(--wb-blue-80);
+  --wb-selection-border: var(--wb-blue-60);
+  /* Index .active means present on the canvas, not the current selection. */
+  --wb-presence-bg: var(--wb-blue-10);
+  --wb-presence-hover-bg: var(--wb-blue-15);
+  --wb-presence-marker: var(--wb-blue-60);
+  --wb-presence-fg: var(--wb-text-primary);
+  --wb-kind-struct: var(--wb-green-70);
+  --wb-kind-union: var(--wb-purple-60);
+  --wb-kind-enum: var(--wb-orange-80);
+  --wb-edge-normal: var(--wb-gray-60);
+  --wb-edge-inactive: var(--wb-gray-50);
+  --wb-edge-traced: var(--wb-blue-60);
+
+  --wb-warning-bg: var(--wb-yellow-5);
+  --wb-warning-fg: var(--wb-yellow-80);
+  --wb-warning-border: var(--wb-yellow-60);
+  --wb-error-bg: var(--wb-red-5);
+  --wb-error-fg: var(--wb-red-70);
+  --wb-error-border: var(--wb-red-60);
+
+  /* Syntax colors are owned by the Shiki theme, not by UI status tokens. */
+  --wb-code-bg: var(--wb-gray-0);
+  --wb-code-gutter-bg: var(--wb-gray-10);
+  --wb-code-gutter-fg: var(--wb-text-secondary);
+  --wb-code-location-bg: var(--wb-blue-2);
+  --wb-code-location-gutter-bg: var(--wb-blue-10);
+  --wb-code-location-gutter-fg: var(--wb-blue-80);
+  --wb-reference-code-bg: var(--wb-gray-20);
+  --wb-text-selection-bg: var(--wb-blue-60);
+  --wb-text-selection-fg: var(--wb-gray-0);
+
+  --wb-memory-field-0: var(--wb-blue-80);
+  --wb-memory-field-1: var(--wb-blue-60);
+  --wb-memory-field-2: var(--wb-blue-50);
+  --wb-memory-field-3: var(--wb-blue-40);
+  --wb-memory-reserved: var(--wb-gray-50);
+  --wb-memory-padding: var(--wb-gray-70);
+  --wb-scrollbar-thumb: var(--wb-gray-50);
+  --wb-scrollbar-track: var(--wb-gray-10);
+  --wb-backdrop: #00000055;
+
+  /* Bridge shared foundation styles without changing the dark theme. */
+  --bg: var(--wb-surface-canvas);
+  --panel: var(--wb-surface-content);
+  --card: var(--wb-surface-content);
+  --text: var(--wb-text-primary);
+  --muted: var(--wb-text-secondary);
+  --line: var(--wb-border-divider);
+  --accent: var(--wb-link);
+  --amber: var(--wb-warning-fg);
+  --blue: var(--wb-kind-enum);
+}

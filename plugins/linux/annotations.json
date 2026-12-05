@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "relations": [
+    {
+      "owner": {
+        "name": "kvm",
+        "file": "include/linux/kvm_host.h"
+      },
+      "field": "vcpu_array",
+      "target": {
+        "name": "kvm_vcpu",
+        "file": "include/linux/kvm_host.h"
+      },
+      "evidence": [
+        {
+          "file": "virt/kvm/kvm_main.c",
+          "line": 4214,
+          "endLine": 4217,
+          "text": "static int kvm_vm_ioctl_create_vcpu(struct kvm *kvm, unsigned long id)\n{\nint r;\nstruct kvm_vcpu *vcpu;"
+        },
+        {
+          "file": "virt/kvm/kvm_main.c",
+          "line": 4281,
+          "endLine": 4281,
+          "text": "r = xa_insert(&kvm->vcpu_array, vcpu->vcpu_idx, vcpu, GFP_KERNEL_ACCOUNT);"
+        }
+      ]
+    },
+    {
+      "owner": {
+        "name": "sgx_encl",
+        "file": "arch/x86/kernel/cpu/sgx/encl.h"
+      },
+      "field": "page_array",
+      "target": {
+        "name": "sgx_encl_page",
+        "file": "arch/x86/kernel/cpu/sgx/encl.h"
+      },
+      "evidence": [
+        {
+          "file": "arch/x86/kernel/cpu/sgx/ioctl.c",
+          "line": 267,
+          "endLine": 271,
+          "text": "static int sgx_encl_add_page(struct sgx_encl *encl, unsigned long src,\nunsigned long offset, struct sgx_secinfo *secinfo,\nunsigned long flags)\n{\nstruct sgx_encl_page *encl_page;"
+        },
+        {
+          "file": "arch/x86/kernel/cpu/sgx/ioctl.c",
+          "line": 307,
+          "endLine": 308,
+          "text": "ret = xa_insert(&encl->page_array, PFN_DOWN(encl_page->desc),\nencl_page, GFP_KERNEL);"
+        }
+      ]
+    },
+    {
+      "owner": {
+        "name": "sgx_encl",
+        "file": "arch/x86/kernel/cpu/sgx/encl.h"
+      },
+      "field": "va_pages",
+      "target": {
+        "name": "sgx_va_page",
+        "file": "arch/x86/kernel/cpu/sgx/encl.h"
+      },
+      "evidence": [
+        {
+          "file": "arch/x86/kernel/cpu/sgx/ioctl.c",
+          "line": 267,
+          "endLine": 273,
+          "text": "static int sgx_encl_add_page(struct sgx_encl *encl, unsigned long src,\nunsigned long offset, struct sgx_secinfo *secinfo,\nunsigned long flags)\n{\nstruct sgx_encl_page *encl_page;\nstruct sgx_epc_page *epc_page;\nstruct sgx_va_page *va_page;"
+        },
+        {
+          "file": "arch/x86/kernel/cpu/sgx/ioctl.c",
+          "line": 299,
+          "endLine": 300,
+          "text": "if (va_page)\nlist_add(&va_page->list, &encl->va_pages);"
+        }
+      ]
+    }
+  ]
+}

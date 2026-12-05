@@ -1,0 +1,24 @@
+{
+  "id": "lua",
+  "label": "Lua 5.5.1",
+  "headers": ["lstate.h", "lobject.h", "lparser.h", "lzio.h"],
+  "include_dirs": ["."],
+  "defines": [],
+  "standard": "gnu11",
+  "target": "x86_64-pc-linux-gnu",
+  "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
+  "license": "lua.h",
+  "source_url_template": "https://github.com/lua/lua/blob/{revision}/{path}#L{line}",
+  "reference_globs": [
+    "lstate.c",
+    "lgc.c",
+    "lvm.c",
+    "ltable.c",
+    "lfunc.c",
+    "lapi.c"
+  ],
+  "translation_unit_globs": ["*.c"],
+  "header_globs": ["*.h"],
+  "exclude_globs": ["ltests.c", "testes/**"],
+  "source_revision": "7579fc9d7ed90240487251dfb69168f8e64e9294"
+}

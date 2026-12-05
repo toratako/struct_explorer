@@ -1,0 +1,47 @@
+{
+  "id": "memcached",
+  "label": "Memcached 1.6.46",
+  "include_dirs": ["build", "."],
+  "standard": "gnu11",
+  "target": "x86_64-pc-linux-gnu",
+  "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
+  "reference_globs": ["memcached.c", "items.c", "slabs.c", "thread.c"],
+  "source_url_template": "https://github.com/memcached/memcached/blob/{revision}/{path}#L{line}",
+  "headers": ["memcached.h"],
+  "license": "LICENSE",
+  "defines": ["HAVE_CONFIG_H", "_GNU_SOURCE"],
+  "translation_unit_globs": ["*.c"],
+  "header_globs": ["*.h"],
+  "exclude_globs": [
+    "test*.c",
+    "timedrun.c",
+    "doc/**",
+    "vendor/**",
+    "darwin_priv.c",
+    "freebsd_priv.c",
+    "solaris_priv.c",
+    "openbsd_priv.c",
+    "proto_proxy.c",
+    "proxy*.c",
+    "proxy*.h",
+    "linux_priv.c",
+    "sasl_defs.c"
+  ],
+  "source_revision": "9169bcaacbb2a11859fe6a7fc3a370a1385bf9a2",
+  "build": {
+    "directory": "build",
+    "revision": "9169bcaacbb2a11859fe6a7fc3a370a1385bf9a2",
+    "commands": [
+      {
+        "argv": ["sh", "{source}/autogen.sh"],
+        "cwd": "source"
+      },
+      {
+        "argv": ["{source}/configure"],
+        "cwd": "build"
+      }
+    ],
+    "configuration_files": ["config.h"]
+  },
+  "license_files": ["COPYING", "LICENSE.bipbuffer", "LICENSE.itoa_ljust"]
+}

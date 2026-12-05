@@ -1,0 +1,52 @@
+{
+  "id": "sway",
+  "label": "Sway 1.12",
+  "clang_args": [],
+  "license": "LICENSE",
+  "source_url_template": "https://github.com/swaywm/sway/blob/{revision}/{path}#L{line}",
+  "compilation_database": "build/compile_commands.json",
+  "header_globs": ["include/**/*.h"],
+  "exclude_globs": ["subprojects/**"],
+  "build": {
+    "directory": "build",
+    "revision": "88869399f421d9180dd8b6ed0b5a1f4a3585d252",
+    "commands": [
+      {
+        "argv": ["meson", "setup", "{build}", "{source}", "--buildtype=debug"]
+      },
+      {
+        "argv": [
+          "ninja",
+          "-C",
+          "{build}",
+          "protocols/tablet-v2-protocol.c",
+          "protocols/tablet-v2-protocol.h",
+          "protocols/tablet-v2-client-protocol.h",
+          "protocols/xdg-shell-protocol.c",
+          "protocols/xdg-shell-protocol.h",
+          "protocols/xdg-shell-client-protocol.h",
+          "protocols/cursor-shape-v1-protocol.c",
+          "protocols/cursor-shape-v1-protocol.h",
+          "protocols/cursor-shape-v1-client-protocol.h",
+          "protocols/xdg-output-unstable-v1-protocol.c",
+          "protocols/xdg-output-unstable-v1-protocol.h",
+          "protocols/xdg-output-unstable-v1-client-protocol.h",
+          "protocols/wlr-layer-shell-unstable-v1-protocol.c",
+          "protocols/wlr-layer-shell-unstable-v1-protocol.h",
+          "protocols/wlr-layer-shell-unstable-v1-client-protocol.h",
+          "protocols/wlr-output-power-management-unstable-v1-protocol.c",
+          "protocols/wlr-output-power-management-unstable-v1-protocol.h",
+          "protocols/wlr-output-power-management-unstable-v1-client-protocol.h"
+        ]
+      }
+    ],
+    "configuration_files": ["meson-info/intro-buildoptions.json"]
+  },
+  "reference_globs": [
+    "sway/tree/container.c",
+    "sway/tree/workspace.c",
+    "sway/tree/output.c",
+    "sway/tree/view.c"
+  ],
+  "source_revision": "88869399f421d9180dd8b6ed0b5a1f4a3585d252"
+}

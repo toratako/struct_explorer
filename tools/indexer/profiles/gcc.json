@@ -1,0 +1,51 @@
+{
+  "id": "gcc",
+  "label": "GCC 16.2.0",
+  "headers": [
+    "build/gcc/config.h",
+    "gcc/system.h",
+    "gcc/coretypes.h",
+    "gcc/tree.h",
+    "gcc/basic-block.h",
+    "gcc/function.h",
+    "gcc/gimple.h"
+  ],
+  "reference_globs": ["gcc/tree.cc", "gcc/gimple.cc", "gcc/cfg.cc"],
+  "clang_args": [],
+  "license": "COPYING3",
+  "source_url_template": "https://github.com/gcc-mirror/gcc/blob/{revision}/{path}#L{line}",
+  "header_globs": ["gcc/*.h", "libcpp/include/*.h"],
+  "source_globs": ["gcc/**", "libcpp/**", "include/**", "build/gcc/**"],
+  "exclude_globs": ["gcc/testsuite/**", "gcc/limitx.h", "gcc/limity.h"],
+  "compilation_database": "build/compile_commands.json",
+  "build": {
+    "directory": "build",
+    "revision": "78d4ac73dd391005b895a6148cd9831e28e1208b",
+    "commands": [
+      {
+        "argv": [
+          "python3",
+          "{build}/prepare_gcc.py",
+          "--source",
+          "{source}",
+          "--build",
+          "{build}"
+        ]
+      }
+    ],
+    "inputs": {
+      "prepare_gcc.py": "../prepare_gcc.py",
+      "capture_make.py": "../capture_make.py"
+    },
+    "configuration_files": ["gcc/configargs.h", "gcc/auto-host.h"]
+  },
+  "source_revision": "78d4ac73dd391005b895a6148cd9831e28e1208b",
+  "license_files": [
+    "COPYING",
+    "COPYING.LIB",
+    "COPYING.RUNTIME",
+    "gcc/COPYING",
+    "gcc/COPYING.LIB",
+    "include/COPYING"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "id": "chibicc",
+  "label": "chibicc",
+  "headers": ["chibicc.h"],
+  "include_dirs": ["."],
+  "defines": [],
+  "standard": "gnu11",
+  "target": "x86_64-pc-linux-gnu",
+  "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
+  "license": "LICENSE",
+  "source_url_template": "https://github.com/rui314/chibicc/blob/{revision}/{path}#L{line}",
+  "reference_globs": ["*.c"],
+  "translation_unit_globs": ["*.c"],
+  "header_globs": ["*.h"],
+  "exclude_globs": ["test/**"]
+}

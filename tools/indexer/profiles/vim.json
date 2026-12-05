@@ -1,0 +1,94 @@
+{
+  "id": "vim",
+  "label": "Vim 9.2.1470",
+  "headers": ["src/vim.h"],
+  "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
+  "license": "LICENSE",
+  "source_url_template": "https://github.com/vim/vim/blob/{revision}/{path}#L{line}",
+  "reference_globs": [
+    "src/buffer.c",
+    "src/window.c",
+    "src/dict.c",
+    "src/list.c",
+    "src/typval.c"
+  ],
+  "header_globs": ["src/*.h"],
+  "source_globs": ["src/**"],
+  "exclude_globs": [
+    "src/os_amiga*",
+    "src/os_beos*",
+    "src/os_dos*",
+    "src/os_mac*",
+    "src/os_mswin*",
+    "src/os_qnx*",
+    "src/os_vms*",
+    "src/os_win*",
+    "src/gui_w32*",
+    "src/if_ole*",
+    "src/testdir/**",
+    "src/gui_gtk4*",
+    "src/gui_motif*",
+    "src/gui_photon*",
+    "src/gui_haiku*",
+    "src/if_python*",
+    "src/if_perl*",
+    "src/if_ruby*",
+    "src/if_tcl*",
+    "src/dosinst.h",
+    "src/gui_dwrite.h",
+    "src/gui_xmebwp.h",
+    "src/if_py_both.h",
+    "src/xpm_w32.h"
+  ],
+  "compilation_database": "src/auto/compile_commands.json",
+  "build": {
+    "directory": "src",
+    "commands": [
+      {
+        "argv": ["{source}/configure"],
+        "cwd": "source"
+      },
+      {
+        "argv": [
+          "make",
+          "auto/osdef.h",
+          "auto/pathdef.c",
+          "auto/gui_gtk_gresources.c",
+          "auto/gui_gtk_gresources.h",
+          "auto/wayland/wlr-data-control-unstable-v1.c",
+          "auto/wayland/wlr-data-control-unstable-v1.h",
+          "auto/wayland/ext-data-control-v1.c",
+          "auto/wayland/ext-data-control-v1.h"
+        ]
+      },
+      {
+        "argv": [
+          "python3",
+          "-c",
+          "from pathlib import Path; Path(\"auto/struct-explorer.mk\").write_text('include Makefile\\n.PHONY: struct-explorer-commands\\nstruct-explorer-commands: $(OBJ) objects/version.o\\n')"
+        ]
+      },
+      {
+        "argv": [
+          "python3",
+          "{build}/capture_make.py",
+          "--source",
+          "{build}",
+          "--output",
+          "{build}/auto/compile_commands.json",
+          "--",
+          "-f",
+          "auto/struct-explorer.mk",
+          "struct-explorer-commands"
+        ]
+      }
+    ],
+    "inputs": {
+      "capture_make.py": "../capture_make.py"
+    },
+    "configuration_files": ["auto/config.h", "auto/config.mk"],
+    "revision": "816b2a05e6b8235a002fff719ea91e0f532a50f6"
+  },
+  "source_revision": "816b2a05e6b8235a002fff719ea91e0f532a50f6",
+  "license_files": ["src/libvterm/LICENSE", "src/xdiff/COPYING"]
+}

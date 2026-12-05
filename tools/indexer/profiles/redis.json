@@ -1,0 +1,55 @@
+{
+  "id": "redis",
+  "label": "Redis 8.12.1",
+  "include_dirs": [
+    "deps/hiredis",
+    "src",
+    "deps/lua/src",
+    "deps/fpconv",
+    "deps/hdr_histogram",
+    "deps/xxhash",
+    "deps/croaring/include",
+    "deps/linenoise"
+  ],
+  "standard": "gnu11",
+  "target": "x86_64-pc-linux-gnu",
+  "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
+  "reference_globs": [
+    "src/server.c",
+    "src/networking.c",
+    "src/db.c",
+    "src/object.c",
+    "src/rdb.c"
+  ],
+  "source_url_template": "https://github.com/redis/redis/blob/{revision}/{path}#L{line}",
+  "headers": ["src/server.h"],
+  "license": "LICENSE.txt",
+  "translation_unit_globs": ["src/*.c"],
+  "header_globs": ["src/*.h"],
+  "source_globs": ["src/**"],
+  "exclude_globs": [
+    "src/redis-benchmark.c",
+    "src/redis-check-aof.c",
+    "src/redis-check-rdb.c",
+    "src/ae_evport.c",
+    "src/ae_kqueue.c",
+    "src/ae_select.c"
+  ],
+  "source_revision": "ee35d3c2accbd98d304b2720cca576ea4ec88f9f",
+  "build": {
+    "directory": "src",
+    "revision": "ee35d3c2accbd98d304b2720cca576ea4ec88f9f",
+    "commands": [
+      {
+        "argv": [
+          "env",
+          "SOURCE_DATE_EPOCH=1796398074",
+          "sh",
+          "{source}/src/mkreleasehdr.sh"
+        ],
+        "cwd": "build"
+      }
+    ],
+    "configuration_files": ["release.h"]
+  }
+}

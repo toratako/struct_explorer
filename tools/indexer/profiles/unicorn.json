@@ -1,0 +1,56 @@
+{
+  "id": "unicorn",
+  "label": "Unicorn 2.1.4",
+  "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
+  "license": "COPYING",
+  "source_url_template": "https://github.com/unicorn-engine/unicorn/blob/{revision}/{path}#L{line}",
+  "compilation_database": "build/compile_commands.json",
+  "build": {
+    "directory": "build",
+    "commands": [
+      {
+        "argv": [
+          "cmake",
+          "-S",
+          "{source}",
+          "-B",
+          "{build}",
+          "-G",
+          "Ninja",
+          "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
+          "-DCMAKE_BUILD_TYPE=RelWithDebInfo"
+        ],
+        "cwd": "build"
+      }
+    ],
+    "configuration_files": ["CMakeCache.txt"],
+    "revision": "8028ec436f2d9376525352dd38ed9ed6b9f6be10"
+  },
+  "source_globs": ["uc.c", "list.c", "include/**", "qemu/**", "build/**"],
+  "header_globs": ["include/**/*.h", "qemu/**/*.h"],
+  "exclude_globs": [
+    "qemu/tests/**",
+    "qemu/tcg/aarch64/**",
+    "qemu/tcg/arm/**",
+    "qemu/tcg/mips/**",
+    "qemu/tcg/ppc/**",
+    "qemu/tcg/riscv/**",
+    "qemu/tcg/s390/**",
+    "qemu/tcg/sparc/**",
+    "qemu/include/crypto/init.h",
+    "qemu/include/hw/s390x/sclp.h",
+    "qemu/include/qemu/thread-win32.h",
+    "qemu/include/sysemu/os-win32.h",
+    "qemu/target/ppc/kvm_ppc.h",
+    "qemu/tcg/loongarch64/**"
+  ],
+  "reference_globs": ["uc.c", "list.c", "qemu/**/*.c"],
+  "source_revision": "8028ec436f2d9376525352dd38ed9ed6b9f6be10",
+  "license_files": [
+    "COPYING.LGPL2",
+    "COPYING_GLIB",
+    "qemu/COPYING",
+    "qemu/COPYING.LIB",
+    "qemu/LICENSE"
+  ]
+}

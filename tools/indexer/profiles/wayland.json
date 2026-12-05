@@ -1,0 +1,50 @@
+{
+  "id": "wayland",
+  "label": "Wayland 1.26.0",
+  "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
+  "license": "COPYING",
+  "source_url_template": "https://gitlab.freedesktop.org/wayland/wayland/-/blob/{revision}/{path}#L{line}",
+  "compilation_database": "build/compile_commands.json",
+  "build": {
+    "directory": "build",
+    "commands": [
+      {
+        "argv": [
+          "meson",
+          "setup",
+          "{build}",
+          "{source}",
+          "-Ddocumentation=false"
+        ],
+        "cwd": "build"
+      },
+      {
+        "argv": [
+          "env",
+          "CCACHE_DISABLE=1",
+          "ninja",
+          "-C",
+          "{build}",
+          "src/wayland.dtd.h",
+          "src/wayland-server-protocol.h",
+          "src/wayland-server-protocol-core.h",
+          "src/wayland-client-protocol.h",
+          "src/wayland-client-protocol-core.h",
+          "src/wayland-protocol.c"
+        ],
+        "cwd": "build"
+      }
+    ],
+    "configuration_files": ["config.h"],
+    "revision": "87cc8a8728a923fc57938faa81ba0e74f34ecdc7"
+  },
+  "source_globs": ["src/**", "cursor/**", "egl/**", "build/src/**"],
+  "header_globs": [
+    "src/**/*.h",
+    "cursor/**/*.h",
+    "egl/**/*.h",
+    "build/src/*.h"
+  ],
+  "reference_globs": ["src/**/*.c", "cursor/**/*.c", "egl/**/*.c"],
+  "source_revision": "87cc8a8728a923fc57938faa81ba0e74f34ecdc7"
+}

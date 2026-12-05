@@ -1,0 +1,25 @@
+{
+  "id": "masscan",
+  "label": "Masscan 1.3.2",
+  "include_dirs": ["src"],
+  "standard": "gnu11",
+  "target": "x86_64-pc-linux-gnu",
+  "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
+  "reference_globs": [
+    "src/main.c",
+    "src/proto-tcp.c",
+    "src/stack-if.c",
+    "src/proto-banner1.c",
+    "src/output.c"
+  ],
+  "source_url_template": "https://github.com/robertdavidgraham/masscan/blob/{revision}/{path}#L{line}",
+  "headers": ["src/masscan.h"],
+  "license": "LICENSE",
+  "translation_unit_globs": ["src/*.c"],
+  "header_globs": ["src/*.h"],
+  "source_globs": ["src/**"],
+  "exclude_globs": ["src/main-regress.c", "src/main-dedup.c"],
+  "translation_units": ["src/proto-tcp.c"],
+  "source_revision": "06902c40d1494881c17b7968ef530e1d6bbd320c",
+  "license_files": ["@profile/../licenses/AGPL-3.0.txt"]
+}

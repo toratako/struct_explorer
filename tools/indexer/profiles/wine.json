@@ -1,0 +1,88 @@
+{
+  "id": "wine",
+  "label": "Wine 11.23",
+  "clang_args": [],
+  "source_url_template": "https://github.com/wine-mirror/wine/blob/{revision}/{path}#L{line}",
+  "license": "LICENSE",
+  "compilation_database": "compile_commands.json",
+  "reference_globs": [
+    "server/process.c",
+    "server/thread.c",
+    "server/object.c",
+    "server/fd.c",
+    "server/handle.c",
+    "server/queue.c",
+    "server/mapping.c",
+    "server/sock.c",
+    "server/registry.c",
+    "server/completion.c"
+  ],
+  "header_globs": ["include/*.h", "include/wine/*.h", "server/*.h"],
+  "exclude_globs": [
+    "**/tests/**",
+    "programs/winetest/**",
+    "libs/faudio/**",
+    "libs/vkd3d/**",
+    "libs/zlib/**",
+    "libs/jpeg/**",
+    "libs/png/**",
+    "libs/xml2/**",
+    "include/tchar.h",
+    "include/wia.h",
+    "include/windowsx.h",
+    "libs/c++/**",
+    "libs/c++abi/**",
+    "libs/capstone/**",
+    "libs/compiler-rt/**",
+    "libs/ffmpeg/**",
+    "libs/fluidsynth/**",
+    "libs/gsm/**",
+    "libs/icucommon/**",
+    "libs/icui18n/**",
+    "libs/jxr/**",
+    "libs/lcms2/**",
+    "libs/ldap/**",
+    "libs/mpg123/**",
+    "libs/musl/**",
+    "libs/sqlite3/**",
+    "libs/symcrypt/**",
+    "libs/tiff/**",
+    "libs/unwind/**",
+    "libs/xslt/**",
+    "include/winsock.h"
+  ],
+  "headers": [
+    "include/winsock2.h",
+    "include/windows.h",
+    "include/winternl.h",
+    "include/wincrypt.h",
+    "include/msvcrt/stdint.h",
+    "include/bdatypes.h",
+    "include/lmcons.h",
+    "include/ntsecapi.h",
+    "include/wintab.h"
+  ],
+  "build": {
+    "directory": ".",
+    "revision": "6a4bd25bb98dd0a840bef4a5ee8e8f4e07f3a987",
+    "commands": [
+      {
+        "argv": [
+          "python3",
+          "{build}/prepare_wine.py",
+          "--source",
+          "{source}",
+          "--build",
+          "{build}"
+        ]
+      }
+    ],
+    "inputs": {
+      "prepare_wine.py": "../prepare_wine.py",
+      "capture_make.py": "../capture_make.py"
+    },
+    "configuration_files": ["include/config.h"]
+  },
+  "source_revision": "6a4bd25bb98dd0a840bef4a5ee8e8f4e07f3a987",
+  "license_files": ["COPYING.LIB", "NOTICES.md"]
+}

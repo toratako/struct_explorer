@@ -1,0 +1,34 @@
+{
+  "id": "proton",
+  "label": "Proton 11.0-3",
+  "headers": ["vrclient_x64/unixlib.h"],
+  "reference_globs": ["vrclient_x64/vrclient_main.c"],
+  "license": "LICENSE",
+  "source_url_template": "https://github.com/ValveSoftware/Proton/blob/{revision}/{path}#L{line}",
+  "header_globs": ["vrclient_x64/*.h"],
+  "source_globs": ["vrclient_x64/**"],
+  "exclude_globs": ["vrclient_x64/openvr*/**"],
+  "compilation_database": "build-native/compile_commands.json",
+  "build": {
+    "directory": "build-native",
+    "revision": "e78e12322b45bb31e95420a98d41e9aa13c2c07f",
+    "commands": [
+      {
+        "argv": [
+          "python3",
+          "{build}/prepare_proton.py",
+          "--source",
+          "{source}",
+          "--build",
+          "{build}"
+        ]
+      }
+    ],
+    "inputs": {
+      "prepare_proton.py": "../prepare_proton.py",
+      "capture_make.py": "../capture_make.py"
+    },
+    "configuration_files": ["Makefile"]
+  },
+  "source_revision": "e78e12322b45bb31e95420a98d41e9aa13c2c07f"
+}

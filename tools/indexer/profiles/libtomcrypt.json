@@ -1,0 +1,18 @@
+{
+  "id": "libtomcrypt",
+  "label": "LibTomCrypt 1.18.2",
+  "include_dirs": ["src/headers"],
+  "standard": "gnu11",
+  "target": "x86_64-pc-linux-gnu",
+  "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
+  "reference_globs": ["src/pk/rsa/rsa_make_key.c", "src/pk/ecc/ecc_make_key.c"],
+  "source_url_template": "https://github.com/libtom/libtomcrypt/blob/{revision}/{path}#L{line}",
+  "headers": ["src/headers/tomcrypt.h"],
+  "license": "LICENSE",
+  "defines": ["LTC_SOURCE"],
+  "translation_unit_globs": ["src/**/*.c"],
+  "header_globs": ["src/headers/*.h"],
+  "source_globs": ["src/**"],
+  "exclude_globs": [],
+  "source_revision": "7e7eb695d581782f04b24dc444cbfde86af59853"
+}

@@ -1,0 +1,48 @@
+{
+  "id": "libevent",
+  "label": "libevent 2.1.13",
+  "clang_args": [
+    "-resource-dir",
+    "/usr/lib/clang/23",
+    "-include",
+    "evconfig-private.h",
+    "-include",
+    "limits.h"
+  ],
+  "license": "LICENSE",
+  "source_url_template": "https://github.com/libevent/libevent/blob/{revision}/{path}#L{line}",
+  "compilation_database": "build/compile_commands.json",
+  "build": {
+    "directory": "build",
+    "commands": [
+      {
+        "argv": [
+          "cmake",
+          "-S",
+          "{source}",
+          "-B",
+          "{build}",
+          "-G",
+          "Ninja",
+          "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
+          "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
+          "-DCMAKE_POLICY_VERSION_MINIMUM=3.5"
+        ],
+        "cwd": "build"
+      }
+    ],
+    "configuration_files": ["CMakeCache.txt"],
+    "revision": "79ddfb460847999b807cba76d04e73891f29c6ee"
+  },
+  "source_globs": ["*.c", "*.h", "include/**", "build/include/**"],
+  "header_globs": ["*.h", "include/**/*.h"],
+  "exclude_globs": [
+    "iocp-internal.h",
+    "wepoll.h",
+    "kqueue-internal.h",
+    "test/**",
+    "sample/**"
+  ],
+  "reference_globs": ["*.c"],
+  "source_revision": "79ddfb460847999b807cba76d04e73891f29c6ee"
+}

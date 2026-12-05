@@ -1,0 +1,28 @@
+{
+  "id": "libbpf",
+  "label": "libbpf 1.8.0",
+  "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
+  "license": "LICENSE",
+  "source_url_template": "https://github.com/libbpf/libbpf/blob/{revision}/{path}#L{line}",
+  "compilation_database": "build/compile_commands.json",
+  "build": {
+    "directory": "build",
+    "commands": [
+      {
+        "argv": [
+          "/usr/bin/python3",
+          "{profile}/../prepare_libbpf.py",
+          "{source}",
+          "{build}"
+        ]
+      }
+    ],
+    "configuration_files": [],
+    "revision": "85c0d575a447651bbeb8e2376eacd64c30dce9a6"
+  },
+  "source_globs": ["src/**", "include/**", "build/*-headers.c"],
+  "header_globs": ["src/*.h", "include/**/*.h"],
+  "reference_globs": ["src/*.c"],
+  "source_revision": "85c0d575a447651bbeb8e2376eacd64c30dce9a6",
+  "license_files": ["LICENSE.BSD-2-Clause", "LICENSE.LGPL-2.1-only"]
+}

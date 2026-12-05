@@ -1,0 +1,42 @@
+{
+  "id": "libgit2",
+  "label": "libgit2 1.9.7",
+  "clang_args": [],
+  "license": "COPYING",
+  "source_url_template": "https://github.com/libgit2/libgit2/blob/{revision}/{path}#L{line}",
+  "compilation_database": "build/compile_commands.json",
+  "build": {
+    "directory": "build",
+    "revision": "49e408b3208bc3093757a1c2db938d3590f3f412",
+    "commands": [
+      {
+        "argv": [
+          "cmake",
+          "-S",
+          "{source}",
+          "-B",
+          "{build}",
+          "-G",
+          "Ninja",
+          "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
+          "-DCMAKE_BUILD_TYPE=RelWithDebInfo"
+        ]
+      }
+    ],
+    "configuration_files": ["CMakeCache.txt"]
+  },
+  "header_globs": [
+    "include/**/*.h",
+    "src/libgit2/**/*.h",
+    "src/util/*.h",
+    "src/cli/*.h"
+  ],
+  "exclude_globs": ["deps/**", "tests/**", "examples/**", "fuzzers/**"],
+  "reference_globs": [
+    "src/libgit2/repository.c",
+    "src/libgit2/odb.c",
+    "src/libgit2/index.c",
+    "src/libgit2/revwalk.c"
+  ],
+  "source_revision": "49e408b3208bc3093757a1c2db938d3590f3f412"
+}

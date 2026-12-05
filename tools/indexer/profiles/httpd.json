@@ -1,0 +1,59 @@
+{
+  "id": "httpd",
+  "label": "Apache HTTP Server 2.4.71",
+  "headers": [
+    "include/httpd.h",
+    "include/http_config.h",
+    "include/http_connection.h",
+    "include/util_filter.h"
+  ],
+  "reference_globs": [
+    "server/core.c",
+    "server/connection.c",
+    "server/request.c"
+  ],
+  "clang_args": [],
+  "license": "LICENSE",
+  "source_url_template": "https://github.com/apache/httpd/blob/{revision}/{path}#L{line}",
+  "header_globs": [
+    "include/*.h",
+    "server/*.h",
+    "modules/http/*.h",
+    "modules/core/*.h",
+    "modules/filters/*.h",
+    "modules/proxy/*.h",
+    "modules/mappers/*.h",
+    "os/unix/*.h",
+    "server/mpm/event/*.h"
+  ],
+  "source_globs": ["server/**", "modules/**", "include/**", "os/unix/**"],
+  "exclude_globs": [
+    "modules/test/**",
+    "modules/filters/mod_crypto.h",
+    "modules/filters/mod_xml2enc.h"
+  ],
+  "compilation_database": "compile_commands.json",
+  "build": {
+    "directory": ".",
+    "revision": "4554c7436049b6a68bfee7fbae32fc5ced666355",
+    "commands": [
+      {
+        "argv": [
+          "python3",
+          "{build}/prepare_httpd.py",
+          "--source",
+          "{source}",
+          "--build",
+          "{build}"
+        ]
+      }
+    ],
+    "inputs": {
+      "prepare_httpd.py": "../prepare_httpd.py",
+      "capture_make.py": "../capture_make.py"
+    },
+    "configuration_files": ["include/ap_config_auto.h", "config.nice"]
+  },
+  "source_revision": "4554c7436049b6a68bfee7fbae32fc5ced666355",
+  "license_files": ["NOTICE"]
+}

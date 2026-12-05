@@ -1,0 +1,56 @@
+{
+  "id": "pulseaudio",
+  "label": "PulseAudio 17.0",
+  "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
+  "license": "LICENSE",
+  "source_url_template": "https://gitlab.freedesktop.org/pulseaudio/pulseaudio/-/blob/{revision}/{path}#L{line}",
+  "build": {
+    "directory": "build",
+    "commands": [
+      {
+        "argv": [
+          "meson",
+          "setup",
+          "{build}",
+          "{source}",
+          "--reconfigure",
+          "-Dtests=false",
+          "-Ddoxygen=false"
+        ],
+        "cwd": "build"
+      },
+      {
+        "argv": [
+          "/usr/bin/python3",
+          "{profile}/../prepare_ninja_sources.py",
+          "{build}"
+        ],
+        "cwd": "build"
+      }
+    ],
+    "configuration_files": ["config.h"],
+    "revision": "1f020889c9aa44ea0f63d7222e8c2b62c3f45f68"
+  },
+  "compilation_database": "build/compile_commands.json",
+  "source_globs": ["src/**", "build/src/**"],
+  "header_globs": ["src/**/*.h", "build/src/**/*.h"],
+  "exclude_globs": [
+    "src/tests/**",
+    "src/utils/pacat-simple.c",
+    "src/utils/pactl-graph.c"
+  ],
+  "reference_globs": ["src/**/*.c"],
+  "headers": [
+    "build/config.h",
+    "src/pulsecore/macro.h",
+    "src/pulsecore/fdsem.h",
+    "src/pulse/def.h"
+  ],
+  "source_revision": "1f020889c9aa44ea0f63d7222e8c2b62c3f45f68",
+  "license_files": [
+    "GPL",
+    "LGPL",
+    "src/modules/echo-cancel/adrian-license.txt",
+    "src/pulsecore/filter/LICENSE.WEBKIT"
+  ]
+}

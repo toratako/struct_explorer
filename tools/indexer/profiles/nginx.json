@@ -1,0 +1,72 @@
+{
+  "id": "nginx",
+  "label": "nginx 1.31.10",
+  "license": "LICENSE",
+  "source_url_template": "https://github.com/nginx/nginx/blob/{revision}/{path}#L{line}",
+  "reference_globs": [
+    "src/core/ngx_connection.c",
+    "src/core/ngx_cycle.c",
+    "src/http/ngx_http_request.c",
+    "src/http/ngx_http_upstream.c",
+    "src/stream/ngx_stream_handler.c"
+  ],
+  "header_globs": [
+    "src/core/*.h",
+    "src/event/*.h",
+    "src/http/**/*.h",
+    "src/stream/*.h",
+    "src/os/unix/*.h"
+  ],
+  "source_globs": ["src/**", "objs/**"],
+  "exclude_globs": [
+    "src/os/unix/ngx_darwin*",
+    "src/os/unix/ngx_freebsd*",
+    "src/os/unix/ngx_solaris*",
+    "src/os/unix/ngx_sunpro*",
+    "src/event/modules/ngx_kqueue*",
+    "src/event/modules/ngx_eventport*",
+    "src/event/modules/ngx_win32*",
+    "src/os/win32/**",
+    "src/http/modules/ngx_http_ssl_module.h",
+    "src/http/modules/perl/**",
+    "src/http/v2/**",
+    "src/http/v3/**",
+    "src/event/quic/**",
+    "src/event/ngx_event_openssl.h",
+    "src/stream/ngx_stream_ssl_module.h",
+    "src/mail/**"
+  ],
+  "compilation_database": "objs/compile_commands.json",
+  "build": {
+    "directory": "objs",
+    "commands": [
+      {
+        "argv": ["{source}/auto/configure", "--with-stream"],
+        "cwd": "source"
+      },
+      {
+        "argv": [
+          "python3",
+          "{profile}/../capture_make.py",
+          "--source",
+          "{source}",
+          "--output",
+          "{build}/compile_commands.json",
+          "--",
+          "-f",
+          "objs/Makefile",
+          "build"
+        ],
+        "cwd": "source"
+      }
+    ],
+    "configuration_files": ["ngx_auto_config.h", "ngx_auto_headers.h"],
+    "revision": "6c42faed5ed3b296074dfe59dea3d9312118702f"
+  },
+  "headers": [
+    "src/core/ngx_core.h",
+    "src/http/ngx_http.h",
+    "src/stream/ngx_stream.h"
+  ],
+  "source_revision": "6c42faed5ed3b296074dfe59dea3d9312118702f"
+}

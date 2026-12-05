@@ -1,0 +1,75 @@
+{
+  "id": "bash",
+  "label": "Bash 5.3",
+  "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
+  "license": "COPYING",
+  "source_url_template": "https://git.savannah.gnu.org/cgit/bash.git/tree/{path}?id={revision}#n{line}",
+  "compilation_database": "compile_commands.json",
+  "build": {
+    "directory": ".",
+    "revision": "b8c60bc9ca365f8261fa97900b6fa939f6ebc303",
+    "commands": [
+      {
+        "argv": ["{source}/configure"],
+        "cwd": "source"
+      },
+      {
+        "argv": [
+          "make",
+          "pathnames.h",
+          "version.h",
+          "signames.h",
+          "y.tab.c",
+          "builtins/builtext.h"
+        ],
+        "cwd": "source"
+      },
+      {
+        "argv": [
+          "/usr/bin/python3",
+          "{profile}/../capture_make.py",
+          "--source",
+          "{source}",
+          "--output",
+          "{source}/compile_commands.json",
+          "--",
+          "all"
+        ],
+        "cwd": "source"
+      },
+      {
+        "argv": [
+          "/usr/bin/python3",
+          "{profile}/../prepare_generated_sources.py",
+          "bash",
+          "{source}"
+        ]
+      }
+    ],
+    "configuration_files": ["config.h", "Makefile"]
+  },
+  "source_globs": [
+    "*.c",
+    "*.h",
+    "builtins/**",
+    "lib/sh/**",
+    "lib/glob/**",
+    "lib/tilde/**"
+  ],
+  "header_globs": [
+    "*.h",
+    "builtins/*.h",
+    "lib/sh/*.h",
+    "lib/glob/*.h",
+    "lib/tilde/*.h"
+  ],
+  "exclude_globs": ["builtins/*test*", "builtins/mkbuiltins.c", "lsignames.h"],
+  "reference_globs": [
+    "*.c",
+    "builtins/*.c",
+    "lib/sh/*.c",
+    "lib/glob/*.c",
+    "lib/tilde/*.c"
+  ],
+  "source_revision": "b8c60bc9ca365f8261fa97900b6fa939f6ebc303"
+}

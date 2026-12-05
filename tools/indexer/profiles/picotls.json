@@ -1,0 +1,36 @@
+{
+  "id": "picotls",
+  "label": "picotls",
+  "clang_args": [],
+  "reference_globs": ["lib/picotls.c", "lib/hpke.c"],
+  "source_url_template": "https://github.com/h2o/picotls/blob/{revision}/{path}#L{line}",
+  "license": "lib/picotls.c",
+  "header_globs": ["include/**/*.h", "lib/*.h"],
+  "source_globs": ["lib/**", "include/**"],
+  "compilation_database": "build/compile_commands.json",
+  "exclude_globs": [
+    "deps/**",
+    "t/**",
+    "lib/mbedtls*.c",
+    "include/picotls/mbedtls.h",
+    "lib/libaegis.h"
+  ],
+  "build": {
+    "directory": "build",
+    "commands": [
+      {
+        "argv": [
+          "cmake",
+          "-S",
+          "{source}",
+          "-B",
+          "{build}",
+          "-G",
+          "Ninja",
+          "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON"
+        ]
+      }
+    ],
+    "configuration_files": ["CMakeCache.txt"]
+  }
+}
