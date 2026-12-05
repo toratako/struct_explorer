@@ -1,0 +1,50 @@
+{
+  "id": "tmux",
+  "label": "tmux 3.8",
+  "clang_args": [],
+  "source_url_template": "https://github.com/tmux/tmux/blob/{revision}/{path}#L{line}",
+  "license": "COPYING",
+  "header_globs": ["*.h"],
+  "exclude_globs": ["regress/**", "tools/**"],
+  "compilation_database": "build/compile_commands.json",
+  "reference_globs": [
+    "session.c",
+    "window.c",
+    "server-client.c",
+    "screen.c",
+    "grid.c"
+  ],
+  "source_revision": "7f2a35ad3321f9ba57a1062ca73b1f3ff26aca53",
+  "build": {
+    "directory": "build",
+    "revision": "7f2a35ad3321f9ba57a1062ca73b1f3ff26aca53",
+    "commands": [
+      {
+        "argv": ["autoreconf", "-fi"],
+        "cwd": "source"
+      },
+      {
+        "argv": ["{source}/configure"],
+        "cwd": "build"
+      },
+      {
+        "argv": ["make", "cmd-parse.c"],
+        "cwd": "build"
+      },
+      {
+        "argv": [
+          "python3",
+          "{profile}/../capture_make.py",
+          "--source",
+          "{build}",
+          "--output",
+          "{build}/compile_commands.json",
+          "--",
+          "all"
+        ],
+        "cwd": "build"
+      }
+    ],
+    "configuration_files": ["Makefile"]
+  }
+}

@@ -1,0 +1,1 @@
+["#define _DIRENT_HAVE_D_RECLEN", "#define _DIRENT_HAVE_D_OFF", "#define _DIRENT_HAVE_D_TYPE", "", "struct dirent {", "\tino_t d_ino;", "\toff_t d_off;", "\tunsigned short d_reclen;", "\tunsigned char d_type;", "\tchar d_name[256];", "};"]

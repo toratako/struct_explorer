@@ -1,0 +1,56 @@
+{
+  "id": "jemalloc",
+  "label": "jemalloc 5.4.0",
+  "headers": [
+    "include/jemalloc/internal/jemalloc_preamble.h",
+    "include/jemalloc/internal/arena.h",
+    "include/jemalloc/internal/edata.h",
+    "include/jemalloc/internal/tcache.h",
+    "include/jemalloc/internal/rtree.h"
+  ],
+  "include_dirs": ["include"],
+  "defines": ["JEMALLOC_NO_PRIVATE_NAMESPACE", "_GNU_SOURCE"],
+  "standard": "gnu11",
+  "target": "x86_64-pc-linux-gnu",
+  "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
+  "license": "COPYING",
+  "source_url_template": "https://github.com/jemalloc/jemalloc/blob/{revision}/{path}#L{line}",
+  "reference_globs": [
+    "src/arena.c",
+    "src/extent.c",
+    "src/tcache.c",
+    "src/rtree.c"
+  ],
+  "translation_unit_globs": ["src/*.c"],
+  "header_globs": ["include/jemalloc/**/*.h"],
+  "source_globs": ["src/**", "include/**"],
+  "exclude_globs": [
+    "src/zone.c",
+    "include/jemalloc/internal/atomic_gcc_sync.h",
+    "include/jemalloc/internal/atomic_msvc.h",
+    "include/jemalloc/internal/os/darwin/**",
+    "include/jemalloc/internal/os/freebsd/**",
+    "include/jemalloc/internal/os/netbsd/**",
+    "include/jemalloc/internal/os/openbsd/**",
+    "include/jemalloc/internal/os/windows/**",
+    "include/jemalloc/internal/os/posix/overcommit.h",
+    "include/jemalloc/internal/tsd_generic.h",
+    "include/jemalloc/internal/tsd_malloc_thread_cleanup.h",
+    "include/jemalloc/internal/tsd_win.h",
+    "include/jemalloc/jemalloc_typedefs.h"
+  ],
+  "build": {
+    "directory": ".",
+    "commands": [
+      {
+        "argv": ["{source}/configure"],
+        "cwd": "source"
+      }
+    ],
+    "configuration_files": [
+      "include/jemalloc/internal/jemalloc_internal_defs.h"
+    ],
+    "revision": "7a34f18502e7b222724097cdcd499b437d189acc"
+  },
+  "source_revision": "7a34f18502e7b222724097cdcd499b437d189acc"
+}

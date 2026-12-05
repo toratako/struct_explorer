@@ -1,0 +1,1 @@
+["#pragma once", "#include \"duckdb/common/common.hpp\"", "", "#include \"duckdb/common/identifier.hpp\"", "namespace duckdb {", "struct TableAlias {", "\tIdentifier name;", "\tvector<Identifier> column_name_alias;", "};", "} // namespace duckdb"]

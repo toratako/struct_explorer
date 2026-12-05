@@ -1,0 +1,73 @@
+{
+  "id": "dpdk",
+  "label": "DPDK 26.11",
+  "clang_args": [],
+  "license": "license/bsd-3-clause.txt",
+  "source_url_template": "https://github.com/DPDK/dpdk/blob/{revision}/{path}#L{line}",
+  "compilation_database": "build/compile_commands.json",
+  "header_globs": ["lib/**/*.h"],
+  "exclude_globs": [
+    "app/test*/**",
+    "examples/**",
+    "third_party/**",
+    "build/app/test*/**",
+    "@build/drivers/*.pmd.c",
+    "build/drivers/*.pmd.c",
+    "lib/eal/arm/**",
+    "lib/eal/loongarch/**",
+    "lib/eal/ppc/**",
+    "lib/eal/riscv/**",
+    "lib/eal/windows/**",
+    "lib/eal/x86/include/rte_byteorder_32.h",
+    "lib/acl/acl_run_altivec.h",
+    "lib/acl/acl_run_neon.h",
+    "lib/acl/acl_run_rvv.h",
+    "lib/efd/rte_efd_arm64.h",
+    "lib/hash/rte_cmp_arm64.h",
+    "lib/hash/rte_crc_arm64.h",
+    "lib/lpm/rte_lpm_altivec.h",
+    "lib/lpm/rte_lpm_neon.h",
+    "lib/lpm/rte_lpm_sve.h",
+    "lib/node/ip4_lookup_neon.h",
+    "lib/node/ip4_lookup_rvv.h",
+    "lib/pmu/rte_pmu_pmc_arm64.h",
+    "lib/ring/rte_ring_c11_pvt.h",
+    "lib/stack/rte_stack_lf_stubs.h",
+    "lib/hash/rte_crc_generic.h",
+    "lib/lpm/rte_lpm_scalar.h"
+  ],
+  "build": {
+    "directory": "build",
+    "revision": "b848f8e183a39e53d21c9041b7dd251114cf2860",
+    "commands": [
+      {
+        "argv": ["meson", "setup", "{build}", "{source}", "--buildtype=release"]
+      },
+      {
+        "argv": [
+          "ninja",
+          "-C",
+          "{build}",
+          "drivers/net/tap/bpf/tap_rss.skel.h",
+          "app/graph/commands.h"
+        ]
+      }
+    ],
+    "configuration_files": ["meson-info/intro-buildoptions.json"]
+  },
+  "reference_globs": [
+    "lib/mbuf/rte_mbuf.c",
+    "lib/mempool/rte_mempool.c",
+    "lib/ethdev/rte_ethdev.c"
+  ],
+  "headers": [
+    "lib/eal/include/rte_common.h",
+    "lib/eal/include/rte_bitops.h",
+    "lib/hash/rte_hash.h",
+    "lib/hash/rte_cuckoo_hash.h",
+    "lib/hash/rte_hash_crc.h",
+    "lib/lpm/rte_lpm.h",
+    "lib/ring/rte_ring.h"
+  ],
+  "source_revision": "b848f8e183a39e53d21c9041b7dd251114cf2860"
+}

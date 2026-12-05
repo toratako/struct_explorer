@@ -1,0 +1,1 @@
+["#include <spawn.h>", "", "int posix_spawnattr_getflags(const posix_spawnattr_t *restrict attr, short *restrict flags)", "{", "\t*flags = attr->__flags;", "\treturn 0;", "}"]

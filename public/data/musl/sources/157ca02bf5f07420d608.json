@@ -1,0 +1,1 @@
+["#include \"pthread_impl.h\"", "#include \"atomic.h\"", "", "int pthread_mutex_consistent(pthread_mutex_t *m)", "{", "\tint old = m->_m_lock;", "\tint own = old & 0x3fffffff;", "\tif (!(m->_m_type & 4) || !own || !(old & 0x40000000))", "\t\treturn EINVAL;", "\tif (own != __pthread_self()->tid)", "\t\treturn EPERM;", "\ta_and(&m->_m_lock, ~0x40000000);", "\treturn 0;", "}"]

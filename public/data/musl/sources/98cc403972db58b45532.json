@@ -1,0 +1,1 @@
+["struct ipc_perm {", "\tkey_t __ipc_perm_key;", "\tuid_t uid;", "\tgid_t gid;", "\tuid_t cuid;", "\tgid_t cgid;", "\tmode_t mode;", "\tint __ipc_perm_seq;", "\tlong __pad1;", "\tlong __pad2;", "};"]

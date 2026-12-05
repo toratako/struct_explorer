@@ -1,0 +1,1 @@
+["#include <time.h>", "#include <limits.h>", "", "clock_t clock()", "{", "\tstruct timespec ts;", "", "\tif (__clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &ts))", "\t\treturn -1;", "", "\tif (ts.tv_sec > LONG_MAX/1000000", "\t || ts.tv_nsec/1000 > LONG_MAX-1000000*ts.tv_sec)", "\t\treturn -1;", "", "\treturn ts.tv_sec*1000000 + ts.tv_nsec/1000;", "}"]

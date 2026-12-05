@@ -1,0 +1,1 @@
+["#include \"stdio_impl.h\"", "", "void rewind(FILE *f)", "{", "\tFLOCK(f);", "\t__fseeko_unlocked(f, 0, SEEK_SET);", "\tf->flags &= ~F_ERR;", "\tFUNLOCK(f);", "}"]

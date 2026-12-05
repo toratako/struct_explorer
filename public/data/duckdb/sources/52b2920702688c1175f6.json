@@ -1,0 +1,1 @@
+["#pragma once", "#include \"duckdb/common/enums/joinref_type.hpp\"", "", "namespace duckdb {", "struct KeyActions {", "\tstring update_action;", "\tstring delete_action;", "};", "} // namespace duckdb"]

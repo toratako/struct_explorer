@@ -1,0 +1,1 @@
+["enum NHLTQueryRevision {", "\tNHLTRev1 = 1", "};", "", "enum NHLTQuery {", "\tNHLTSupportQuery = 0,", "\tNHLTMemoryAddress", "};", "", "NTSTATUS NHLTCheckSupported(_In_ WDFDEVICE FxDevice);", "NTSTATUS NHLTQueryTableAddress(_In_ WDFDEVICE FxDevice, UINT64* nhltAddr, UINT64* nhltSz);"]

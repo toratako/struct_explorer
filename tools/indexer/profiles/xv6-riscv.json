@@ -1,0 +1,42 @@
+{
+  "id": "xv6-riscv",
+  "label": "xv6 rev5 (RISC-V)",
+  "headers": [
+    "kernel/types.h",
+    "kernel/param.h",
+    "kernel/riscv.h",
+    "kernel/spinlock.h",
+    "kernel/sleeplock.h",
+    "kernel/proc.h",
+    "kernel/fs.h",
+    "kernel/file.h",
+    "kernel/buf.h"
+  ],
+  "include_dirs": ["."],
+  "standard": "gnu11",
+  "target": "riscv64-unknown-elf",
+  "clang_args": [
+    "-resource-dir",
+    "/usr/lib/clang/23",
+    "-ffreestanding",
+    "-fno-builtin"
+  ],
+  "reference_globs": [
+    "kernel/proc.c",
+    "kernel/file.c",
+    "kernel/fs.c",
+    "kernel/bio.c"
+  ],
+  "license": "LICENSE",
+  "source_url_template": "https://github.com/mit-pdos/xv6-riscv/blob/{revision}/{path}#L{line}",
+  "translation_unit_globs": ["kernel/*.c", "user/*.c"],
+  "header_globs": ["kernel/*.h", "user/*.h"],
+  "source_globs": ["kernel/**", "user/**"],
+  "exclude_globs": [
+    "user/usertests.c",
+    "user/grind.c",
+    "user/stressfs.c",
+    "user/logstress.c"
+  ],
+  "source_revision": "7d7adbb1b0acbd67c9766a20d0f9900fef2789fa"
+}

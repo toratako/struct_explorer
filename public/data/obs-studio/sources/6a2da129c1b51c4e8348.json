@@ -1,0 +1,1 @@
+["#pragma once", "", "#include <QListWidget>", "", "class FocusList : public QListWidget {", "\tQ_OBJECT", "", "public:", "\tFocusList(QWidget *parent);", "", "protected:", "\tvoid focusInEvent(QFocusEvent *event) override;", "\tvirtual void dragMoveEvent(QDragMoveEvent *event) override;", "", "signals:", "\tvoid GotFocus();", "};"]

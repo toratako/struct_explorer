@@ -1,0 +1,1 @@
+["#include \"stdio_impl.h\"", "", "int __overflow(FILE *f, int _c)", "{", "\tunsigned char c = _c;", "\tif (!f->wend && __towrite(f)) return EOF;", "\tif (f->wpos != f->wend && c != f->lbf) return *f->wpos++ = c;", "\tif (f->write(f, &c, 1)!=1) return EOF;", "\treturn c;", "}"]

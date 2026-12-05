@@ -1,0 +1,1 @@
+["#pragma once", "", "//#include <windows.h>", "//#include <stdio.h>", "", "#include \"tnetwork.h\"", "", "class TScript {", "public:", "\tTScript(TNetwork &RefNetwork):Network(RefNetwork) {fp = NULL;}", "\t~TScript() {}", "\tBOOL processScript(char *data);", "\tvoid initScript(char *filename);", "private:", "\tFILE *fp;", "\tchar *script;", "\tTNetwork &Network;", "};"]

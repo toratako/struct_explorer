@@ -1,0 +1,1 @@
+["/* SPDX-License-Identifier: BSD-3-Clause", " * Copyright(C) 2021 Marvell.", " */", "", "#ifndef _ROC_UTIL_PRIV_H_", "#define _ROC_UTIL_PRIV_H_", "", "enum util_err_status {", "\tUTIL_ERR_PARAM = -6000,", "\tUTIL_ERR_FS,", "\tUTIL_ERR_INVALID_MODEL,", "};", "", "#endif /* _ROC_UTIL_PRIV_H_ */"]

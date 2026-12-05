@@ -1,0 +1,41 @@
+{
+  "id": "open-gpu-kernel-modules",
+  "label": "NVIDIA Open GPU Kernel Modules 620.85.02",
+  "clang_args": [],
+  "reference_globs": ["src/nvidia/src/kernel/gpu/gpu.c"],
+  "source_url_template": "https://github.com/NVIDIA/open-gpu-kernel-modules/blob/{revision}/{path}#L{line}",
+  "headers": ["src/nvidia/generated/g_gpu_nvoc.h"],
+  "license": "COPYING",
+  "header_globs": ["src/nvidia/generated/*.h", "src/nvidia/inc/kernel/**/*.h"],
+  "exclude_globs": [
+    "src/nvidia/src/libraries/libspdm/3.5.0/**",
+    "src/common/mbedtls/**"
+  ],
+  "compilation_database": "compile_commands.json",
+  "source_globs": ["src/nvidia/**", "src/common/**"],
+  "build": {
+    "directory": ".",
+    "revision": "f6913565e860631c94879f463d0f3e0a7e7da9e2",
+    "commands": [
+      {
+        "argv": [
+          "python3",
+          "{build}/prepare_nvidia.py",
+          "--source",
+          "{source}",
+          "--build",
+          "{build}"
+        ]
+      }
+    ],
+    "inputs": {
+      "capture_make.py": "../capture_make.py",
+      "prepare_nvidia.py": "../prepare_nvidia.py"
+    },
+    "configuration_files": [
+      "src/nvidia/Makefile",
+      "src/nvidia/src/libraries/libspdm/nvidia/openspdm.mk"
+    ]
+  },
+  "source_revision": "f6913565e860631c94879f463d0f3e0a7e7da9e2"
+}

@@ -1,0 +1,71 @@
+/* Black shares Workbench's geometry and color roles. */
+:root[data-theme="workbench-black"] {
+  color-scheme: dark;
+  --wb-gray-80: #393939;
+  --wb-gray-95: #141414;
+  --wb-gray-100: #000000;
+  --wb-blue-30: #9ecbff;
+  --wb-blue-75: #24496e;
+  --wb-blue-85: #17375e;
+  --wb-blue-90: #10243a;
+  --wb-green-30: #7ee787;
+  --wb-purple-30: #d2a8ff;
+  --wb-orange-30: #ffb86b;
+  --wb-yellow-30: #f2cc60;
+  --wb-yellow-90: #332600;
+  --wb-red-30: #ff9b95;
+  --wb-red-90: #3b1818;
+
+  --wb-surface-canvas: var(--wb-gray-100);
+  --wb-surface-content: var(--wb-gray-95);
+  --wb-surface-chrome: var(--wb-gray-90);
+  --wb-surface-subtle: var(--wb-gray-90);
+  --wb-text-primary: var(--wb-gray-10);
+  --wb-text-secondary: var(--wb-gray-30);
+  --wb-text-disabled: var(--wb-gray-50);
+  --wb-border-divider: var(--wb-gray-80);
+  --wb-border-control-pressed: var(--wb-gray-30);
+
+  --wb-link: var(--wb-blue-30);
+  --wb-link-hover: var(--wb-blue-10);
+  --wb-focus: var(--wb-blue-30);
+  --wb-control-hover: var(--wb-gray-90);
+  --wb-control-pressed: var(--wb-gray-80);
+  --wb-hover-bg: var(--wb-blue-90);
+  --wb-selection-bg: var(--wb-blue-85);
+  --wb-selection-hover-bg: var(--wb-blue-75);
+  --wb-selection-fg: var(--wb-blue-10);
+  --wb-selection-border: var(--wb-blue-30);
+  --wb-presence-bg: var(--wb-blue-85);
+  --wb-presence-hover-bg: var(--wb-blue-75);
+  --wb-presence-marker: var(--wb-blue-30);
+  --wb-kind-struct: var(--wb-green-30);
+  --wb-kind-union: var(--wb-purple-30);
+  --wb-kind-enum: var(--wb-orange-30);
+  --wb-edge-normal: var(--wb-gray-30);
+  --wb-edge-traced: var(--wb-blue-30);
+
+  --wb-warning-bg: var(--wb-yellow-90);
+  --wb-warning-fg: var(--wb-yellow-30);
+  --wb-warning-border: var(--wb-yellow-30);
+  --wb-error-bg: var(--wb-red-90);
+  --wb-error-fg: var(--wb-red-30);
+  --wb-error-border: var(--wb-red-30);
+
+  --wb-code-bg: var(--wb-gray-95);
+  --wb-code-gutter-bg: var(--wb-gray-90);
+  --wb-code-location-bg: var(--wb-blue-90);
+  --wb-code-location-gutter-bg: var(--wb-blue-85);
+  --wb-code-location-gutter-fg: var(--wb-blue-10);
+  --wb-reference-code-bg: var(--wb-gray-80);
+  --wb-text-selection-bg: var(--wb-blue-30);
+  --wb-text-selection-fg: var(--wb-gray-100);
+
+  --wb-memory-field-0: var(--wb-blue-30);
+  --wb-memory-field-1: var(--wb-blue-40);
+  --wb-memory-field-2: var(--wb-blue-50);
+  --wb-memory-field-3: var(--wb-blue-60);
+  --wb-memory-padding: var(--wb-gray-60);
+  --wb-scrollbar-track: var(--wb-gray-90);
+  --wb-backdrop: #000000aa;
+}

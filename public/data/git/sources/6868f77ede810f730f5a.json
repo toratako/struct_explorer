@@ -1,0 +1,1 @@
+["#ifndef REBASE_H", "#define REBASE_H", "", "enum rebase_type {", "\tREBASE_INVALID = -1,", "\tREBASE_FALSE = 0,", "\tREBASE_TRUE,", "\tREBASE_MERGES,", "\tREBASE_INTERACTIVE", "};", "", "enum rebase_type rebase_parse_value(const char *value);", "", "#endif /* REBASE */"]

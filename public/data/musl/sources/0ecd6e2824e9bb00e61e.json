@@ -1,0 +1,1 @@
+["#define _GNU_SOURCE", "#include <unistd.h>", "#include <sys/utsname.h>", "#include <string.h>", "#include <errno.h>", "", "int getdomainname(char *name, size_t len)", "{", "\tstruct utsname temp;", "\tuname(&temp);", "\tif (!len || strlen(temp.domainname) >= len) {", "\t\terrno = EINVAL;", "\t\treturn -1;", "\t}", "\tstrcpy(name, temp.domainname);", "\treturn 0;", "}"]

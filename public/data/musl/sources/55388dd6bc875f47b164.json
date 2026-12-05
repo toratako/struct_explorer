@@ -1,0 +1,1 @@
+["#include \"stdio_impl.h\"", "#include <limits.h>", "#include <string.h>", "", "char *gets(char *s)", "{", "\tsize_t i=0;", "\tint c;", "\tFLOCK(stdin);", "\twhile ((c=getc_unlocked(stdin)) != EOF && c != '\\n') s[i++] = c;", "\ts[i] = 0;", "\tif (c != '\\n' && (!feof(stdin) || !i)) s = 0;", "\tFUNLOCK(stdin);", "\treturn s;", "}"]

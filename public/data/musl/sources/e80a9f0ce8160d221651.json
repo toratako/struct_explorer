@@ -1,0 +1,1 @@
+["#include \"pthread_impl.h\"", "", "int pthread_condattr_setclock(pthread_condattr_t *a, clockid_t clk)", "{", "\tif (clk < 0 || clk-2U < 2) return EINVAL;", "\ta->__attr &= 0x80000000;", "\ta->__attr |= clk;", "\treturn 0;", "}"]

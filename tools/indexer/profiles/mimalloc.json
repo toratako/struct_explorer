@@ -1,0 +1,33 @@
+{
+  "id": "mimalloc",
+  "label": "mimalloc 3.7.2",
+  "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
+  "license": "LICENSE",
+  "source_url_template": "https://github.com/microsoft/mimalloc/blob/{revision}/{path}#L{line}",
+  "reference_globs": ["src/heap/*.c", "src/arena/*.c", "src/alloc/*.c"],
+  "header_globs": ["include/**/*.h"],
+  "source_globs": ["src/**", "include/**"],
+  "exclude_globs": [],
+  "source_revision": "d152301e379fd5040408a9a1f60b4b0db9811ab4",
+  "build": {
+    "directory": "build",
+    "revision": "d152301e379fd5040408a9a1f60b4b0db9811ab4",
+    "commands": [
+      {
+        "argv": [
+          "cmake",
+          "-S",
+          "{source}",
+          "-B",
+          "{build}",
+          "-G",
+          "Ninja",
+          "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON"
+        ],
+        "cwd": "source"
+      }
+    ],
+    "configuration_files": ["CMakeCache.txt"]
+  },
+  "compilation_database": "build/compile_commands.json"
+}

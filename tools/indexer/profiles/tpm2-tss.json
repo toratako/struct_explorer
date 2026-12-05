@@ -1,0 +1,68 @@
+{
+  "id": "tpm2-tss",
+  "label": "TPM2-TSS 4.2.3",
+  "headers": ["src/tss2-esys/esys_int.h", "include/tss2/tss2_tpm2_types.h"],
+  "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
+  "license": "LICENSE",
+  "source_url_template": "https://github.com/tpm2-software/tpm2-tss/blob/{revision}/{path}#L{line}",
+  "reference_globs": [
+    "src/tss2-esys/esys_context.c",
+    "src/tss2-esys/esys_tr.c",
+    "src/tss2-mu/tpms-types.c",
+    "src/tss2-mu/tpmt-types.c"
+  ],
+  "header_globs": ["include/tss2/*.h", "src/**/*.h"],
+  "exclude_globs": [
+    "test/**",
+    "tests/**",
+    "src/tss2-esys/esys_crypto_mbed.h",
+    "src/tss2-fapi/fapi_crypto_mbed.h",
+    "src/tss2-tcti/mpsse/**",
+    "src/tss2-tcti/tcti-libtpms.h",
+    "src/tss2-tcti/tcti-tbs.h"
+  ],
+  "compilation_database": "compile_commands.json",
+  "source_globs": ["src/**", "include/**"],
+  "build": {
+    "directory": ".",
+    "commands": [
+      {
+        "argv": [
+          "env",
+          "ACLOCAL_PATH={source}/.struct-deps/autoconf-archive/usr/share/aclocal",
+          "{source}/bootstrap"
+        ],
+        "cwd": "source"
+      },
+      {
+        "argv": ["{source}/configure"],
+        "cwd": "source"
+      },
+      {
+        "argv": [
+          "python3",
+          "{build}/capture_make.py",
+          "--source",
+          "{source}",
+          "--output",
+          "{source}/compile_commands.json",
+          "--",
+          "all"
+        ]
+      }
+    ],
+    "inputs": {
+      "capture_make.py": "../capture_make.py"
+    },
+    "configuration_files": ["config.h", "Makefile"],
+    "revision": "b2d9cc978cd12e6b3782025273e98df8206af278"
+  },
+  "source_revision": "b2d9cc978cd12e6b3782025273e98df8206af278",
+  "license_files": [
+    "LICENSES/BSD-2-Clause.txt",
+    "LICENSES/BSD-3-Clause.txt",
+    "LICENSES/CC-BY-4.0.txt",
+    "LICENSES/CC0-1.0.txt",
+    "LICENSES/FSFULLR.txt"
+  ]
+}

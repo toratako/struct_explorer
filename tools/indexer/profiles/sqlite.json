@@ -1,0 +1,84 @@
+{
+  "id": "sqlite",
+  "label": "SQLite 3.54.1",
+  "headers": ["src/sqliteInt.h", "src/btreeInt.h", "src/vdbeInt.h"],
+  "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
+  "license": "LICENSE.md",
+  "source_url_template": "https://github.com/sqlite/sqlite/blob/{revision}/{path}#L{line}",
+  "reference_globs": [
+    "src/btree.c",
+    "src/pager.c",
+    "src/vdbe.c",
+    "src/vdbeapi.c"
+  ],
+  "header_globs": ["src/*.h"],
+  "source_globs": [
+    "src/**",
+    "parse.c",
+    "sqlite3.h",
+    "opcodes.h",
+    "keywordhash.h",
+    "ctime.c",
+    "fts5.c",
+    "opcodes.c",
+    "ext/fts3/**",
+    "ext/fts5/**",
+    "ext/icu/**",
+    "ext/rtree/**",
+    "ext/session/**",
+    "ext/rbu/**",
+    "ext/misc/stmt.c"
+  ],
+  "exclude_globs": [
+    "src/test*.c",
+    "src/tclsqlite.c",
+    "src/os_win.c",
+    "src/os_win.h",
+    "src/test*.h"
+  ],
+  "build": {
+    "directory": ".",
+    "commands": [
+      {
+        "argv": ["env", "CCACHE_DISABLE=1", "{source}/configure"],
+        "cwd": "source"
+      },
+      {
+        "argv": [
+          "env",
+          "CCACHE_DISABLE=1",
+          "make",
+          "parse.h",
+          "opcodes.h",
+          "keywordhash.h",
+          "sqlite3.h",
+          "pragma.h",
+          "ctime.c",
+          "fts5.c",
+          "opcodes.c"
+        ],
+        "cwd": "source"
+      },
+      {
+        "argv": [
+          "python3",
+          "{build}/capture_make.py",
+          "--source",
+          "{source}",
+          "--output",
+          "{build}/compile_commands.json",
+          "--",
+          "libsqlite3.a",
+          "USE_AMALGAMATION=0"
+        ]
+      }
+    ],
+    "configuration_files": ["sqlite_cfg.h", "Makefile"],
+    "inputs": {
+      "capture_make.py": "../capture_make.py"
+    },
+    "revision": "57520227c95396ce39ba6ecaac8d475b78dd3964"
+  },
+  "compilation_database": "compile_commands.json",
+  "source_revision": "57520227c95396ce39ba6ecaac8d475b78dd3964"
+}

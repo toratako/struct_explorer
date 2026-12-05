@@ -1,0 +1,1 @@
+["#include <spawn.h>", "", "int posix_spawn_file_actions_init(posix_spawn_file_actions_t *fa)", "{", "\tfa->__actions = 0;", "\treturn 0;", "}"]

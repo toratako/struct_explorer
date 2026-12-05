@@ -1,0 +1,1 @@
+["#include <search.h>", "#include \"tsearch.h\"", "", "void *tfind(const void *key, void *const *rootp,", "\tint(*cmp)(const void *, const void *))", "{", "\tif (!rootp)", "\t\treturn 0;", "", "\tstruct node *n = *rootp;", "\tfor (;;) {", "\t\tif (!n)", "\t\t\tbreak;", "\t\tint c = cmp(key, n->key);", "\t\tif (!c)", "\t\t\tbreak;", "\t\tn = n->a[c>0];", "\t}", "\treturn n;", "}"]

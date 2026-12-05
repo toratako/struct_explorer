@@ -1,0 +1,1 @@
+["/* Capstone Disassembly Engine */", "/* By Nguyen Anh Quynh <aquynh@gmail.com>, 2013-2019 */", "", "#ifndef CS_MCDISASSEMBLER_H", "#define CS_MCDISASSEMBLER_H", "", "typedef enum DecodeStatus {", "\tMCDisassembler_Fail = 0,", "\tMCDisassembler_SoftFail = 1,", "\tMCDisassembler_Success = 3,", "} DecodeStatus;", "", "#endif", ""]

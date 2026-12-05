@@ -1,0 +1,400 @@
+import type { Point, Rect } from "../../types.ts";
+import { createObstacleIndex, EPS } from "./obstacles.ts";
+
+export interface Port extends Point {
+  side: number;
+}
+interface QueueItem {
+  key: number;
+  score: number;
+  cost: number;
+}
+const BEND_COST = 24;
+
+// Orthogonal routes use visible ports and avoid the interiors of every card.
+const same = (a: number, b: number) => Math.abs(a - b) < EPS;
+export function inside(p: Point, r: Rect) {
+  return (
+    p.x > r.x + EPS &&
+    p.x < r.x + r.width - EPS &&
+    p.y > r.y + EPS &&
+    p.y < r.y + r.height - EPS
+  );
+}
+export function intersects(a: Point, b: Point, r: Rect) {
+  if (same(a.x, b.x))
+    return (
+      a.x > r.x + EPS &&
+      a.x < r.x + r.width - EPS &&
+      Math.max(a.y, b.y) > r.y + EPS &&
+      Math.min(a.y, b.y) < r.y + r.height - EPS
+    );
+  if (same(a.y, b.y))
+    return (
+      a.y > r.y + EPS &&
+      a.y < r.y + r.height - EPS &&
+      Math.max(a.x, b.x) > r.x + EPS &&
+      Math.min(a.x, b.x) < r.x + r.width - EPS
+    );
+  throw new Error("Route segments must be orthogonal");
+}
+const distance = (a: Point, b: Point) =>
+  Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
+
+class Queue {
+  items: QueueItem[] = [];
+  // On equal estimates, finish the more advanced route first. Otherwise the
+  // entire rectangle between diagonal ports can have identical priority.
+  private precedes(a: QueueItem, b: QueueItem) {
+    return a.cost < b.cost || (a.cost === b.cost && a.score > b.score);
+  }
+  push(item: QueueItem) {
+    let i = this.items.length;
+    this.items.push(item);
+    while (i > 0) {
+      const parent = (i - 1) >> 1;
+      if (!this.precedes(item, this.items[parent])) break;
+      this.items[i] = this.items[parent];
+      i = parent;
+    }
+    this.items[i] = item;
+  }
+  pop() {
+    const first = this.items[0],
+      last = this.items.pop()!;
+    if (this.items.length) {
+      let i = 0;
+      while (i * 2 + 1 < this.items.length) {
+        let child = i * 2 + 1;
+        if (
+          child + 1 < this.items.length &&
+          this.precedes(this.items[child + 1], this.items[child])
+        )
+          child++;
+        if (!this.precedes(this.items[child], last)) break;
+        this.items[i] = this.items[child];
+        i = child;
+      }
+      this.items[i] = last;
+    }
+    return first;
+  }
+}
+
+interface Segment {
+  fixed: number;
+  min: number;
+  max: number;
+}
+
+function lowerBound(segments: Segment[], value: number) {
+  let low = 0,
+    high = segments.length;
+  while (low < high) {
+    const mid = (low + high) >>> 1;
+    if (segments[mid].fixed < value) low = mid + 1;
+    else high = mid;
+  }
+  return low;
+}
+
+export function createCongestionIndex(previous: Point[][] = []) {
+  const horizontal: Segment[] = [],
+    vertical: Segment[] = [];
+  function add(route: Point[]) {
+    for (let i = 1; i < route.length; i++) {
+      const a = route[i - 1],
+        b = route[i];
+      const h = same(a.y, b.y),
+        axis = h ? "x" : "y";
+      const segments = h ? horizontal : vertical;
+      const segment = {
+        fixed: h ? a.y : a.x,
+        min: Math.min(a[axis], b[axis]),
+        max: Math.max(a[axis], b[axis]),
+      };
+      segments.splice(lowerBound(segments, segment.fixed), 0, segment);
+    }
+  }
+  for (const route of previous) add(route);
+  function cost(a: Point, b: Point) {
+    const h = same(a.y, b.y),
+      axis = h ? "x" : "y";
+    const fixed = h ? a.y : a.x;
+    const min = Math.min(a[axis], b[axis]),
+      max = Math.max(a[axis], b[axis]);
+    const parallel = h ? horizontal : vertical,
+      crossing = h ? vertical : horizontal;
+    let cost = 0;
+    for (
+      let i = lowerBound(parallel, fixed - 5);
+      i < parallel.length && parallel[i].fixed < fixed + 5;
+      i++
+    ) {
+      const segment = parallel[i];
+      if (Math.abs(fixed - segment.fixed) >= 5) continue;
+      const overlap = Math.min(max, segment.max) - Math.max(min, segment.min);
+      if (overlap > 0) cost += overlap * 4 + 40;
+    }
+    for (
+      let i = lowerBound(crossing, min);
+      i < crossing.length && crossing[i].fixed < max;
+      i++
+    ) {
+      const segment = crossing[i];
+      if (segment.fixed > min && fixed > segment.min && fixed < segment.max)
+        cost += 45;
+    }
+    return cost;
+  }
+  return { add, cost };
+}
+
+function simplify(path: Point[]) {
+  const distinct = path.filter(
+    (p, i) => !i || p.x !== path[i - 1].x || p.y !== path[i - 1].y,
+  );
+  return distinct.filter((p, i) => {
+    const a = distinct[i - 1],
+      b = distinct[i + 1];
+    return (
+      !a ||
+      !b ||
+      !(
+        (a.x === p.x && p.x === b.x && (p.y - a.y) * (b.y - p.y) >= 0) ||
+        (a.y === p.y && p.y === b.y && (p.x - a.x) * (b.x - p.x) >= 0)
+      )
+    );
+  });
+}
+
+export function routeEdge(
+  start: Port,
+  end: Port,
+  cards: Rect[],
+  previous: Point[][] = [],
+  lane = 0,
+  obstacles = createObstacleIndex(cards),
+  congestion = createCongestionIndex(previous),
+) {
+  // An occluded port has no visible connection; never invent a line through a card.
+  if (obstacles.inside(start) || obstacles.inside(end)) return [];
+  const gap = 18 + (lane % 7) * 7;
+  const escape = (port: Port) => ({
+    x: port.x + port.side * obstacles.escapeDistance(port, port.side, gap),
+    y: port.y,
+  });
+  const source = escape(start),
+    target = escape(end);
+  if (obstacles.intersects(start, source) || obstacles.intersects(end, target))
+    return [];
+  // When both escape ports share a corridor every dogleg below collapses
+  // to the same straight segment. Its congestion cannot change the choice.
+  if (
+    (source.x === target.x || source.y === target.y) &&
+    !obstacles.intersects(source, target)
+  )
+    return simplify([start, source, target, end]);
+  // Most connections need only an open corridor between their escape ports.
+  // Check those complete segments before searching the Cartesian obstacle grid.
+  // Every candidate still checks every obstacle through the shared index.
+  const midX = (source.x + target.x) / 2,
+    midY = (source.y + target.y) / 2;
+  const candidates = [
+    [{ x: source.x, y: target.y }],
+    [{ x: target.x, y: source.y }],
+    [
+      { x: midX, y: source.y },
+      { x: midX, y: target.y },
+    ],
+    [
+      { x: source.x, y: midY },
+      { x: target.x, y: midY },
+    ],
+  ];
+  const minimum =
+    distance(start, end) + (start.y === end.y ? 0 : 2 * BEND_COST);
+  let best: Point[] | undefined;
+  let bestCost = Infinity;
+  function consider(bends: Point[]) {
+    const path = simplify([start, source, ...bends, target, end]);
+    let cost = (path.length - 2) * BEND_COST;
+    for (let i = 1; i < path.length; i++) {
+      const a = path[i - 1],
+        b = path[i];
+      if (obstacles.intersects(a, b)) return;
+      cost += distance(a, b) + congestion.cost(a, b);
+      if (cost >= bestCost) return;
+    }
+    best = path;
+    bestCost = cost;
+  }
+  for (const bends of candidates) {
+    consider(bends);
+    if (bestCost === minimum) break;
+  }
+  if (best) return best;
+  // Across many ranks, searching the Cartesian grid for every connection
+  // spends most of its time exploring rows far away from either port.
+  if (cards.length >= 64) {
+    const forward = obstacles.columnBends(source, target, gap);
+    if (forward) {
+      consider(forward);
+      consider(obstacles.columnBends(target, source, gap)!.reverse());
+      if (best) return best;
+    }
+  }
+  const columns = (rectangles: Rect[]) =>
+    [
+      ...new Set([
+        source.x,
+        target.x,
+        ...rectangles.flatMap((r) => [r.x - gap, r.x + r.width + gap]),
+      ]),
+    ].sort((a, b) => a - b);
+  const rows = (rectangles: Rect[]) =>
+    [
+      ...new Set([
+        source.y,
+        target.y,
+        ...rectangles.flatMap((r) => [r.y - gap, r.y + r.height + gap]),
+      ]),
+    ].sort((a, b) => a - b);
+  const nearby = cards.filter(
+    (r) =>
+      (source.y >= r.y - gap && source.y <= r.y + r.height + gap) ||
+      (target.y >= r.y - gap && target.y <= r.y + r.height + gap),
+  );
+  // Try the rows around the ports first. Cards outside that horizontal band
+  // cannot obstruct it, so their columns only subdivide traversable segments.
+  // Enclosures can require leaving the band; retain the full-grid fallback.
+  const localRows = rows(nearby);
+  const top = localRows[0],
+    bottom = localRows[localRows.length - 1];
+  const localColumns = columns(
+    cards.filter((r) => r.y <= bottom && r.y + r.height >= top),
+  );
+  const local = search(localColumns, localRows);
+  return local.length || nearby.length === cards.length
+    ? local
+    : search(columns(cards), rows(cards));
+
+  function search(xs: number[], ys: number[]) {
+    const width = xs.length;
+    // Most of the Cartesian grid is never visited. Check only the points and
+    // segments A* reaches, and share their costs across both arrival directions.
+    const points: Point[] = [];
+    const point = (at: number) =>
+      (points[at] ??= { x: xs[at % width], y: ys[Math.floor(at / width)] });
+    const allowed = new Uint8Array(width * ys.length);
+    const from = ys.indexOf(source.y) * width + xs.indexOf(source.x);
+    const to = ys.indexOf(target.y) * width + xs.indexOf(target.x);
+    const queue = new Queue(),
+      costs = new Map<number, number>(),
+      parents = new Map<number, number>(),
+      segments = new Map<number, number>();
+    const initial = from * 2; // 0 horizontal, 1 vertical
+    costs.set(initial, 0);
+    // A route arriving horizontally must still turn if it needs vertical
+    // travel (and vice versa). Every such turn costs at least one bend.
+    const estimate = (p: Point, direction: number) => {
+      const needsTurn = direction === 0 ? p.y !== target.y : p.x !== target.x;
+      return distance(p, target) + (needsTurn ? BEND_COST : 0);
+    };
+    queue.push({ key: initial, score: 0, cost: estimate(source, 0) });
+    let finish: number | undefined;
+    while (queue.items.length) {
+      const current = queue.pop();
+      if (current.score !== costs.get(current.key)) continue;
+      const at = Math.floor(current.key / 2),
+        direction = current.key % 2;
+      if (at === to) {
+        finish = current.key;
+        break;
+      }
+      const x = at % width,
+        y = Math.floor(at / width);
+      for (const [next, nextDirection] of [
+        [x > 0 ? at - 1 : -1, 0],
+        [x + 1 < width ? at + 1 : -1, 0],
+        [y > 0 ? at - width : -1, 1],
+        [y + 1 < ys.length ? at + width : -1, 1],
+      ]) {
+        if (next < 0) continue;
+        if (!allowed[next])
+          allowed[next] = obstacles.inside(point(next)) ? 1 : 2;
+        if (allowed[next] === 1) continue;
+        const key = next * 2 + nextDirection,
+          segment = Math.min(at, next) * 2 + nextDirection;
+        let step = segments.get(segment);
+        if (step === undefined) {
+          step = obstacles.intersects(point(at), point(next))
+            ? Infinity
+            : distance(point(at), point(next)) +
+              congestion.cost(point(at), point(next));
+          segments.set(segment, step);
+        }
+        if (!Number.isFinite(step)) continue;
+        const score =
+          current.score + step + (direction !== nextDirection ? BEND_COST : 0);
+        if (score >= (costs.get(key) ?? Infinity)) continue;
+        // An arrival along the other axis can pay one bend and take any
+        // continuation available from here. Strict inequality preserves ties.
+        if (score > (costs.get(key ^ 1) ?? Infinity) + BEND_COST) continue;
+        costs.set(key, score);
+        parents.set(key, current.key);
+        queue.push({
+          key,
+          score,
+          cost: score + estimate(point(next), nextDirection),
+        });
+      }
+    }
+    if (finish === undefined) return [];
+    const path: Point[] = [end];
+    for (
+      let key: number | undefined = finish;
+      key !== undefined;
+      key = parents.get(key)
+    )
+      path.push(point(Math.floor(key / 2)));
+    path.push(start);
+    path.reverse();
+    return simplify(path);
+  }
+}
+
+export function roundedPoints(
+  points: Point[],
+  cards: Rect[] | ReturnType<typeof createObstacleIndex> = [],
+) {
+  if (points.length < 2) return [];
+  const obstacles = Array.isArray(cards) ? createObstacleIndex(cards) : cards;
+  const rounded = [points[0]];
+  for (let i = 1; i < points.length - 1; i++) {
+    const a = points[i - 1],
+      p = points[i],
+      b = points[i + 1];
+    const radius = Math.min(6, distance(a, p) / 2, distance(p, b) / 2);
+    let before = {
+      x: p.x + Math.sign(a.x - p.x) * radius,
+      y: p.y + Math.sign(a.y - p.y) * radius,
+    };
+    let after = {
+      x: p.x + Math.sign(b.x - p.x) * radius,
+      y: p.y + Math.sign(b.y - p.y) * radius,
+    };
+    // A rounded bend must not cut through a corner that the straight path clears.
+    const left = Math.min(before.x, p.x, after.x),
+      right = Math.max(before.x, p.x, after.x);
+    const top = Math.min(before.y, p.y, after.y),
+      bottom = Math.max(before.y, p.y, after.y);
+    if (obstacles.overlaps(left, top, right, bottom)) {
+      before = p;
+      after = p;
+    }
+    rounded.push(before, p, after);
+  }
+  rounded.push(points.at(-1)!);
+  return rounded;
+}

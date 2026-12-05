@@ -1,0 +1,1 @@
+["#pragma once", "#include \"duckdb/parser/parsed_expression.hpp\"", "", "namespace duckdb {", "", "struct LimitPercentResult {", "\tbool is_percent = false;", "\tunique_ptr<ParsedExpression> expression;", "};", "} // namespace duckdb"]

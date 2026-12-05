@@ -1,0 +1,63 @@
+{
+  "id": "unikraft",
+  "label": "Unikraft 0.21.0",
+  "headers": [
+    "lib/uksched/include/uk/thread.h",
+    "lib/uksched/include/uk/sched.h",
+    "lib/uknetdev/include/uk/netdev.h",
+    "lib/ukalloc/include/uk/alloc.h"
+  ],
+  "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
+  "license": "COPYING.md",
+  "source_url_template": "https://github.com/unikraft/unikraft/blob/{revision}/{path}#L{line}",
+  "reference_globs": [
+    "lib/uksched/thread.c",
+    "lib/uksched/sched.c",
+    "lib/uknetdev/netdev.c",
+    "lib/ukalloc/alloc.c"
+  ],
+  "header_globs": [
+    "lib/uksched/include/**/*.h",
+    "lib/uknetdev/include/**/*.h",
+    "lib/ukalloc/include/**/*.h",
+    "lib/uknetbuf/include/**/*.h",
+    "lib/ukfile/include/**/*.h",
+    "lib/uksglist/include/**/*.h"
+  ],
+  "source_globs": [
+    "lib/**",
+    "plat/**",
+    "drivers/**",
+    "arch/**",
+    "include/**",
+    "build/lib*/**"
+  ],
+  "exclude_globs": [
+    "lib/nolibc/musl-imported/**",
+    "lib/posix-user/musl-imported/**"
+  ],
+  "compilation_database": "build/compile_commands.json",
+  "build": {
+    "directory": "build",
+    "revision": "7351f8b563c9e6773da9fdd5bacde6ac91e32112",
+    "commands": [
+      {
+        "argv": [
+          "python3",
+          "{build}/prepare_unikraft.py",
+          "--source",
+          "{source}",
+          "--build",
+          "{build}"
+        ]
+      }
+    ],
+    "inputs": {
+      "prepare_unikraft.py": "../prepare_unikraft.py",
+      "capture_make.py": "../capture_make.py",
+      "struct-explorer.config": "unikraft.config"
+    },
+    "configuration_files": ["config"]
+  },
+  "source_revision": "7351f8b563c9e6773da9fdd5bacde6ac91e32112"
+}

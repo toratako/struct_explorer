@@ -1,0 +1,1 @@
+["#include <signal.h>", "", "void psiginfo(const siginfo_t *si, const char *msg)", "{", "\tpsignal(si->si_signo, msg);", "}"]

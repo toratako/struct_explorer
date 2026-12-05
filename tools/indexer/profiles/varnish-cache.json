@@ -1,0 +1,92 @@
+{
+  "id": "varnish-cache",
+  "label": "Varnish 8.0.0",
+  "clang_args": ["-resource-dir", "/usr/lib/clang/23", "-include", "config.h"],
+  "reference_globs": [
+    "bin/varnishd/cache/cache_req.c",
+    "bin/varnishd/cache/cache_session.c",
+    "bin/varnishd/cache/cache_obj.c"
+  ],
+  "source_url_template": "https://github.com/varnishcache/varnish-cache/blob/{revision}/{path}#L{line}",
+  "headers": [
+    "bin/varnishd/cache/cache_varnishd.h",
+    "bin/varnishd/cache/cache_pool.h",
+    "include/vsha256.h",
+    "bin/varnishd/storage/storage.h",
+    "bin/varnishd/storage/storage_simple.h"
+  ],
+  "license": "LICENSE",
+  "header_globs": ["bin/**/*.h", "lib/**/*.h", "include/**/*.h", "vmod/*.h"],
+  "source_globs": ["bin/**", "lib/**", "include/**", "vmod/**"],
+  "exclude_globs": [
+    "lib/libvgz/**",
+    "bin/varnishtest/**",
+    "**/*_test.c",
+    "**/*_test.h",
+    "vmod/*debug*",
+    "bin/varnishd/mgt/mgt_jail_solaris_tbl.h",
+    "include/tbl/vhd_fsm.h",
+    "include/tbl/vhd_fsm_funcs.h"
+  ],
+  "compilation_database": "compile_commands.json",
+  "build": {
+    "directory": ".",
+    "commands": [
+      {
+        "argv": [
+          "git",
+          "submodule",
+          "update",
+          "--init",
+          "--checkout",
+          "--depth",
+          "1"
+        ],
+        "cwd": "source"
+      },
+      {
+        "argv": ["{source}/autogen.sh"],
+        "cwd": "source"
+      },
+      {
+        "argv": ["{source}/configure"],
+        "cwd": "source"
+      },
+      {
+        "argv": [
+          "make",
+          "-C",
+          "{source}/include",
+          "vcs_version.h",
+          "vmod_abi.h"
+        ],
+        "cwd": "source"
+      },
+      {
+        "argv": ["make", "-C", "lib/libvarnish", "libvarnish.la"],
+        "cwd": "source"
+      },
+      {
+        "argv": ["make", "-C", "bin/varnishstat", "varnishstat_curses_help.c"],
+        "cwd": "source"
+      },
+      {
+        "argv": [
+          "python3",
+          "{build}/prepare_varnish.py",
+          "--source",
+          "{source}",
+          "--build",
+          "{build}"
+        ]
+      }
+    ],
+    "inputs": {
+      "capture_make.py": "../capture_make.py",
+      "prepare_varnish.py": "../prepare_varnish.py"
+    },
+    "configuration_files": ["config.h", "Makefile"],
+    "revision": "71d4d75665f4d1949f7eeca28092a12df7037f3a"
+  },
+  "source_revision": "71d4d75665f4d1949f7eeca28092a12df7037f3a"
+}

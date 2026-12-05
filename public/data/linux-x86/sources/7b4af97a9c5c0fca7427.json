@@ -1,0 +1,1 @@
+["/* SPDX-License-Identifier: GPL-2.0-only */", "#ifndef BRCMNAND_PLAT_DATA_H", "#define BRCMNAND_PLAT_DATA_H", "", "struct brcmnand_platform_data {", "\tint\tchip_select;", "\tconst char * const *part_probe_types;", "\tunsigned int ecc_stepsize;", "\tunsigned int ecc_strength;", "};", "", "#endif /* BRCMNAND_PLAT_DATA_H */"]

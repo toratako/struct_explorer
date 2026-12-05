@@ -1,0 +1,1 @@
+["#define _GNU_SOURCE", "#include <stdlib.h>", "#include <search.h>", "#include \"tsearch.h\"", "", "void tdestroy(void *root, void (*freekey)(void *))", "{", "\tstruct node *r = root;", "", "\tif (r == 0)", "\t\treturn;", "\ttdestroy(r->a[0], freekey);", "\ttdestroy(r->a[1], freekey);", "\tif (freekey) freekey((void *)r->key);", "\tfree(r);", "}"]

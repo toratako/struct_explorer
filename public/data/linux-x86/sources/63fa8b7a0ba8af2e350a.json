@@ -1,0 +1,1 @@
+["/* SPDX-License-Identifier: GPL-2.0 */", "#ifndef LINUX_DEVICE_ID_HDA_H", "#define LINUX_DEVICE_ID_HDA_H", "", "#ifdef __KERNEL__", "#include <linux/types.h>", "#endif", "", "struct hda_device_id {", "\t__u32 vendor_id;", "\t__u32 rev_id;", "\t__u8 api_version;", "\tconst char *name;", "\tunsigned long driver_data;", "};", "", "#endif /* ifndef LINUX_DEVICE_ID_HDA_H */"]

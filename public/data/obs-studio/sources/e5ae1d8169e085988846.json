@@ -1,0 +1,1 @@
+["#pragma once", "", "#include <QLabel>", "#include <QMouseEvent>", "", "class ClickableLabel : public QLabel {", "\tQ_OBJECT", "", "public:", "\tinline ClickableLabel(QWidget *parent = 0) : QLabel(parent) {}", "", "signals:", "\tvoid clicked();", "", "protected:", "\tvoid mousePressEvent(QMouseEvent *event)", "\t{", "\t\temit clicked();", "\t\tevent->accept();", "\t}", "};"]

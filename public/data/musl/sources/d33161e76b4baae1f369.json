@@ -1,0 +1,1 @@
+["#include <signal.h>", "", "int sigismember(const sigset_t *set, int sig)", "{", "\tunsigned s = sig-1;", "\tif (s >= _NSIG-1) return 0;", "\treturn !!(set->__bits[s/8/sizeof *set->__bits] & 1UL<<(s&8*sizeof *set->__bits-1));", "}"]

@@ -1,0 +1,1 @@
+["#include <unistd.h>", "#include <sys/time.h>", "#include \"syscall.h\"", "", "unsigned alarm(unsigned seconds)", "{", "\tstruct itimerval it = { .it_value.tv_sec = seconds }, old = { 0 };", "\tsetitimer(ITIMER_REAL, &it, &old);", "\treturn old.it_value.tv_sec + !!old.it_value.tv_usec;", "}"]

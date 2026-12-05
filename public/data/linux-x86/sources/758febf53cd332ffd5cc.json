@@ -1,0 +1,1 @@
+["/* SPDX-License-Identifier: GPL-2.0 */", "#ifndef _LINUX_DIRENT_H", "#define _LINUX_DIRENT_H", "", "struct linux_dirent64 {", "\tu64\t\td_ino;", "\ts64\t\td_off;", "\tunsigned short\td_reclen;", "\tunsigned char\td_type;", "\tchar\t\td_name[];", "};", "", "#endif"]

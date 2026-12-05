@@ -1,0 +1,143 @@
+:root {
+  color-scheme: dark;
+  --bg: #11151a;
+  --panel: #1c232d;
+  --card: #1c222a;
+  --line: #465261;
+  --muted: #b0bdce;
+  --text: #f0f3f8;
+  --accent: #a9d6c5;
+  --amber: #dfb77c;
+  --blue: #a5bee5;
+  --mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  --sans:
+    Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans",
+    sans-serif;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 0.9375rem;
+  height: 100dvh;
+  overflow: hidden;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+button,
+a,
+input,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+button {
+  cursor: pointer;
+  color: inherit;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 5px;
+}
+button:hover {
+  background: #ffffff09;
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+a {
+  color: var(--accent);
+}
+.muted {
+  color: var(--muted);
+}
+.type-name:is([data-kind="struct"], [data-kind="class"]) {
+  --type-color: var(--wb-kind-struct, var(--accent));
+}
+.type-name[data-kind="union"] {
+  --type-color: var(--wb-kind-union, var(--amber));
+}
+.type-name[data-kind="enum"] {
+  --type-color: var(--wb-kind-enum, var(--blue));
+}
+.type-name {
+  color: var(--type-color);
+}
+.topbar {
+  height: 40px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  background: #151a20;
+}
+select {
+  background: #222a32;
+  color: var(--accent);
+  border: 1px solid #36453e;
+  border-radius: 5px;
+  padding: 6px 8px;
+  min-height: 36px;
+  font: 0.8125rem var(--mono);
+}
+.top-spacer {
+  flex: 1;
+}
+.quiet {
+  padding: 8px 10px;
+  min-height: 36px;
+  font-size: 0.875rem;
+  color: #aab5c3;
+}
+.icon-button {
+  width: 36px;
+  height: 36px;
+  font: 1.125rem var(--mono);
+  color: var(--muted);
+}
+#save-status {
+  font-size: 0.8125rem;
+}
+.workspace {
+  display: grid;
+  --index-width: 0px;
+  --detail-width: 0px;
+  grid-template-columns: var(--index-width) minmax(0, 1fr) var(--detail-width);
+  height: calc(100dvh - 40px);
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+}

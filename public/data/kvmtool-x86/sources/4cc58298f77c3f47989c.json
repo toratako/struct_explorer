@@ -1,0 +1,1 @@
+["#ifndef LKVM_MSI_H", "#define LKVM_MSI_H", "", "struct msi_msg {", "\tu32\taddress_lo;\t/* low 32 bits of msi message address */", "\tu32\taddress_hi;\t/* high 32 bits of msi message address */", "\tu32\tdata;\t\t/* 16 bits of msi message data */", "};", "", "#endif /* LKVM_MSI_H */"]

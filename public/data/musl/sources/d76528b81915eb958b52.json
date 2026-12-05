@@ -1,0 +1,1 @@
+["#define _GNU_SOURCE", "#include <unistd.h>", "#include <sys/time.h>", "", "unsigned ualarm(unsigned value, unsigned interval)", "{", "\tstruct itimerval it = {", "\t\t.it_interval.tv_usec = interval,", "\t\t.it_value.tv_usec = value", "\t}, it_old;", "\tsetitimer(ITIMER_REAL, &it, &it_old);", "\treturn it_old.it_value.tv_sec*1000000 + it_old.it_value.tv_usec;", "}"]

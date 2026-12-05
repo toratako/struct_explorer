@@ -1,0 +1,1 @@
+["#include <signal.h>", "#include \"syscall.h\"", "", "void (*signal(int sig, void (*func)(int)))(int)", "{", "\tstruct sigaction sa_old, sa = { .sa_handler = func, .sa_flags = SA_RESTART };", "\tif (__sigaction(sig, &sa, &sa_old) < 0)", "\t\treturn SIG_ERR;", "\treturn sa_old.sa_handler;", "}", "", "weak_alias(signal, bsd_signal);", "weak_alias(signal, __sysv_signal);"]

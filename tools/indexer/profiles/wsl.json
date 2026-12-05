@@ -1,0 +1,34 @@
+{
+  "id": "wsl",
+  "label": "WSL 3.0.5",
+  "headers": ["src/shared/inc/lxinitshared.h"],
+  "reference_globs": ["src/linux/init/*.cpp"],
+  "license": "LICENSE",
+  "source_url_template": "https://github.com/microsoft/WSL/blob/{revision}/{path}#L{line}",
+  "header_globs": ["src/linux/**/*.h", "src/shared/inc/*.h"],
+  "source_globs": ["src/linux/**", "src/shared/**"],
+  "exclude_globs": ["src/linux/plan9/test/**", "src/linux/test/**"],
+  "compilation_database": "build/compile_commands.json",
+  "build": {
+    "directory": "build",
+    "revision": "e7ef9a88db1e5e5745ed93bdce3eb9d8ee5f8aee",
+    "commands": [
+      {
+        "argv": [
+          "python3",
+          "{build}/prepare_wsl.py",
+          "--source",
+          "{source}",
+          "--build",
+          "{build}"
+        ]
+      }
+    ],
+    "inputs": {
+      "prepare_wsl.py": "../prepare_wsl.py"
+    },
+    "configuration_files": ["struct-explorer-settings.json"]
+  },
+  "source_revision": "e7ef9a88db1e5e5745ed93bdce3eb9d8ee5f8aee",
+  "license_files": ["NOTICE.txt"]
+}

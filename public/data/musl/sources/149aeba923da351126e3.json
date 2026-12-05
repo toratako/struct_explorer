@@ -1,0 +1,1 @@
+["#define _GNU_SOURCE", "#include <termios.h>", "", "void cfmakeraw(struct termios *t)", "{", "\tt->c_iflag &= ~(IGNBRK|BRKINT|PARMRK|ISTRIP|INLCR|IGNCR|ICRNL|IXON);", "\tt->c_oflag &= ~OPOST;", "\tt->c_lflag &= ~(ECHO|ECHONL|ICANON|ISIG|IEXTEN);", "\tt->c_cflag &= ~(CSIZE|PARENB);", "\tt->c_cflag |= CS8;", "\tt->c_cc[VMIN] = 1;", "\tt->c_cc[VTIME] = 0;", "}"]

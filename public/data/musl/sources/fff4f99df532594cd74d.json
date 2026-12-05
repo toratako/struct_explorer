@@ -1,0 +1,1 @@
+["#include \"stdio_impl.h\"", "#include <errno.h>", "#include <unistd.h>", "", "int pclose(FILE *f)", "{", "\tint status, r;", "\tpid_t pid = f->pipe_pid;", "\tfclose(f);", "\twhile ((r=__sys_wait4(pid, &status, 0, 0)) == -EINTR);", "\tif (r<0) return __syscall_ret(r);", "\treturn status;", "}"]

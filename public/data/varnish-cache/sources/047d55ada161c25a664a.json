@@ -1,0 +1,1 @@
+["/*", " * NB:  This file is machine generated, DO NOT EDIT!", " *", " * Edit and run lib/libvcc/generate.py instead.", " */", "", "/*lint -save -e525 -e539 */", "", "VRTSTVVAR(free_space,\tBYTES,\tint64_t,\t0)", "VRTSTVVAR(used_space,\tBYTES,\tint64_t,\t0)", "VRTSTVVAR(happy,\tBOOL,\tunsigned,\t1)", "#undef VRTSTVVAR", "", "/*lint -restore */"]

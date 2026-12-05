@@ -1,0 +1,1 @@
+["#define _GNU_SOURCE", "#include <stdlib.h>", "#include <sys/sysinfo.h>", "", "int getloadavg(double *a, int n)", "{", "\tstruct sysinfo si;", "\tif (n <= 0) return n ? -1 : 0;", "\tsysinfo(&si);", "\tif (n > 3) n = 3;", "\tfor (int i=0; i<n; i++)", "\t\ta[i] = 1.0/(1<<SI_LOAD_SHIFT) * si.loads[i];", "\treturn n;", "}"]

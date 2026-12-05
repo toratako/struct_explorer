@@ -1,0 +1,57 @@
+{
+  "id": "msquic",
+  "label": "MsQuic 2.6.4",
+  "clang_args": [],
+  "source_url_template": "https://github.com/microsoft/msquic/blob/{revision}/{path}#L{line}",
+  "license": "LICENSE",
+  "compilation_database": "build/compile_commands.json",
+  "header_globs": ["src/core/*.h", "src/inc/*.h"],
+  "exclude_globs": [
+    "src/test/**",
+    "submodules/**",
+    "src/inc/msquic_fuzz.h",
+    "src/inc/*winkernel*.h",
+    "src/inc/*winuser*.h",
+    "src/inc/quic_driver_helpers.h",
+    "src/inc/quic_trace_manifested_etw.h"
+  ],
+  "build": {
+    "directory": "build",
+    "revision": "4504c53564948c8075d6854a08c77e574c5cd3f9",
+    "commands": [
+      {
+        "argv": [
+          "cmake",
+          "-S",
+          "{source}",
+          "-B",
+          "{build}",
+          "-G",
+          "Ninja",
+          "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
+          "-DCMAKE_BUILD_TYPE=Release"
+        ]
+      },
+      {
+        "argv": [
+          "python3",
+          "{build}/prepare_msquic.py",
+          "--source",
+          "{source}",
+          "--build",
+          "{build}"
+        ]
+      }
+    ],
+    "configuration_files": ["CMakeCache.txt"],
+    "inputs": {
+      "prepare_msquic.py": "../prepare_msquic.py"
+    }
+  },
+  "reference_globs": [
+    "src/core/connection.c",
+    "src/core/stream.c",
+    "src/core/worker.c"
+  ],
+  "source_revision": "4504c53564948c8075d6854a08c77e574c5cd3f9"
+}

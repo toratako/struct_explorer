@@ -1,0 +1,81 @@
+{
+  "id": "coreboot",
+  "label": "coreboot 26.09",
+  "headers": [
+    "src/include/device/device.h",
+    "src/include/device/resource.h",
+    "src/include/boot/coreboot_tables.h",
+    "src/include/cbmem.h",
+    "src/include/bootstate.h"
+  ],
+  "license": "COPYING",
+  "source_url_template": "https://github.com/coreboot/coreboot/blob/{revision}/{path}#L{line}",
+  "reference_globs": [
+    "src/device/device.c",
+    "src/device/resource_allocator_common.c",
+    "src/device/resource_allocator_v4.c",
+    "src/lib/coreboot_table.c"
+  ],
+  "header_globs": [
+    "src/include/**/*.h",
+    "src/commonlib/include/**/*.h",
+    "src/arch/x86/include/**/*.h"
+  ],
+  "source_globs": ["src/**", "out/struct-exp/**"],
+  "exclude_globs": [
+    "src/vendorcode/**",
+    "src/arch/x86/memmove_32.c",
+    "src/arch/x86/bootblock_normal.c",
+    "src/arch/x86/postcar.c",
+    "src/include/cpu/power/**",
+    "src/include/efi/**",
+    "src/include/gpio.h"
+  ],
+  "compilation_database": "out/struct-exp/compile_commands.json",
+  "build": {
+    "directory": "out/struct-exp",
+    "revision": "8b0e34f90e08547cf19e550a43ed72f69c39d6ed",
+    "commands": [
+      {
+        "argv": [
+          "python3",
+          "{build}/prepare_coreboot.py",
+          "--source",
+          "{source}",
+          "--build",
+          "{build}"
+        ]
+      }
+    ],
+    "inputs": {
+      ".config": "../configs/coreboot-qemu-x86_64.config",
+      "prepare_coreboot.py": "../prepare_coreboot.py",
+      "capture_make.py": "../capture_make.py"
+    },
+    "configuration_files": [".config", "config.h", "fmap_config.h"]
+  },
+  "source_revision": "8b0e34f90e08547cf19e550a43ed72f69c39d6ed",
+  "license_files": [
+    "LICENSES/Apache-2.0.txt",
+    "LICENSES/BSD-2-Clause-Patent.txt",
+    "LICENSES/BSD-2-Clause.txt",
+    "LICENSES/BSD-3-Clause.txt",
+    "LICENSES/BSD-4-Clause-UC.txt",
+    "LICENSES/CC-BY-4.0.txt",
+    "LICENSES/CC-BY-SA-3.0.txt",
+    "LICENSES/CC-PDDC.txt",
+    "LICENSES/GPL-2.0-only.txt",
+    "LICENSES/GPL-2.0-or-later.txt",
+    "LICENSES/GPL-3.0-only.txt",
+    "LICENSES/GPL-3.0-or-later.txt",
+    "LICENSES/HPND-sell-variant.txt",
+    "LICENSES/HPND.txt",
+    "LICENSES/ISC.txt",
+    "LICENSES/LGPL-2.1-or-later.txt",
+    "LICENSES/MIT.txt",
+    "LICENSES/X11.txt",
+    "LICENSES/exceptions/GCC-exception-3.1.txt",
+    "LICENSES/exceptions/Linux-syscall-note.txt",
+    "LICENSES/retained-copyrights.txt"
+  ]
+}

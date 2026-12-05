@@ -1,0 +1,1 @@
+["#ifndef _LINUX_STDDEF_H", "#define _LINUX_STDDEF_H", "", "enum {", "    false\t= 0,", "    true\t= 1", "};", "", "#ifndef offsetof", "#define offsetof(TYPE, MEMBER) ((size_t) &((TYPE *)0)->MEMBER)", "#endif", "", "#endif /* _LINUX_STDDEF_H */"]

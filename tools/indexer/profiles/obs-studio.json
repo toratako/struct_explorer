@@ -1,0 +1,47 @@
+{
+  "id": "obs-studio",
+  "label": "OBS Studio 33.0.3",
+  "clang_args": [],
+  "source_url_template": "https://github.com/obsproject/obs-studio/blob/{revision}/{path}#L{line}",
+  "license": "COPYING",
+  "compilation_database": "build/compile_commands.json",
+  "header_globs": [
+    "libobs/*.h",
+    "libobs/util/*.h",
+    "libobs/graphics/*.h",
+    "libobs/media-io/*.h"
+  ],
+  "exclude_globs": [
+    "test/**",
+    "tests/**",
+    "deps/**",
+    "libobs/util/threading-windows.h"
+  ],
+  "build": {
+    "directory": "build",
+    "revision": "f2aa9ce69caa7239ef26660b5889de4f53d9880e",
+    "commands": [
+      {
+        "argv": [
+          "python3",
+          "{build}/prepare_obs.py",
+          "--source",
+          "{source}",
+          "--build",
+          "{build}"
+        ]
+      }
+    ],
+    "configuration_files": ["CMakeCache.txt"],
+    "inputs": {
+      "prepare_obs.py": "../prepare_obs.py"
+    }
+  },
+  "reference_globs": [
+    "libobs/obs.c",
+    "libobs/obs-source.c",
+    "libobs/obs-output.c",
+    "libobs/obs-scene.c"
+  ],
+  "source_revision": "f2aa9ce69caa7239ef26660b5889de4f53d9880e"
+}

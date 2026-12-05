@@ -1,0 +1,1 @@
+["struct semid_ds {", "\tstruct ipc_perm sem_perm;", "\ttime_t sem_otime;", "\tlong __unused1;", "\ttime_t sem_ctime;", "\tlong __unused2;", "\tunsigned short sem_nsems;", "\tchar __sem_nsems_pad[sizeof(long)-sizeof(short)];", "\tlong __unused3;", "\tlong __unused4;", "};"]

@@ -1,0 +1,1 @@
+["#pragma once", "", "#include \"SourceToolbar.hpp\"", "", "class Ui_BrowserSourceToolbar;", "", "class BrowserToolbar : public SourceToolbar {", "\tQ_OBJECT", "", "\tstd::unique_ptr<Ui_BrowserSourceToolbar> ui;", "", "public:", "\tBrowserToolbar(QWidget *parent, OBSSource source);", "\t~BrowserToolbar();", "", "public slots:", "\tvoid on_refresh_clicked();", "};"]

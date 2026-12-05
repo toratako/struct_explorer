@@ -1,0 +1,95 @@
+{
+  "id": "u-boot",
+  "label": "U-Boot 2026.10",
+  "headers": [
+    "include/dm.h",
+    "arch/x86/include/asm/global_data.h",
+    "include/bootm.h"
+  ],
+  "license": "Licenses/gpl-2.0.txt",
+  "source_url_template": "https://github.com/u-boot/u-boot/blob/{revision}/{path}#L{line}",
+  "reference_globs": [
+    "drivers/core/device.c",
+    "drivers/core/uclass.c",
+    "boot/bootm.c"
+  ],
+  "header_globs": ["include/dm/*.h", "include/*.h", "arch/x86/include/asm/*.h"],
+  "source_globs": [
+    "include/**",
+    "arch/x86/**",
+    "drivers/**",
+    "boot/**",
+    "lib/**",
+    "common/**",
+    "fs/**",
+    "net/**",
+    "cmd/**",
+    "disk/**",
+    "env/**",
+    "board/emulation/**",
+    "out/struct-exp/**"
+  ],
+  "exclude_globs": [
+    "lib/mbedtls/**",
+    "lib/lwip/**",
+    "**/test/**",
+    "out/struct-exp/tools/**",
+    "lib/efi_selftest/**",
+    "arch/x86/include/asm/fsp_arch.h",
+    "arch/x86/include/asm/intel_pinctrl.h",
+    "include/avb_verify.h",
+    "include/cadence-nand.h",
+    "include/dw-i3c.h",
+    "include/exception.h",
+    "include/flash.h",
+    "include/fsl_ddr.h",
+    "include/fsl_ddr_dimm_params.h",
+    "include/fsl_ddr_sdram.h",
+    "include/i3c.h",
+    "include/imx8image.h",
+    "include/mxs_nand.h",
+    "include/net-lwip.h",
+    "include/samsung-usb-phy-uboot.h",
+    "include/scsi_emul.h",
+    "include/stratixII.h"
+  ],
+  "compilation_database": "out/struct-exp/compile_commands.json",
+  "build": {
+    "directory": "out/struct-exp",
+    "revision": "5508406582f6f7120dce0c4b3059819a41788db2",
+    "commands": [
+      {
+        "argv": [
+          "python3",
+          "{build}/prepare_uboot.py",
+          "--source",
+          "{source}",
+          "--build",
+          "{build}"
+        ]
+      }
+    ],
+    "inputs": {
+      "prepare_uboot.py": "../prepare_uboot.py",
+      "capture_make.py": "../capture_make.py"
+    },
+    "configuration_files": [".config", "include/generated/autoconf.h"]
+  },
+  "source_revision": "5508406582f6f7120dce0c4b3059819a41788db2",
+  "license_files": [
+    "Licenses/Exceptions",
+    "Licenses/OFL.txt",
+    "Licenses/README",
+    "Licenses/bsd-2-clause.txt",
+    "Licenses/bsd-3-clause.txt",
+    "Licenses/bzip2-1.0.6.txt",
+    "Licenses/eCos-2.0.txt",
+    "Licenses/ibm-pibs.txt",
+    "Licenses/isc.txt",
+    "Licenses/lgpl-2.0.txt",
+    "Licenses/lgpl-2.1.txt",
+    "Licenses/mit.txt",
+    "Licenses/r8a779x_usb3.txt",
+    "Licenses/x11.txt"
+  ]
+}

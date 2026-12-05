@@ -1,0 +1,60 @@
+{
+  "id": "git",
+  "label": "Git 2.56.1",
+  "headers": [
+    "git-compat-util.h",
+    "gettext.h",
+    "repository.h",
+    "object.h",
+    "commit.h",
+    "tree.h",
+    "read-cache-ll.h",
+    "odb.h"
+  ],
+  "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
+  "license": "COPYING",
+  "source_url_template": "https://github.com/git/git/blob/{revision}/{path}#L{line}",
+  "reference_globs": [
+    "repository.c",
+    "object.c",
+    "commit.c",
+    "read-cache.c",
+    "tree.c"
+  ],
+  "header_globs": ["*.h", "refs/*.h", "reftable/*.h", "builtin/*.h"],
+  "exclude_globs": ["t/**", "compat/**", "sha1dc/**"],
+  "compilation_database": "compile_commands.json",
+  "build": {
+    "directory": ".",
+    "commands": [
+      {
+        "argv": [
+          "make",
+          "command-list.h",
+          "hook-list.h",
+          "version-def.h",
+          "config-list.h"
+        ],
+        "cwd": "source"
+      },
+      {
+        "argv": [
+          "python3",
+          "{build}/capture_make.py",
+          "--source",
+          "{source}",
+          "--output",
+          "{source}/compile_commands.json",
+          "--",
+          "all"
+        ]
+      }
+    ],
+    "inputs": {
+      "capture_make.py": "../capture_make.py"
+    },
+    "revision": "03b41523c576f26ad34085378717a0c1b287470f"
+  },
+  "source_revision": "03b41523c576f26ad34085378717a0c1b287470f",
+  "license_files": ["reftable/LICENSE"]
+}

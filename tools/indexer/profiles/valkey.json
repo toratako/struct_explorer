@@ -1,0 +1,59 @@
+{
+  "id": "valkey",
+  "label": "Valkey 9.2.1",
+  "headers": ["src/server.h", "src/connection.h"],
+  "include_dirs": [
+    "src",
+    "deps/libvalkey/include",
+    "deps/lua/src",
+    "deps/fpconv",
+    "deps/hdr_histogram",
+    "deps/lz4",
+    "deps/linenoise",
+    "deps/fast_float"
+  ],
+  "defines": [],
+  "standard": "gnu11",
+  "target": "x86_64-pc-linux-gnu",
+  "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
+  "license": "COPYING",
+  "source_url_template": "https://github.com/valkey-io/valkey/blob/{revision}/{path}#L{line}",
+  "reference_globs": [
+    "src/networking.c",
+    "src/object.c",
+    "src/db.c",
+    "src/hashtable.c"
+  ],
+  "translation_unit_globs": ["src/*.c"],
+  "header_globs": ["src/*.h"],
+  "source_globs": ["src/**"],
+  "exclude_globs": ["src/ae_evport.c", "src/ae_kqueue.c", "src/ae_select.c"],
+  "translation_units": ["src/hashtable.c"],
+  "source_revision": "d1a551720f5feb1a2ff5b9a7b5e22520ae77eeef",
+  "build": {
+    "directory": "src",
+    "revision": "d1a551720f5feb1a2ff5b9a7b5e22520ae77eeef",
+    "commands": [
+      {
+        "argv": [
+          "env",
+          "SOURCE_DATE_EPOCH=1795672701",
+          "sh",
+          "{source}/src/mkreleasehdr.sh"
+        ],
+        "cwd": "build"
+      }
+    ],
+    "configuration_files": ["release.h"]
+  },
+  "license_files": [
+    "LICENSES/Apache-2.0.txt",
+    "LICENSES/BSD-2-Clause.txt",
+    "LICENSES/BSD-3-Clause.txt",
+    "LICENSES/BSL-1.0.txt",
+    "LICENSES/CC0-1.0.txt",
+    "LICENSES/ISC.txt",
+    "LICENSES/MIT.txt",
+    "LICENSES/Zlib.txt"
+  ]
+}

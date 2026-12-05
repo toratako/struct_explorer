@@ -1,0 +1,1 @@
+["/* vi: set sw=4 ts=4: */", "/*", " * Licensed under GPLv2 or later, see file LICENSE in this source tree.", " */", "#include \"libbb.h\"", "#include \"bb_archive.h\"", "", "void FAST_FUNC data_extract_to_stdout(archive_handle_t *archive_handle)", "{", "\tbb_copyfd_exact_size(archive_handle->src_fd,", "\t\t\tSTDOUT_FILENO,", "\t\t\tarchive_handle->file_header->size);", "}"]

@@ -1,0 +1,1 @@
+["#pragma once", "", "#include \"duckdb/common/optional.hpp\"", "#include \"duckdb/parser/parsed_expression.hpp\"", "", "namespace duckdb {", "", "struct TrimArguments {", "\toptional<string> trim_direction;", "\tvector<unique_ptr<ParsedExpression>> expressions;", "};", "", "} // namespace duckdb"]

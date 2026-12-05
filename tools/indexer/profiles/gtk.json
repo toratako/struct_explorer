@@ -1,0 +1,58 @@
+{
+  "id": "gtk",
+  "label": "GTK 4.24.2",
+  "clang_args": [],
+  "source_url_template": "https://github.com/GNOME/gtk/blob/{revision}/{path}#L{line}",
+  "license": "COPYING",
+  "compilation_database": "build/compile_commands.json",
+  "build": {
+    "directory": "build",
+    "revision": "2938ffc815387baf7c7894dfe6e345fa35761eaf",
+    "commands": [
+      {
+        "argv": [
+          "meson",
+          "setup",
+          "{build}",
+          "{source}",
+          "--buildtype=debugoptimized",
+          "-Dmedia-gstreamer=enabled",
+          "-Dbuild-tests=false",
+          "-Dbuild-testsuite=false",
+          "-Dbuild-examples=false",
+          "-Dbuild-demos=false",
+          "-Ddocumentation=false"
+        ]
+      },
+      {
+        "argv": ["python3", "{profile}/../prepare_ninja_sources.py", "{build}"]
+      }
+    ],
+    "configuration_files": ["meson-info/intro-buildoptions.json"]
+  },
+  "header_globs": ["gtk/**/*.h", "gdk/**/*.h", "gsk/**/*.h"],
+  "exclude_globs": [
+    "tests/**",
+    "testsuite/**",
+    "demos/**",
+    "examples/**",
+    "subprojects/**",
+    "build/tests/**",
+    "build/testsuite/**",
+    "build/demos/**",
+    "gtk/gtkapplication-quartz-private.h",
+    "gtk/gtkimcontextandroidprivate.h",
+    "gtk/imm-extra.h",
+    "gdk/android/**",
+    "gdk/macos/**",
+    "gdk/win32/**",
+    "gdk/broadway/**",
+    "gtk/a11y/gtkaccesskit*.h",
+    "gtk/inspector/*.ui.h",
+    "gtk/print/backends/*cpdb*.h",
+    "gtk/print/gtkprint-win32.h"
+  ],
+  "reference_globs": ["gtk/gtkwidget.c", "gtk/gtkwindow.c"],
+  "source_revision": "2938ffc815387baf7c7894dfe6e345fa35761eaf",
+  "license_files": ["gdk/COPYING", "gtk/roaring/COPYING", "gtk/timsort/COPYING"]
+}

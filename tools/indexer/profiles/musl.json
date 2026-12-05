@@ -1,0 +1,81 @@
+{
+  "id": "musl",
+  "label": "musl 1.2.6",
+  "clang_args": [
+    "-resource-dir",
+    "/usr/lib/clang/23",
+    "-idirafter",
+    "/usr/include"
+  ],
+  "license": "COPYRIGHT",
+  "source_url_template": "https://git.musl-libc.org/cgit/musl/tree/{path}?id={revision}#n{line}",
+  "compilation_database": "build/compile_commands.json",
+  "build": {
+    "directory": "build",
+    "commands": [
+      {
+        "argv": ["{source}/configure"],
+        "cwd": "build"
+      },
+      {
+        "argv": [
+          "make",
+          "obj/include/bits/alltypes.h",
+          "obj/include/bits/syscall.h",
+          "obj/src/internal/version.h"
+        ],
+        "cwd": "build"
+      },
+      {
+        "argv": [
+          "/usr/bin/python3",
+          "{build}/capture_make.py",
+          "--source",
+          "{build}",
+          "--output",
+          "{build}/compile_commands.json",
+          "--",
+          "all"
+        ],
+        "cwd": "build"
+      }
+    ],
+    "inputs": {
+      "capture_make.py": "../capture_make.py"
+    },
+    "configuration_files": ["config.mak"],
+    "revision": "9fa28ece75d8a2191de7c5bb53bed224c5947417"
+  },
+  "source_globs": [
+    "src/**",
+    "include/**",
+    "arch/x86_64/**",
+    "arch/generic/**",
+    "ldso/**",
+    "crt/**",
+    "build/obj/include/**",
+    "build/obj/src/**"
+  ],
+  "header_globs": [
+    "include/**/*.h",
+    "src/**/*.h",
+    "arch/x86_64/*.h",
+    "arch/x86_64/bits/*.h",
+    "arch/generic/*.h",
+    "arch/generic/bits/*.h"
+  ],
+  "exclude_globs": [
+    "src/malloc/oldmalloc/**",
+    "arch/generic/bits/fenv.h",
+    "arch/generic/bits/io.h",
+    "arch/generic/bits/limits.h",
+    "arch/generic/bits/mman.h",
+    "arch/generic/bits/ptrace.h",
+    "arch/generic/bits/reg.h",
+    "arch/generic/bits/sem.h",
+    "arch/generic/bits/stat.h"
+  ],
+  "reference_globs": ["src/**/*.c", "ldso/*.c", "crt/*.c"],
+  "headers": ["include/sys/user.h"],
+  "source_revision": "9fa28ece75d8a2191de7c5bb53bed224c5947417"
+}

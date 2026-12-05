@@ -1,0 +1,1 @@
+["#include <unistd.h>", "#include <time.h>", "", "unsigned sleep(unsigned seconds)", "{", "\tstruct timespec tv = { .tv_sec = seconds, .tv_nsec = 0 };", "\tif (nanosleep(&tv, &tv))", "\t\treturn tv.tv_sec;", "\treturn 0;", "}"]

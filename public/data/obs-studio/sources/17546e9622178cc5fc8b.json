@@ -1,0 +1,1 @@
+["#pragma once", "", "#include <QSpinBox>", "#include <QInputEvent>", "#include <QtCore/QObject>", "", "class SpinBoxIgnoreScroll : public QSpinBox {", "\tQ_OBJECT", "", "public:", "\tSpinBoxIgnoreScroll(QWidget *parent = nullptr);", "", "protected:", "\tvirtual void wheelEvent(QWheelEvent *event) override;", "};"]

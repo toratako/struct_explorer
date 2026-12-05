@@ -1,0 +1,68 @@
+{
+  "id": "optee-arm64",
+  "label": "OP-TEE 4.11.0 (ARM64)",
+  "headers": [
+    "core/include/kernel/user_ta.h",
+    "core/include/mm/mobj.h",
+    "core/include/tee/tee_obj.h",
+    "core/include/tee/tee_cryp_utl.h"
+  ],
+  "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
+  "reference_globs": [
+    "core/kernel/tee_ta_manager.c",
+    "core/kernel/user_ta.c",
+    "core/mm/mobj.c",
+    "core/mm/vm.c",
+    "core/tee/tee_obj.c"
+  ],
+  "license": "LICENSE",
+  "source_url_template": "https://github.com/OP-TEE/optee_os/blob/{revision}/{path}#L{line}",
+  "header_globs": [
+    "core/include/kernel/*.h",
+    "core/include/mm/*.h",
+    "core/include/tee/*.h"
+  ],
+  "source_globs": [
+    "core/**",
+    "lib/libutee/**",
+    "lib/libutils/**",
+    "ldelf/**",
+    "ta/**",
+    "lib/libdl/**",
+    "lib/libunw/**"
+  ],
+  "exclude_globs": [
+    "core/lib/libfdt/**",
+    "core/lib/zlib/**",
+    "core/lib/libtomcrypt/src/**",
+    "lib/libmbedtls/**",
+    "ta/avb/**/test/**"
+  ],
+  "compilation_database": "out/struct-exp/compile_commands.json",
+  "build": {
+    "directory": "out/struct-exp",
+    "revision": "f54190f22611dd5ad5d22546fd4209aa100f56bd",
+    "commands": [
+      {
+        "argv": [
+          "python3",
+          "{build}/prepare_optee.py",
+          "--source",
+          "{source}",
+          "--build",
+          "{build}"
+        ]
+      }
+    ],
+    "inputs": {
+      "prepare_optee.py": "../prepare_optee.py",
+      "capture_make.py": "../capture_make.py"
+    },
+    "configuration_files": ["include/generated/conf.h"]
+  },
+  "source_revision": "f54190f22611dd5ad5d22546fd4209aa100f56bd",
+  "license_files": [
+    "lib/libutils/compiler-rt/LICENSE.TXT",
+    "lib/libutils/isoc/arch/arm/softfloat/COPYING.txt"
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "id": "libseccomp",
+  "label": "libseccomp 2.6.2",
+  "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
+  "license": "LICENSE",
+  "source_url_template": "https://github.com/seccomp/libseccomp/blob/{revision}/{path}#L{line}",
+  "compilation_database": "compile_commands.json",
+  "build": {
+    "directory": ".",
+    "commands": [
+      {
+        "argv": ["{source}/autogen.sh"],
+        "cwd": "source"
+      },
+      {
+        "argv": ["{source}/configure"],
+        "cwd": "source"
+      },
+      {
+        "argv": ["make", "-C", "src", "syscalls.perf.c"],
+        "cwd": "source"
+      },
+      {
+        "argv": [
+          "/usr/bin/python3",
+          "{profile}/../prepare_libseccomp.py",
+          "{source}"
+        ]
+      }
+    ],
+    "configuration_files": ["configure.h", "Makefile"],
+    "revision": "72d90906ebcc6a2706868d58404e10a3086ed142"
+  },
+  "source_globs": ["src/**", "include/**", "tools/**"],
+  "header_globs": ["src/*.h", "include/*.h", "tools/*.h"],
+  "exclude_globs": ["src/arch-syscall-dump.c"],
+  "reference_globs": ["src/*.c", "tools/*.c"],
+  "source_revision": "72d90906ebcc6a2706868d58404e10a3086ed142"
+}

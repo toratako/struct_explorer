@@ -1,0 +1,43 @@
+{
+  "id": "tdx-1.5",
+  "label": "TDX Module 1.5.36",
+  "headers": [
+    "src/common/data_structures/td_control_structures.h",
+    "src/common/data_structures/tdx_local_data.h"
+  ],
+  "include_dirs": [
+    "include",
+    "src",
+    "src/common",
+    "libs/ipp/cryptography-primitives-1.0.1/include"
+  ],
+  "standard": "c17",
+  "target": "x86_64-pc-linux-gnu",
+  "reference_globs": ["src/**/*.c"],
+  "license": "LICENSE",
+  "defines": [
+    "STACK_PROTECTOR_OFFSET=264",
+    "NO_SPEC_CTRL_VIRT_SUPPORT",
+    "DYNAMIC_PAMT_SUPPORT",
+    "HSD_18042345067_WA",
+    "INTR_STATE_SUPPORTED",
+    "VEINFO_INTR_STATE_SUPPORTED",
+    "TD_MIGRATION_SUPPORTED",
+    "TD_PART_MIGRATION_SUPPORTED",
+    "NON_BLOCKING_EXPORT_SUPPORTED",
+    "NBE_EXPORT_RESTORE_SUPPORTED",
+    "TDID_VMID_REPORTING_SUPPORTED",
+    "SEALING_SUPPORTED"
+  ],
+  "source_url_template": "https://github.com/intel/confidential-computing.tdx.tdx-module/blob/{revision}/{path}#L{line}",
+  "source_label": "Open on GitHub",
+  "source_revision": "72232c15ab1190fbb070d04e896ffe2c9ea3531a",
+  "translation_unit_globs": ["src/**/*.c"],
+  "header_globs": ["src/**/*.h", "include/**/*.h"],
+  "source_globs": ["src/**", "include/**"],
+  "exclude_globs": [],
+  "license_files": [
+    "licenses/licenses/ipp-crypto/license.txt",
+    "licenses/readme.txt"
+  ]
+}

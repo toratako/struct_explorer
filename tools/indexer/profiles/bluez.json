@@ -1,0 +1,105 @@
+{
+  "id": "bluez",
+  "label": "BlueZ 5.88",
+  "clang_args": [
+    "-resource-dir",
+    "/usr/lib/clang/23",
+    "-I/usr/include/glib-2.0",
+    "-I/usr/lib/glib-2.0/include",
+    "-I/usr/include/sysprof-6",
+    "-pthread",
+    "-I/usr/include/dbus-1.0",
+    "-I/usr/lib/dbus-1.0/include"
+  ],
+  "reference_globs": [
+    "src/device.c",
+    "src/adapter.c",
+    "src/service.c",
+    "src/shared/att.c",
+    "src/shared/gatt-db.c",
+    "src/shared/gatt-client.c",
+    "src/shared/gatt-server.c",
+    "src/shared/queue.c",
+    "src/shared/ad.c"
+  ],
+  "source_url_template": "https://github.com/bluez/bluez/blob/{revision}/{path}#L{line}",
+  "headers": [],
+  "license": "COPYING",
+  "header_globs": [
+    "src/*.h",
+    "src/shared/*.h",
+    "lib/*.h",
+    "profiles/**/*.h",
+    "plugins/*.h",
+    "gdbus/*.h",
+    "btio/*.h",
+    "client/*.h",
+    "monitor/*.h",
+    "gobex/*.h",
+    "obexd/**/*.h"
+  ],
+  "source_globs": [
+    "src/**",
+    "lib/**",
+    "profiles/**",
+    "plugins/**",
+    "gdbus/**",
+    "btio/**",
+    "client/**",
+    "monitor/**",
+    "gobex/**",
+    "obexd/**"
+  ],
+  "exclude_globs": [
+    "unit/**",
+    "test/**",
+    "tools/**",
+    "emulator/**",
+    "android/**"
+  ],
+  "compilation_database": "compile_commands.json",
+  "build": {
+    "directory": ".",
+    "commands": [
+      {
+        "argv": [
+          "env",
+          "PKG_CONFIG_PATH={source}/.struct-deps/libical/usr/lib/pkgconfig",
+          "{source}/configure",
+          "--disable-manpages"
+        ],
+        "cwd": "source"
+      },
+      {
+        "argv": ["make", "src/builtin.h", "obexd/src/builtin.h"],
+        "cwd": "source"
+      },
+      {
+        "argv": [
+          "python3",
+          "{build}/capture_make.py",
+          "--source",
+          "{source}",
+          "--output",
+          "{source}/compile_commands.json",
+          "--",
+          "all"
+        ]
+      }
+    ],
+    "inputs": {
+      "capture_make.py": "../capture_make.py"
+    },
+    "configuration_files": ["config.h", "Makefile"],
+    "revision": "34b6f8e0e998728ce9e8e64e280d9d390c511804"
+  },
+  "source_revision": "34b6f8e0e998728ce9e8e64e280d9d390c511804",
+  "license_files": [
+    "COPYING.LIB",
+    "LICENSES/dual/Apache-2.0",
+    "LICENSES/preferred/BSD-2-Clause",
+    "LICENSES/preferred/GPL-2.0",
+    "LICENSES/preferred/LGPL-2.1",
+    "LICENSES/preferred/MIT"
+  ]
+}

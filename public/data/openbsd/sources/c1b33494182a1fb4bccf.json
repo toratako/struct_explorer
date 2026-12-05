@@ -1,0 +1,1 @@
+["/* Public domain. */", "", "#ifndef _LINUX_MUX_CONSUMER_H", "#define _LINUX_MUX_CONSUMER_H", "", "struct mux_control;", "", "static inline struct mux_control *", "devm_mux_control_get(struct device *dev, const char *name)", "{", "\treturn NULL;", "}", "", "static inline int", "mux_control_select(struct mux_control *mux, u_int state)", "{", "\treturn 0;", "}", "", "#endif"]

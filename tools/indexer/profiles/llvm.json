@@ -1,0 +1,113 @@
+{
+  "id": "llvm",
+  "label": "LLVM / Clang 23.1.7",
+  "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
+  "license": "llvm/LICENSE.TXT",
+  "source_url_template": "https://github.com/llvm/llvm-project/blob/{revision}/{path}#L{line}",
+  "compilation_database": "build/compile_commands.selected.json",
+  "source_globs": [
+    "llvm/include/**",
+    "llvm/lib/**",
+    "llvm/tools/**",
+    "clang/include/**",
+    "clang/lib/**",
+    "clang/tools/**",
+    "build/include/**",
+    "build/lib/**",
+    "build/tools/clang/**",
+    "llvm/utils/**",
+    "clang/utils/**"
+  ],
+  "header_globs": [
+    "llvm/include/**/*.h",
+    "llvm/lib/**/*.h",
+    "clang/include/**/*.h",
+    "clang/lib/**/*.h",
+    "llvm/utils/**/*.h",
+    "clang/utils/**/*.h"
+  ],
+  "exclude_globs": [
+    "**/unittests/**",
+    "**/test/**",
+    "**/tests/**",
+    "**/examples/**",
+    "llvm/lib/Support/BLAKE3/**",
+    "llvm/tools/llvm-exegesis/lib/BenchmarkRunnerTest*",
+    "clang/lib/Headers/**",
+    "clang/lib/Interpreter/Wasm.h",
+    "llvm/include/llvm/DebugInfo/PDB/DIA/**",
+    "llvm/include/llvm/Support/Solaris/**",
+    "llvm/include/llvm/Support/Windows/**",
+    "llvm/include/llvm/WindowsDriver/MSVCSetupApi.h",
+    "llvm/include/llvm/WindowsResource/ResourceScriptTokenList.h",
+    "llvm/lib/Support/rpmalloc/**",
+    "llvm/include/llvm/ExecutionEngine/OProfileWrapper.h",
+    "llvm/lib/Target/ARC/**",
+    "llvm/lib/Target/CSKY/**",
+    "llvm/lib/Target/M68k/**",
+    "llvm/lib/Target/Xtensa/**",
+    "llvm/include/llvm/Testing/**",
+    "llvm/lib/Testing/**",
+    "clang/include/clang/Testing/**",
+    "clang/lib/Testing/**",
+    "llvm/include/llvm-c/blake3.h",
+    "llvm/lib/ExecutionEngine/IntelJITProfiling/ittnotify*",
+    "llvm/lib/ExecutionEngine/IntelJITProfiling/jitprofiling.*",
+    "clang/include/clang/CIR/**",
+    "clang/lib/CIR/**",
+    "llvm/lib/Target/DirectX/**",
+    "llvm/lib/Target/Hexagon/HexagonDepMask.h"
+  ],
+  "reference_globs": [
+    "llvm/lib/IR/Module.cpp",
+    "llvm/lib/IR/Function.cpp",
+    "llvm/lib/IR/Type.cpp",
+    "clang/lib/AST/ASTContext.cpp",
+    "clang/lib/AST/Decl.cpp"
+  ],
+  "build": {
+    "directory": "build",
+    "revision": "6532c21545b74e8dbc62183785d397da73e2442e",
+    "commands": [
+      {
+        "argv": [
+          "cmake",
+          "-S",
+          "{source}/llvm",
+          "-B",
+          "{build}",
+          "-G",
+          "Ninja",
+          "-DCMAKE_BUILD_TYPE=Release",
+          "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
+          "-DLLVM_ENABLE_PROJECTS=clang"
+        ]
+      },
+      {
+        "argv": [
+          "/usr/bin/python3",
+          "{profile}/../prepare_ninja_sources.py",
+          "{build}"
+        ]
+      },
+      {
+        "argv": [
+          "/usr/bin/python3",
+          "{profile}/../capture_ninja.py",
+          "--build",
+          "{build}",
+          "--output",
+          "{build}/compile_commands.selected.json"
+        ]
+      }
+    ],
+    "configuration_files": ["CMakeCache.txt"]
+  },
+  "source_revision": "6532c21545b74e8dbc62183785d397da73e2442e",
+  "license_files": [
+    "LICENSE.TXT",
+    "clang/LICENSE.TXT",
+    "llvm/include/llvm/Support/LICENSE.TXT",
+    "llvm/lib/Support/COPYRIGHT.regex"
+  ]
+}

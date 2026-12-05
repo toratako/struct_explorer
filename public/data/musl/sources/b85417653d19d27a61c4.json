@@ -1,0 +1,1 @@
+["#include \"pthread_impl.h\"", "", "int pthread_barrier_destroy(pthread_barrier_t *b)", "{", "\tif (b->_b_limit < 0) {", "\t\tif (b->_b_lock) {", "\t\t\tint v;", "\t\t\ta_or(&b->_b_lock, INT_MIN);", "\t\t\twhile ((v = b->_b_lock) & INT_MAX)", "\t\t\t\t__wait(&b->_b_lock, 0, v, 0);", "\t\t}", "\t\t__vm_wait();", "\t}", "\treturn 0;", "}"]

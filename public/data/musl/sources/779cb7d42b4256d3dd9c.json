@@ -1,0 +1,1 @@
+["#include \"stdio_impl.h\"", "", "FILE *__ofl_add(FILE *f)", "{", "\tFILE **head = __ofl_lock();", "\tf->next = *head;", "\tif (*head) (*head)->prev = f;", "\t*head = f;", "\t__ofl_unlock();", "\treturn f;", "}"]

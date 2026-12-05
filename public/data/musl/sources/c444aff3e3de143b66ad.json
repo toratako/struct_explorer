@@ -1,0 +1,1 @@
+["#include <spawn.h>", "#include <stdlib.h>", "#include \"fdop.h\"", "", "int posix_spawn_file_actions_destroy(posix_spawn_file_actions_t *fa)", "{", "\tstruct fdop *op = fa->__actions, *next;", "\twhile (op) {", "\t\tnext = op->next;", "\t\tfree(op);", "\t\top = next;", "\t}", "\treturn 0;", "}"]

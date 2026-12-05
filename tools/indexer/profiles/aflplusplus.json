@@ -1,0 +1,55 @@
+{
+  "id": "aflplusplus",
+  "label": "AFL++ 5.03c",
+  "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
+  "reference_globs": [
+    "src/afl-fuzz-init.c",
+    "src/afl-fuzz-queue.c",
+    "src/afl-fuzz-run.c",
+    "src/afl-forkserver.c",
+    "src/afl-sharedmem.c"
+  ],
+  "source_url_template": "https://github.com/AFLplusplus/AFLplusplus/blob/{revision}/{path}#L{line}",
+  "headers": ["include/afl-fuzz.h"],
+  "license": "LICENSE",
+  "header_globs": [
+    "include/*.h",
+    "instrumentation/*.h",
+    "utils/aflpp_driver/*.h"
+  ],
+  "source_globs": [
+    "src/**",
+    "include/**",
+    "instrumentation/**",
+    "utils/aflpp_driver/**"
+  ],
+  "exclude_globs": [
+    "include/afl-qemu-common.h",
+    "include/afl-frida.h",
+    "include/coverage-32.h",
+    "utils/aflpp_driver/aflpp_qemu_driver_hook.c"
+  ],
+  "compilation_database": "build/compile_commands.json",
+  "build": {
+    "directory": "build",
+    "revision": "dbaf11913c1b2702dee5b4d3dcfffd52f1defe50",
+    "commands": [
+      {
+        "argv": [
+          "python3",
+          "{build}/prepare_afl.py",
+          "--source",
+          "{source}",
+          "--build",
+          "{build}"
+        ]
+      }
+    ],
+    "inputs": {
+      "prepare_afl.py": "../prepare_afl.py"
+    },
+    "configuration_files": ["compilers.json"]
+  },
+  "source_revision": "dbaf11913c1b2702dee5b4d3dcfffd52f1defe50",
+  "license_files": ["LICENSE.Apache-2.0", "LICENSE.COMMERCIAL"]
+}

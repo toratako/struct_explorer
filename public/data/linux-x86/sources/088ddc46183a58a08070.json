@@ -1,0 +1,1 @@
+["/* SPDX-License-Identifier: GPL-2.0 */", "#ifndef __ASM_GENERIC_KEXEC_HANDOVER_H", "#define __ASM_GENERIC_KEXEC_HANDOVER_H", "", "#include <linux/types.h>", "", "struct kho_scratch {", "\tphys_addr_t addr;", "\tphys_addr_t size;", "};", "", "#endif /* __ASM_GENERIC_KEXEC_HANDOVER_H */"]

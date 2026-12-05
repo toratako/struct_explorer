@@ -1,0 +1,1 @@
+["#include <time.h>", "#include \"syscall.h\"", "", "time_t time(time_t *t)", "{", "\tstruct timespec ts;", "\t__clock_gettime(CLOCK_REALTIME, &ts);", "\tif (t) *t = ts.tv_sec;", "\treturn ts.tv_sec;", "}"]

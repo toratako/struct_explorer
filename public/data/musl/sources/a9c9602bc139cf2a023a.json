@@ -1,0 +1,1 @@
+["#include <signal.h>", "", "int siginterrupt(int sig, int flag)", "{", "\tstruct sigaction sa;", "", "\tsigaction(sig, 0, &sa);", "\tif (flag) sa.sa_flags &= ~SA_RESTART;", "\telse sa.sa_flags |= SA_RESTART;", "", "\treturn sigaction(sig, &sa, 0);", "}"]

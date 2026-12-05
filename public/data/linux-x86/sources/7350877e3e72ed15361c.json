@@ -1,0 +1,1 @@
+["/* SPDX-License-Identifier: GPL-2.0 */", "#ifndef __VDSO_TIME32_H", "#define __VDSO_TIME32_H", "", "typedef s32\t\told_time32_t;", "", "struct old_timespec32 {", "\told_time32_t\ttv_sec;", "\ts32\t\ttv_nsec;", "};", "", "struct old_timeval32 {", "\told_time32_t\ttv_sec;", "\ts32\t\ttv_usec;", "};", "", "#endif /* __VDSO_TIME32_H */"]

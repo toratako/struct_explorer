@@ -1,0 +1,42 @@
+{
+  "id": "perl",
+  "label": "Perl 5.44.0",
+  "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
+  "license": "Copying",
+  "source_url_template": "https://github.com/Perl/perl5/blob/{revision}/{path}#L{line}",
+  "compilation_database": "compile_commands.json",
+  "source_globs": ["*.c", "*.h", "ext/**", "dist/**", "cpan/**"],
+  "header_globs": ["*.h", "ext/**/*.h", "dist/**/*.h", "cpan/**/*.h"],
+  "exclude_globs": [
+    "**/t/**",
+    "ext/XS-APItest/**",
+    "ext/XS-Typemap/**",
+    "cpan/Compress-Raw-Zlib/zlib-src/**",
+    "cpan/Compress-Raw-Bzip2/bzip2-src/**",
+    "**/demo/**",
+    "**/examples/**",
+    "ext/Amiga-ARexx/**",
+    "ext/Amiga-Exec/**"
+  ],
+  "reference_globs": ["*.c"],
+  "build": {
+    "directory": ".",
+    "revision": "e634cc838fb1785dfafb5d13b52807ea16b5c52c",
+    "commands": [
+      {
+        "argv": ["sh", "Configure", "-des", "-Dusedevel"],
+        "cwd": "source"
+      },
+      {
+        "argv": ["make", "-j8", "all"],
+        "cwd": "source"
+      },
+      {
+        "argv": ["/usr/bin/python3", "{profile}/../prepare_perl.py", "{source}"]
+      }
+    ],
+    "configuration_files": ["config.h", "config.sh"]
+  },
+  "headers": ["EXTERN.h", "perl.h", "XSUB.h"],
+  "source_revision": "e634cc838fb1785dfafb5d13b52807ea16b5c52c"
+}

@@ -1,0 +1,1 @@
+["/* SPDX-License-Identifier: GPL-2.0 */", "#ifndef __NETNS_XDP_H__", "#define __NETNS_XDP_H__", "", "#include <linux/mutex.h>", "#include <linux/types.h>", "", "struct netns_xdp {", "\tstruct mutex\t\tlock;", "\tstruct hlist_head\tlist;", "};", "", "#endif /* __NETNS_XDP_H__ */"]

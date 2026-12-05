@@ -1,0 +1,1 @@
+["#pragma once", "", "#include \"ui_OBSAbout.h\"", "", "#include <QDialog>", "", "class OBSAbout : public QDialog {", "\tQ_OBJECT", "", "public:", "\texplicit OBSAbout(QWidget *parent = 0);", "", "\tstd::unique_ptr<Ui::OBSAbout> ui;", "", "private slots:", "\tvoid ShowAbout();", "\tvoid ShowAuthors();", "\tvoid ShowLicense();", "};"]

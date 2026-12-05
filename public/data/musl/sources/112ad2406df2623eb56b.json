@@ -1,0 +1,1 @@
+["#define _GNU_SOURCE", "#include <unistd.h>", "#include <limits.h>", "#include <sys/resource.h>", "", "int getdtablesize(void)", "{", "\tstruct rlimit rl;", "\tgetrlimit(RLIMIT_NOFILE, &rl);", "\treturn rl.rlim_cur < INT_MAX ? rl.rlim_cur : INT_MAX;", "}"]

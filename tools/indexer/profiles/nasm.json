@@ -1,0 +1,54 @@
+{
+  "id": "nasm",
+  "label": "NASM 3.02",
+  "headers": ["include/compiler.h", "include/nasm.h", "include/insns.h"],
+  "include_dirs": [".", "include", "x86", "asm", "output"],
+  "reference_globs": ["asm/assemble.c", "asm/parser.c", "asm/preproc.c"],
+  "standard": "gnu11",
+  "target": "x86_64-pc-linux-gnu",
+  "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
+  "license": "LICENSE",
+  "source_url_template": "https://github.com/netwide-assembler/nasm/blob/{revision}/{path}#L{line}",
+  "defines": ["HAVE_CONFIG_H"],
+  "translation_unit_globs": [
+    "asm/*.c",
+    "nasmlib/*.c",
+    "output/*.c",
+    "x86/*.c",
+    "common/*.c",
+    "disasm/*.c",
+    "stdlib/*.c"
+  ],
+  "header_globs": ["include/*.h", "asm/*.h", "x86/*.h", "nasmlib/*.h"],
+  "source_globs": [
+    "asm/**",
+    "include/**",
+    "nasmlib/**",
+    "output/**",
+    "x86/**",
+    "common/**",
+    "disasm/**",
+    "stdlib/**"
+  ],
+  "exclude_globs": [],
+  "source_revision": "4a56d66ed9626d5a3ded5414c9d8b7f1a48ce065",
+  "build": {
+    "directory": ".",
+    "revision": "4a56d66ed9626d5a3ded5414c9d8b7f1a48ce065",
+    "commands": [
+      {
+        "argv": ["sh", "autogen.sh"],
+        "cwd": "source"
+      },
+      {
+        "argv": ["{source}/configure"],
+        "cwd": "source"
+      },
+      {
+        "argv": ["make", "-j2", "perlreq"],
+        "cwd": "source"
+      }
+    ],
+    "configuration_files": ["config/config.h"]
+  }
+}

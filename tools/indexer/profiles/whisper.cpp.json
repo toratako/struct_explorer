@@ -1,0 +1,32 @@
+{
+  "id": "whisper.cpp",
+  "label": "whisper.cpp 1.9.6",
+  "clang_args": [],
+  "source_url_template": "https://github.com/ggml-org/whisper.cpp/blob/{revision}/{path}#L{line}",
+  "license": "LICENSE",
+  "compilation_database": "build/compile_commands.json",
+  "build": {
+    "directory": "build",
+    "revision": "96ec4d9823e9d0211944172da35f9f29134af990",
+    "commands": [
+      {
+        "argv": [
+          "cmake",
+          "-S",
+          "{source}",
+          "-B",
+          "{build}",
+          "-G",
+          "Ninja",
+          "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
+          "-DCMAKE_BUILD_TYPE=Release"
+        ]
+      }
+    ],
+    "configuration_files": ["CMakeCache.txt"]
+  },
+  "header_globs": ["include/*.h", "src/*.h"],
+  "exclude_globs": ["ggml/**", "examples/**", "tests/**", "bindings/**"],
+  "reference_globs": ["src/whisper.cpp"],
+  "source_revision": "96ec4d9823e9d0211944172da35f9f29134af990"
+}

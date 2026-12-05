@@ -1,0 +1,54 @@
+{
+  "id": "haproxy",
+  "label": "HAProxy 3.5.0",
+  "headers": [
+    "include/haproxy/proxy-t.h",
+    "include/haproxy/stream-t.h",
+    "include/haproxy/session-t.h",
+    "include/haproxy/server-t.h",
+    "include/haproxy/connection-t.h"
+  ],
+  "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
+  "license": "LICENSE",
+  "source_url_template": "https://github.com/haproxy/haproxy/blob/{revision}/{path}#L{line}",
+  "reference_globs": [
+    "src/backend.c",
+    "src/stream.c",
+    "src/session.c",
+    "src/connection.c"
+  ],
+  "header_globs": ["include/haproxy/*.h", "include/import/*.h"],
+  "source_globs": ["src/**", "include/haproxy/**"],
+  "exclude_globs": [
+    "src/ev_kqueue.c",
+    "src/ev_evports.c",
+    "include/haproxy/acme.h",
+    "include/haproxy/jws.h",
+    "include/haproxy/quic*.h"
+  ],
+  "compilation_database": "compile_commands.json",
+  "build": {
+    "directory": ".",
+    "commands": [
+      {
+        "argv": [
+          "python3",
+          "{build}/capture_make.py",
+          "--source",
+          "{source}",
+          "--output",
+          "{source}/compile_commands.json",
+          "--",
+          "TARGET=linux-glibc",
+          "all"
+        ]
+      }
+    ],
+    "inputs": {
+      "capture_make.py": "../capture_make.py"
+    },
+    "revision": "cf7df90c5e5f6e0629cfe1626be938c5739a8385"
+  },
+  "source_revision": "cf7df90c5e5f6e0629cfe1626be938c5739a8385",
+  "license_files": ["doc/gpl.txt", "doc/lgpl.txt"]
+}

@@ -1,0 +1,1 @@
+["#pragma once", "", "#include <QPlainTextEdit>", "", "class OBSPlainTextEdit : public QPlainTextEdit {", "\tQ_OBJECT", "", "public:", "\texplicit OBSPlainTextEdit(QWidget *parent = nullptr, bool monospace = true);", "};"]

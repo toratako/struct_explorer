@@ -1,0 +1,1 @@
+["#include \"pthread_impl.h\"", "", "int pthread_setspecific(pthread_key_t k, const void *x)", "{", "\tstruct pthread *self = __pthread_self();", "\t/* Avoid unnecessary COW */", "\tif (self->tsd[k] != x) {", "\t\tself->tsd[k] = (void *)x;", "\t\tself->tsd_used = 1;", "\t}", "\treturn 0;", "}"]

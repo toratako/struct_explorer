@@ -1,0 +1,73 @@
+{
+  "id": "gramine-libos",
+  "label": "Gramine LibOS 1.9",
+  "headers": [
+    "libos/include/libos_thread.h",
+    "libos/include/libos_handle.h",
+    "libos/include/libos_fs.h"
+  ],
+  "include_dirs": [
+    "libos/include",
+    "libos/include/arch/x86_64",
+    "pal/include",
+    "pal/include/arch/x86_64",
+    "common/include",
+    "common/include/arch/x86_64",
+    "pal/include/pal",
+    "pal/include/elf",
+    "pal/include/arch/x86_64/linux",
+    "out/struct-exp/deps/uthash",
+    "out/struct-exp/deps/toml",
+    "common/src/protected_files",
+    "subprojects/mbedtls-3.6.3/mbedtls-3.6.3/include",
+    "subprojects/packagefiles/mbedtls/include",
+    "out/struct-exp/include"
+  ],
+  "defines": [
+    "IN_LIBOS",
+    "CRYPTO_USE_MBEDTLS",
+    "MBEDTLS_CONFIG_FILE=\"mbedtls/config-pal.h\""
+  ],
+  "standard": "gnu11",
+  "target": "x86_64-pc-linux-gnu",
+  "clang_args": [
+    "-ffreestanding",
+    "-mfxsr",
+    "-mxsave",
+    "-resource-dir",
+    "/usr/lib/clang/23"
+  ],
+  "reference_globs": [
+    "libos/src/bookkeep/libos_handle.c",
+    "libos/src/bookkeep/libos_thread.c",
+    "libos/src/fs/libos_namei.c"
+  ],
+  "license": "LICENSE.txt",
+  "source_url_template": "https://github.com/gramineproject/gramine/blob/{revision}/{path}#L{line}",
+  "translation_unit_globs": ["libos/src/**/*.c"],
+  "header_globs": ["libos/include/*.h", "libos/include/**/*.h"],
+  "source_globs": ["libos/**", "common/**", "pal/**"],
+  "exclude_globs": ["libos/test/**", "pal/regression/**"],
+  "build": {
+    "directory": "out/struct-exp",
+    "revision": "0d1a4b7607592dab4c8a720c962acee3de6b4ca8",
+    "commands": [
+      {
+        "argv": [
+          "python3",
+          "{build}/prepare_gramine.py",
+          "--source",
+          "{source}",
+          "--build",
+          "{build}"
+        ]
+      }
+    ],
+    "inputs": {
+      "prepare_gramine.py": "../prepare_gramine.py"
+    },
+    "configuration_files": ["include/gramine_hash.h"]
+  },
+  "source_revision": "0d1a4b7607592dab4c8a720c962acee3de6b4ca8",
+  "license_files": ["@profile/../licenses/GPL-3.0.txt", "LICENSE.addendum.txt"]
+}

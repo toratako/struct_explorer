@@ -1,0 +1,1 @@
+["#include <signal.h>", "#include <errno.h>", "", "int sigdelset(sigset_t *set, int sig)", "{", "\tunsigned s = sig-1;", "\tif (s >= _NSIG-1 || sig-32U < 3) {", "\t\terrno = EINVAL;", "\t\treturn -1;", "\t}", "\tset->__bits[s/8/sizeof *set->__bits] &=~(1UL<<(s&8*sizeof *set->__bits-1));", "\treturn 0;", "}"]

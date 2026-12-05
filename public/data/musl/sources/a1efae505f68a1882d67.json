@@ -1,0 +1,1 @@
+["#include <spawn.h>", "", "int posix_spawnattr_getpgroup(const posix_spawnattr_t *restrict attr, pid_t *restrict pgrp)", "{", "\t*pgrp = attr->__pgrp;", "\treturn 0;", "}"]

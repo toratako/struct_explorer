@@ -1,0 +1,37 @@
+{
+  "id": "radare2",
+  "label": "radare2 6.2.6",
+  "clang_args": [],
+  "source_url_template": "https://github.com/radareorg/radare2/blob/{revision}/{path}#L{line}",
+  "license": "COPYING.md",
+  "compilation_database": "build/compile_commands.json",
+  "build": {
+    "directory": "build",
+    "revision": "06a7c9d35468676cc3fe6ea299885cf53aa8ad9b",
+    "commands": [
+      {
+        "argv": ["meson", "setup", "{build}", "{source}", "--buildtype=debug"]
+      }
+    ],
+    "configuration_files": ["meson-info/intro-buildoptions.json"]
+  },
+  "header_globs": ["libr/include/*.h", "libr/include/r_util/*.h"],
+  "exclude_globs": ["test/**", "subprojects/**", "shlr/**"],
+  "reference_globs": ["libr/core/core.c", "libr/core/cbin.c"],
+  "source_revision": "06a7c9d35468676cc3fe6ea299885cf53aa8ad9b",
+  "license_files": [
+    "doc/licenses.md",
+    "doc/licenses/Apache-2.0.txt",
+    "doc/licenses/BSD-2-Clause.txt",
+    "doc/licenses/BSD-3-Clause.txt",
+    "doc/licenses/GPL-2.0-or-later.txt",
+    "doc/licenses/GPL-3.0-only.txt",
+    "doc/licenses/LGPL-2.0-only.txt",
+    "doc/licenses/LGPL-3.0-only.txt",
+    "doc/licenses/MIT.txt",
+    "doc/licenses/Zlib.txt",
+    "libr/bin/mangling/cxx2/LICENSE",
+    "libr/muta/signature/ed25519/license.txt",
+    "libr/util/regex/COPYRIGHT"
+  ]
+}

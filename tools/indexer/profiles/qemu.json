@@ -1,0 +1,84 @@
+{
+  "id": "qemu",
+  "label": "QEMU 11.1.4",
+  "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
+  "license": "LICENSE",
+  "source_url_template": "https://github.com/qemu/qemu/blob/{revision}/{path}#L{line}",
+  "compilation_database": "build/struct-explorer-commands.json",
+  "header_globs": [
+    "include/qemu/*.h",
+    "include/hw/core/*.h",
+    "include/system/*.h",
+    "include/block/*.h",
+    "include/qapi/*.h",
+    "include/net/*.h"
+  ],
+  "exclude_globs": [
+    "tests/**",
+    "subprojects/**",
+    "dtc/**",
+    "slirp/**",
+    "linux-headers/**",
+    "include/standard-headers/**",
+    "build/tests/**",
+    "accel/hvf/**",
+    "accel/xen/**",
+    "hw/remote/vfio-user-obj.c",
+    "include/qemu/thread-win32.h",
+    "include/system/hvf*.h",
+    "include/system/whpx*.h",
+    "include/system/os-win32.h",
+    "include/system/os-wasm.h",
+    "include/system/igvm-internal.h"
+  ],
+  "reference_globs": [
+    "hw/core/machine.c",
+    "hw/core/qdev.c",
+    "system/physmem.c",
+    "block.c",
+    "hw/pci/pci.c",
+    "hw/virtio/virtio.c",
+    "block/block-backend.c",
+    "util/async.c",
+    "util/qemu-coroutine.c",
+    "net/net.c",
+    "migration/migration.c"
+  ],
+  "source_revision": "d82d183997549b1c62836a19621dad1cb48fbaf5",
+  "build": {
+    "directory": "build",
+    "revision": "d82d183997549b1c62836a19621dad1cb48fbaf5",
+    "commands": [
+      {
+        "argv": [
+          "{source}/configure",
+          "--target-list=x86_64-softmmu",
+          "--disable-docs",
+          "--disable-werror"
+        ],
+        "cwd": "build"
+      },
+      {
+        "argv": ["ninja", "-C", "{build}", "qemu-options.def"],
+        "cwd": "build"
+      },
+      {
+        "argv": ["python3", "{profile}/../prepare_ninja_sources.py", "{build}"],
+        "cwd": "build"
+      },
+      {
+        "argv": [
+          "python3",
+          "{profile}/../capture_ninja.py",
+          "--build",
+          "{build}",
+          "--output",
+          "{build}/struct-explorer-commands.json"
+        ],
+        "cwd": "build"
+      }
+    ],
+    "configuration_files": ["config-host.h"]
+  },
+  "license_files": ["COPYING", "COPYING.LIB"]
+}

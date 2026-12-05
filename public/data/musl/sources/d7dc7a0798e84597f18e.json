@@ -1,0 +1,1 @@
+["#include <signal.h>", "", "int sigignore(int sig)", "{", "\tstruct sigaction sa;", "", "\tsigemptyset(&sa.sa_mask);", "\tsa.sa_handler = SIG_IGN;", "\tsa.sa_flags = 0;", "\treturn sigaction(sig, &sa, 0);", "}"]

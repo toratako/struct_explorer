@@ -1,0 +1,1 @@
+["#include <dirent.h>", "#include <unistd.h>", "#include \"__dirent.h\"", "#include \"lock.h\"", "", "void rewinddir(DIR *dir)", "{", "\tLOCK(dir->lock);", "\tlseek(dir->fd, 0, SEEK_SET);", "\tdir->buf_pos = dir->buf_end = 0;", "\tdir->tell = 0;", "\tUNLOCK(dir->lock);", "}"]

@@ -1,0 +1,46 @@
+{
+  "id": "libuv",
+  "label": "libuv 1.53.0",
+  "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
+  "license": "LICENSE",
+  "source_url_template": "https://github.com/libuv/libuv/blob/{revision}/{path}#L{line}",
+  "compilation_database": "build/compile_commands.json",
+  "build": {
+    "directory": "build",
+    "commands": [
+      {
+        "argv": [
+          "cmake",
+          "-S",
+          "{source}",
+          "-B",
+          "{build}",
+          "-G",
+          "Ninja",
+          "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
+          "-DCMAKE_BUILD_TYPE=RelWithDebInfo"
+        ],
+        "cwd": "build"
+      }
+    ],
+    "configuration_files": ["CMakeCache.txt"],
+    "revision": "840404ce8ba7cc0204be52389a6cfff9f2c90fb6"
+  },
+  "source_globs": ["src/**", "include/**"],
+  "header_globs": [
+    "include/uv.h",
+    "include/uv/errno.h",
+    "include/uv/linux.h",
+    "include/uv/posix.h",
+    "include/uv/threadpool.h",
+    "include/uv/tree.h",
+    "include/uv/unix.h",
+    "include/uv/version.h",
+    "src/*.h",
+    "src/unix/internal.h"
+  ],
+  "exclude_globs": ["src/win/**"],
+  "reference_globs": ["src/**/*.c"],
+  "source_revision": "840404ce8ba7cc0204be52389a6cfff9f2c90fb6",
+  "license_files": ["LICENSE-docs", "LICENSE-extra"]
+}

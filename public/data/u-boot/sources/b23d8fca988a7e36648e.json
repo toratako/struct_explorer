@@ -1,0 +1,1 @@
+["/* SPDX-License-Identifier: GPL-2.0 */", "/*", " * Copyright (c) 2012, Google Inc. All rights reserved.", " */", "", "#ifndef _X86_GPIO_H_", "#define _X86_GPIO_H_", "", "#include <asm-generic/gpio.h>", "", "struct ich6_bank_plat {", "\tuint16_t base_addr;", "\tconst char *bank_name;", "\tint offset;", "};", "", "#endif /* _X86_GPIO_H_ */"]

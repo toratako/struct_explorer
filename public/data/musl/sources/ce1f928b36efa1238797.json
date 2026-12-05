@@ -1,0 +1,1 @@
+["struct __dirstream", "{", "\toff_t tell;", "\tint fd;", "\tint buf_pos;", "\tint buf_end;", "\tvolatile int lock[1];", "\t/* Any changes to this struct must preserve the property:", "\t * offsetof(struct __dirent, buf) % sizeof(off_t) == 0 */", "\tchar buf[2048];", "};"]

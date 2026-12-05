@@ -1,0 +1,1 @@
+["#include \"stdio_impl.h\"", "#include \"pthread_impl.h\"", "", "void funlockfile(FILE *f)", "{", "\tif (f->lockcount == 1) {", "\t\t__unlist_locked_file(f);", "\t\tf->lockcount = 0;", "\t\t__unlockfile(f);", "\t} else {", "\t\tf->lockcount--;", "\t}", "}"]

@@ -1,0 +1,1 @@
+["#pragma once", "#include \"duckdb/parser/parsed_expression.hpp\"", "", "namespace duckdb {", "struct DistinctClause {", "\tbool is_distinct;", "\tvector<unique_ptr<ParsedExpression>> distinct_targets;", "};", "} // namespace duckdb"]

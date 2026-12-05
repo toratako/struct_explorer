@@ -1,0 +1,19 @@
+{
+  "id": "tree-sitter",
+  "label": "Tree-sitter 0.27.2",
+  "include_dirs": ["lib/include", "lib/src"],
+  "standard": "gnu11",
+  "target": "x86_64-pc-linux-gnu",
+  "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
+  "reference_globs": ["lib/src/lib.c"],
+  "source_url_template": "https://github.com/tree-sitter/tree-sitter/blob/{revision}/{path}#L{line}",
+  "headers": ["lib/src/lib.c"],
+  "license": "LICENSE",
+  "defines": [],
+  "translation_units": ["lib/src/lib.c"],
+  "header_globs": ["lib/src/**/*.h", "lib/include/**/*.h"],
+  "source_globs": ["lib/src/**", "lib/include/**"],
+  "exclude_globs": ["lib/src/wasm/**", "lib/src/wasm-stdlib/**"],
+  "source_revision": "3fb7be49145acfb07e33b61ed5689e2b6771b2e9",
+  "license_files": ["lib/LICENSE"]
+}

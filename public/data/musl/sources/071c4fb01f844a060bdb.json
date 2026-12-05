@@ -1,0 +1,1 @@
+["#include \"stdio_impl.h\"", "", "int ungetc(int c, FILE *f)", "{", "\tif (c == EOF) return c;", "", "\tFLOCK(f);", "", "\tif (!f->rpos) __toread(f);", "\tif (!f->rpos || f->rpos <= f->buf - UNGET) {", "\t\tFUNLOCK(f);", "\t\treturn EOF;", "\t}", "", "\t*--f->rpos = c;", "\tf->flags &= ~F_EOF;", "", "\tFUNLOCK(f);", "\treturn (unsigned char)c;", "}"]

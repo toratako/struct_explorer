@@ -1,0 +1,86 @@
+{
+  "id": "drgn",
+  "label": "drgn 0.3.0",
+  "clang_args": [
+    "-resource-dir",
+    "/usr/lib/clang/23",
+    "-std=gnu23",
+    "-isystem",
+    "omp-include"
+  ],
+  "reference_globs": [
+    "libdrgn/program.c",
+    "libdrgn/debug_info.c",
+    "libdrgn/type.c",
+    "libdrgn/object.c"
+  ],
+  "source_url_template": "https://github.com/osandov/drgn/blob/{revision}/{path}#L{line}",
+  "headers": ["libdrgn/program.h", "libdrgn/object.h"],
+  "license": "COPYING",
+  "header_globs": ["libdrgn/*.h", "libdrgn/arch_*.h"],
+  "source_globs": ["libdrgn/**"],
+  "exclude_globs": [
+    "libdrgn/python/**",
+    "libdrgn/tests/**",
+    "libdrgn/kdump.c",
+    "libdrgn/omp-include/**"
+  ],
+  "compilation_database": "libdrgn/compile_commands.json",
+  "build": {
+    "directory": "libdrgn",
+    "commands": [
+      {
+        "argv": ["autoreconf", "-i"]
+      },
+      {
+        "argv": ["{source}/libdrgn/configure"]
+      },
+      {
+        "argv": [
+          "make",
+          "arch_aarch64_defs.inc",
+          "arch_arm_defs.inc",
+          "arch_ppc64_defs.inc",
+          "arch_s390x_defs.inc",
+          "arch_x86_64_defs.inc",
+          "drgn_program_parse_vmcoreinfo.inc",
+          "linux_kernel_object_find.inc",
+          "c_keywords.inc",
+          "drgn.h",
+          "drgn_section_name_to_index.inc",
+          "elf_sections.h"
+        ]
+      },
+      {
+        "argv": [
+          "python3",
+          "-c",
+          "import pathlib,shutil,subprocess; p=pathlib.Path(\"omp-include\"); p.mkdir(exist_ok=True); shutil.copyfile(pathlib.Path(subprocess.check_output([\"gcc\",\"-print-file-name=include\"],text=True).strip())/\"omp.h\",p/\"omp.h\")"
+        ]
+      },
+      {
+        "argv": [
+          "python3",
+          "{build}/capture_make.py",
+          "--source",
+          "{build}",
+          "--output",
+          "{build}/compile_commands.json",
+          "--",
+          "all"
+        ]
+      }
+    ],
+    "inputs": {
+      "capture_make.py": "../capture_make.py"
+    },
+    "configuration_files": ["Makefile"],
+    "revision": "1bc2cc580e75bb09d95550ac7179432ef7f8810b"
+  },
+  "source_revision": "1bc2cc580e75bb09d95550ac7179432ef7f8810b",
+  "license_files": [
+    "LICENSES/GPL-2.0-or-later.txt",
+    "LICENSES/LGPL-2.1-or-later.txt",
+    "LICENSES/MIT.txt"
+  ]
+}

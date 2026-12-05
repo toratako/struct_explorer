@@ -1,0 +1,1 @@
+["#include \"pthread_impl.h\"", "", "int pthread_attr_setdetachstate(pthread_attr_t *a, int state)", "{", "\tif (state > 1U) return EINVAL;", "\ta->_a_detach = state;", "\treturn 0;", "}"]

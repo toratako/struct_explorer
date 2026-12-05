@@ -1,0 +1,1 @@
+["#include <dirent.h>", "#include \"__dirent.h\"", "", "int dirfd(DIR *d)", "{", "\treturn d->fd;", "}"]

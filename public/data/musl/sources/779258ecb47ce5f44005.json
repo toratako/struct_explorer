@@ -1,0 +1,1 @@
+["#define _GNU_SOURCE", "#include \"time_impl.h\"", "#include <errno.h>", "", "time_t timegm(struct tm *tm)", "{", "\tstruct tm new;", "\tlong long t = __tm_to_secs(tm);", "\tif (__secs_to_tm(t, &new) < 0) {", "\t\terrno = EOVERFLOW;", "\t\treturn -1;", "\t}", "\t*tm = new;", "\ttm->tm_isdst = 0;", "\ttm->__tm_gmtoff = 0;", "\ttm->__tm_zone = __utc;", "\treturn t;", "}"]

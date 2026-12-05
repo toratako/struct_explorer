@@ -1,0 +1,1 @@
+["#include \"stdio_impl.h\"", "#include <sys/ioctl.h>", "", "size_t __stdout_write(FILE *f, const unsigned char *buf, size_t len)", "{", "\tstruct winsize wsz;", "\tf->write = __stdio_write;", "\tif (!(f->flags & F_SVB) && __syscall(SYS_ioctl, f->fd, TIOCGWINSZ, &wsz))", "\t\tf->lbf = -1;", "\treturn __stdio_write(f, buf, len);", "}"]

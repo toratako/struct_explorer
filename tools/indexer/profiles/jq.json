@@ -1,0 +1,78 @@
+{
+  "id": "jq",
+  "label": "jq 1.8.2",
+  "clang_args": [],
+  "source_url_template": "https://github.com/jqlang/jq/blob/{revision}/{path}#L{line}",
+  "license": "COPYING",
+  "header_globs": ["src/*.h"],
+  "source_globs": ["src/**"],
+  "exclude_globs": [
+    "src/jq_test.c",
+    "src/decNumber/**",
+    "src/libm.h",
+    "vendor/**"
+  ],
+  "compilation_database": "compile_commands.json",
+  "reference_globs": [
+    "src/execute.c",
+    "src/compile.c",
+    "src/jv.c",
+    "src/jv_parse.c",
+    "src/bytecode.c"
+  ],
+  "source_revision": "34f7186b86743a083a589741b6cea95293524108",
+  "build": {
+    "directory": ".",
+    "revision": "34f7186b86743a083a589741b6cea95293524108",
+    "commands": [
+      {
+        "argv": [
+          "git",
+          "submodule",
+          "update",
+          "--init",
+          "--checkout",
+          "--depth",
+          "1",
+          "vendor/oniguruma"
+        ],
+        "cwd": "source"
+      },
+      {
+        "argv": ["autoreconf", "-fi"],
+        "cwd": "source"
+      },
+      {
+        "argv": ["{source}/configure", "--with-oniguruma=builtin"],
+        "cwd": "build"
+      },
+      {
+        "argv": ["make", "-C", "{build}/vendor/oniguruma", "-j2"],
+        "cwd": "build"
+      },
+      {
+        "argv": [
+          "make",
+          "src/builtin.inc",
+          "src/config_opts.inc",
+          "src/version.h"
+        ],
+        "cwd": "build"
+      },
+      {
+        "argv": [
+          "python3",
+          "{profile}/../capture_make.py",
+          "--source",
+          "{build}",
+          "--output",
+          "{build}/compile_commands.json",
+          "--",
+          "all"
+        ],
+        "cwd": "build"
+      }
+    ],
+    "configuration_files": ["Makefile"]
+  }
+}

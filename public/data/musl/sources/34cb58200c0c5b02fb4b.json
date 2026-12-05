@@ -1,0 +1,1 @@
+["#include <time.h>", "#include <sys/time.h>", "#include \"syscall.h\"", "", "int gettimeofday(struct timeval *restrict tv, void *restrict tz)", "{", "\tstruct timespec ts;", "\tif (!tv) return 0;", "\tclock_gettime(CLOCK_REALTIME, &ts);", "\ttv->tv_sec = ts.tv_sec;", "\ttv->tv_usec = (int)ts.tv_nsec / 1000;", "\treturn 0;", "}"]

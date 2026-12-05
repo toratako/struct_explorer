@@ -1,0 +1,46 @@
+{
+  "id": "wlroots",
+  "label": "wlroots 0.20.2",
+  "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
+  "license": "LICENSE",
+  "source_url_template": "https://gitlab.freedesktop.org/wlroots/wlroots/-/blob/{revision}/{path}#L{line}",
+  "build": {
+    "directory": "build",
+    "commands": [
+      {
+        "argv": ["meson", "setup", "{build}", "{source}"],
+        "cwd": "build"
+      },
+      {
+        "argv": [
+          "/usr/bin/python3",
+          "{profile}/../prepare_ninja_sources.py",
+          "{build}"
+        ],
+        "cwd": "build"
+      }
+    ],
+    "configuration_files": ["include/wlr/config.h"],
+    "revision": "d783533489e1f75d6886c2ab5c5960090ef268f8"
+  },
+  "compilation_database": "build/compile_commands.json",
+  "source_globs": [
+    "backend/**",
+    "render/**",
+    "types/**",
+    "util/**",
+    "xcursor/**",
+    "xwayland/**",
+    "include/**",
+    "build/protocol/**",
+    "build/render/**",
+    "build/include/**"
+  ],
+  "header_globs": [
+    "include/**/*.h",
+    "build/protocol/*.h",
+    "build/include/**/*.h"
+  ],
+  "reference_globs": ["**/*.c"],
+  "source_revision": "d783533489e1f75d6886c2ab5c5960090ef268f8"
+}

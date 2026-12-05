@@ -1,0 +1,53 @@
+{
+  "id": "imagemagick",
+  "label": "ImageMagick 7.1.2-36",
+  "headers": ["MagickCore/MagickCore.h"],
+  "include_dirs": ["."],
+  "reference_globs": [
+    "MagickCore/image.c",
+    "MagickCore/cache.c",
+    "MagickCore/constitute.c"
+  ],
+  "standard": "gnu11",
+  "target": "x86_64-pc-linux-gnu",
+  "clang_args": [
+    "-resource-dir",
+    "/usr/lib/clang/23",
+    "-I/usr/include/freetype2",
+    "-I/usr/include/libpng16",
+    "-I/usr/include/libxml2",
+    "-I/usr/include/lqr-1",
+    "-I/usr/include/glib-2.0",
+    "-I/usr/lib/glib-2.0/include",
+    "-I/usr/include/sysprof-6",
+    "-pthread"
+  ],
+  "license": "LICENSE",
+  "source_url_template": "https://github.com/ImageMagick/ImageMagick/blob/{revision}/{path}#L{line}",
+  "defines": ["MAGICKCORE_HDRI_ENABLE=1", "MAGICKCORE_QUANTUM_DEPTH=16"],
+  "translation_unit_globs": ["MagickCore/*.c", "MagickWand/*.c"],
+  "header_globs": ["MagickCore/*.h", "MagickWand/*.h"],
+  "source_globs": ["MagickCore/**", "MagickWand/**"],
+  "exclude_globs": ["MagickCore/vms.h"],
+  "source_revision": "dcec873ede2912a1b045a50fd54cd138ee5f3fa4",
+  "build": {
+    "directory": ".",
+    "revision": "dcec873ede2912a1b045a50fd54cd138ee5f3fa4",
+    "commands": [
+      {
+        "argv": ["autoreconf", "-fi"],
+        "cwd": "source"
+      },
+      {
+        "argv": [
+          "{source}/configure",
+          "--with-quantum-depth=16",
+          "--enable-hdri"
+        ],
+        "cwd": "source"
+      }
+    ],
+    "configuration_files": ["MagickCore/magick-baseconfig.h"]
+  },
+  "license_files": ["NOTICE"]
+}

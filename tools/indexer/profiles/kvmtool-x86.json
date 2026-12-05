@@ -1,0 +1,68 @@
+{
+  "id": "kvmtool-x86",
+  "label": "kvmtool (x86-64)",
+  "headers": [
+    "include/kvm/kvm.h",
+    "include/kvm/kvm-cpu.h",
+    "include/kvm/virtio.h",
+    "include/kvm/disk-image.h",
+    "include/kvm/pci.h"
+  ],
+  "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
+  "reference_globs": [
+    "kvm.c",
+    "kvm-cpu.c",
+    "x86/kvm.c",
+    "x86/kvm-cpu.c",
+    "virtio/*.c",
+    "disk/*.c",
+    "pci.c"
+  ],
+  "license": "COPYING",
+  "source_url_template": "https://github.com/kvmtool/kvmtool/blob/{revision}/{path}#L{line}",
+  "header_globs": [
+    "include/kvm/**/*.h",
+    "x86/include/**/*.h",
+    "include/linux/**/*.h"
+  ],
+  "source_globs": [
+    "*.c",
+    "*.h",
+    "x86/**",
+    "virtio/**",
+    "disk/**",
+    "util/**",
+    "net/**",
+    "include/**",
+    "vfio/**",
+    "hw/**",
+    "ui/**",
+    "guest/**"
+  ],
+  "exclude_globs": ["tests/**"],
+  "compilation_database": "compile_commands.json",
+  "build": {
+    "directory": ".",
+    "commands": [
+      {
+        "argv": ["make", "guest/guest_init.c", "guest/guest_pre_init.c"],
+        "cwd": "source"
+      },
+      {
+        "argv": [
+          "python3",
+          "{build}/capture_make.py",
+          "--source",
+          "{source}",
+          "--output",
+          "{source}/compile_commands.json",
+          "--",
+          "all"
+        ]
+      }
+    ],
+    "inputs": {
+      "capture_make.py": "../capture_make.py"
+    }
+  }
+}

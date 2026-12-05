@@ -1,0 +1,1 @@
+["/* SPDX-License-Identifier: LGPL-2.1+ */", "#include \"rawmidi.h\"", "#include \"ump.h\"", "#include \"ump_msg.h\"", "", "#ifndef DOC_HIDDEN", "struct _snd_ump {", "\tsnd_rawmidi_t *rawmidi;", "\tunsigned int flags;", "\tint is_input;", "};", "#endif /* DOC_HIDDEN */"]

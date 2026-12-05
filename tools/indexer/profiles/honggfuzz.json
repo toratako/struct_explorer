@@ -1,0 +1,43 @@
+{
+  "id": "honggfuzz",
+  "label": "honggfuzz 2.6",
+  "include_dirs": ["."],
+  "standard": "gnu11",
+  "target": "x86_64-pc-linux-gnu",
+  "clang_args": ["-resource-dir", "/usr/lib/clang/23", "-fblocks"],
+  "reference_globs": ["fuzz.c", "input.c", "subproc.c"],
+  "headers": ["honggfuzz.h"],
+  "license": "COPYING",
+  "defines": [
+    "_GNU_SOURCE",
+    "_HF_ARCH_LINUX",
+    "TRUE=1",
+    "FALSE=0",
+    "_HF_BFD_GE_2_29"
+  ],
+  "translation_unit_globs": [
+    "*.c",
+    "libhfcommon/*.c",
+    "libhfnet/*.c",
+    "libhfuzz/*.c",
+    "linux/*.c"
+  ],
+  "header_globs": [
+    "*.h",
+    "libhfcommon/*.h",
+    "libhfnet/*.h",
+    "libhfuzz/*.h",
+    "linux/*.h"
+  ],
+  "source_globs": [
+    "*.c",
+    "*.h",
+    "libhfcommon/**",
+    "libhfnet/**",
+    "libhfuzz/**",
+    "linux/**"
+  ],
+  "exclude_globs": ["examples/**", "tests/**"],
+  "source_revision": "83a8415a372d84dcc69ac1e2c2f152190bcf76d1",
+  "source_url_template": "https://github.com/google/honggfuzz/blob/{revision}/{path}#L{line}"
+}

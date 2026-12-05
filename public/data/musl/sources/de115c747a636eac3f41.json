@@ -1,0 +1,1 @@
+["#include \"pthread_impl.h\"", "#include \"syscall.h\"", "", "int pthread_attr_setinheritsched(pthread_attr_t *a, int inherit)", "{", "\tif (inherit > 1U) return EINVAL;", "\ta->_a_sched = inherit;", "\treturn 0;", "}"]

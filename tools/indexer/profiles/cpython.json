@@ -1,0 +1,81 @@
+{
+  "id": "cpython",
+  "label": "CPython 3.15.2",
+  "reference_globs": [
+    "Objects/object.c",
+    "Objects/typeobject.c",
+    "Python/pystate.c",
+    "Python/ceval.c"
+  ],
+  "source_url_template": "https://github.com/python/cpython/blob/{revision}/{path}#L{line}",
+  "license": "LICENSE",
+  "header_globs": [
+    "Include/**/*.h",
+    "Objects/*.h",
+    "Python/*.h",
+    "Parser/*.h",
+    "Modules/*.h"
+  ],
+  "source_globs": [
+    "Objects/**",
+    "Python/**",
+    "Parser/**",
+    "Include/**",
+    "Modules/**"
+  ],
+  "exclude_globs": [
+    "Include/internal/mimalloc/**",
+    "Include/internal/pycore_jit.h",
+    "Include/internal/pycore_jit*",
+    "Python/bytecodes.c",
+    "Modules/_test*/**",
+    "Modules/_test*.c",
+    "Modules/_xxtestfuzz/**",
+    "Programs/_test*",
+    "Tools/**",
+    "Modules/_hacl/**",
+    "Modules/_decimal/libmpdec/**",
+    "Modules/_ctypes/libffi*/**",
+    "Include/cpython/pthread_stubs.h",
+    "Include/cpython/pyatomic_msc.h",
+    "Include/cpython/pyatomic_std.h",
+    "Include/cpython/pystats.h",
+    "Modules/_ssl_data_111.h",
+    "Modules/_ssl_data_300.h",
+    "Modules/_ssl_data_340.h",
+    "Modules/_ssl_data_36.h",
+    "Python/executor_cases.c.h",
+    "Python/optimizer_cases.c.h",
+    "Python/record_functions.c.h",
+    "Python/thread_nt.h",
+    "Python/thread_pthread_stubs.h"
+  ],
+  "compilation_database": "compile_commands.json",
+  "source_revision": "5e58eaad7c58df58dfa8ea549c87996e01dd1077",
+  "build": {
+    "directory": ".",
+    "revision": "5e58eaad7c58df58dfa8ea549c87996e01dd1077",
+    "commands": [
+      {
+        "argv": ["{source}/configure", "--without-ensurepip"],
+        "cwd": "source"
+      },
+      {
+        "argv": ["make", "clean"],
+        "cwd": "source"
+      },
+      {
+        "argv": [
+          "intercept-build",
+          "--cdb",
+          "{source}/compile_commands.json",
+          "make",
+          "-j2"
+        ],
+        "cwd": "source"
+      }
+    ],
+    "configuration_files": ["pyconfig.h"]
+  },
+  "license_files": ["Modules/expat/COPYING"]
+}

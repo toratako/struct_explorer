@@ -1,0 +1,1 @@
+["#include \"stdio_impl.h\"", "#include <errno.h>", "", "int fileno(FILE *f)", "{", "\tFLOCK(f);", "\tint fd = f->fd;", "\tFUNLOCK(f);", "\tif (fd < 0) {", "\t\terrno = EBADF;", "\t\treturn -1;", "\t}", "\treturn fd;", "}", "", "weak_alias(fileno, fileno_unlocked);"]

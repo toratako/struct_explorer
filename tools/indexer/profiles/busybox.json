@@ -1,0 +1,60 @@
+{
+  "id": "busybox",
+  "label": "BusyBox 1.38.0",
+  "clang_args": ["-resource-dir", "/usr/lib/clang/23", "-Ibuild/kernel-uapi"],
+  "license": "LICENSE",
+  "source_url_template": "https://github.com/mirror/busybox/blob/{revision}/{path}#L{line}",
+  "compilation_database": "compile_commands.json",
+  "build": {
+    "directory": ".",
+    "commands": [
+      {
+        "argv": [
+          "/usr/bin/python3",
+          "{profile}/../prepare_busybox.py",
+          "{source}"
+        ]
+      },
+      {
+        "argv": ["make", "defconfig"],
+        "cwd": "source"
+      },
+      {
+        "argv": ["make", "prepare"],
+        "cwd": "source"
+      },
+      {
+        "argv": [
+          "/usr/bin/python3",
+          "{profile}/../capture_make.py",
+          "--source",
+          "{source}",
+          "--output",
+          "{source}/compile_commands.json",
+          "--",
+          "V=1",
+          "all"
+        ],
+        "cwd": "build"
+      }
+    ],
+    "configuration_files": [".config", "include/autoconf.h"],
+    "revision": "fc71374dfccd46448c62947269a35f1420d7ee28"
+  },
+  "header_globs": ["include/*.h", "**/*.h"],
+  "exclude_globs": [
+    "scripts/**",
+    "testsuite/**",
+    "examples/**",
+    "docs/**",
+    "shell/ash_test/**",
+    "shell/hush_test/**",
+    "busybox*/**",
+    "include/*.src.h",
+    "include/config/**",
+    "build/kernel-uapi/**"
+  ],
+  "reference_globs": ["**/*.c"],
+  "source_revision": "fc71374dfccd46448c62947269a35f1420d7ee28",
+  "license_files": ["archival/libarchive/bz/LICENSE"]
+}

@@ -1,0 +1,1 @@
+["/* SPDX-License-Identifier: GPL-2.0 */", "#ifndef _NET_NEIGHBOUR_TABLES_H", "#define _NET_NEIGHBOUR_TABLES_H", "", "enum {", "\tNEIGH_ARP_TABLE = 0,", "\tNEIGH_ND_TABLE = 1,", "\tNEIGH_NR_TABLES,", "\tNEIGH_LINK_TABLE = NEIGH_NR_TABLES /* Pseudo table for neigh_xmit */", "};", "", "#endif"]

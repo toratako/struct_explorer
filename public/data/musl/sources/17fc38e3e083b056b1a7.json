@@ -1,0 +1,1 @@
+["#include <time.h>", "#include <limits.h>", "#include \"pthread_impl.h\"", "", "int timer_getoverrun(timer_t t)", "{", "\tif ((intptr_t)t < 0) {", "\t\tpthread_t td = (void *)((uintptr_t)t << 1);", "\t\tt = (void *)(uintptr_t)(td->timer_id & INT_MAX);", "\t}", "\treturn syscall(SYS_timer_getoverrun, t);", "}"]

@@ -1,0 +1,1 @@
+["/* Public domain. */", "", "#ifndef\t_LINUXKPI_LINUX_FWNODE_H_", "#define\t_LINUXKPI_LINUX_FWNODE_H_", "", "struct fwnode_handle {", "\tstruct fwnode_handle *secondary;", "};", "", "#endif /* _LINUXKPI_LINUX_FWNODE_H_ */"]

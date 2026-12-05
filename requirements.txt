@@ -1,0 +1,2 @@
+# Only needed when regenerating data. Includes the libclang shared library.
+libclang>=18.1.1,<24

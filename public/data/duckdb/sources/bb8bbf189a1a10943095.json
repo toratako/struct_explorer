@@ -1,0 +1,1 @@
+["#pragma once", "#include \"duckdb/parser/statement/select_statement.hpp\"", "", "namespace duckdb {", "struct InsertValues {", "\tbool default_values = false;", "\tunique_ptr<SelectStatement> select_statement;", "};", "} // namespace duckdb"]

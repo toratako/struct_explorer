@@ -1,0 +1,1 @@
+["struct msqid_ds {", "\tstruct ipc_perm msg_perm;", "\ttime_t msg_stime;", "\ttime_t msg_rtime;", "\ttime_t msg_ctime;", "\tunsigned long msg_cbytes;", "\tmsgqnum_t msg_qnum;", "\tmsglen_t msg_qbytes;", "\tpid_t msg_lspid;", "\tpid_t msg_lrpid;", "\tunsigned long __unused[2];", "};"]

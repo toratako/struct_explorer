@@ -1,0 +1,1 @@
+["#pragma once", "", "#include \"ComboSelectToolbar.hpp\"", "", "class AudioCaptureToolbar : public ComboSelectToolbar {", "\tQ_OBJECT", "", "public:", "\tAudioCaptureToolbar(QWidget *parent, OBSSource source);", "\tvoid Init() override;", "};"]

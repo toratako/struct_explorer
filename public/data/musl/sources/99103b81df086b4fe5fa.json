@@ -1,0 +1,1 @@
+["#include <sys/ipc.h>", "#include <sys/stat.h>", "", "key_t ftok(const char *path, int id)", "{", "\tstruct stat st;", "\tif (stat(path, &st) < 0) return -1;", "", "\treturn ((st.st_ino & 0xffff) | ((st.st_dev & 0xff) << 16) | ((id & 0xffu) << 24));", "}"]

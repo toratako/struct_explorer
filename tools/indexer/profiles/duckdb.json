@@ -1,0 +1,74 @@
+{
+  "id": "duckdb",
+  "label": "DuckDB 2.0.1",
+  "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
+  "license": "LICENSE",
+  "source_url_template": "https://github.com/duckdb/duckdb/blob/{revision}/{path}#L{line}",
+  "compilation_database": "build/compile_commands.indexer.json",
+  "source_globs": [
+    "src/**",
+    "extension/core_functions/**",
+    "extension/parquet/**",
+    "extension/json/**",
+    "extension/icu/**",
+    "tools/shell/**",
+    "build/struct-explorer/**"
+  ],
+  "header_globs": [
+    "src/include/**/*.hpp",
+    "extension/core_functions/**/*.hpp",
+    "extension/parquet/**/*.hpp",
+    "extension/json/**/*.hpp",
+    "extension/icu/**/*.hpp",
+    "tools/shell/*.hpp"
+  ],
+  "exclude_globs": [
+    "**/test/**",
+    "**/tests/**",
+    "**/third_party/**",
+    "extension/parquet/include/parquet_support.hpp",
+    "src/include/duckdb/common/shadow_forbidden_functions.hpp",
+    "src/include/duckdb/function/table/list.hpp",
+    "src/include/duckdb/main/extension_util.hpp"
+  ],
+  "reference_globs": [
+    "src/main/*.cpp",
+    "src/common/types/data_chunk.cpp",
+    "src/common/types/vector.cpp"
+  ],
+  "build": {
+    "directory": "build",
+    "revision": "8d78114e90a53823803660bf821f6073ac87da8c",
+    "commands": [
+      {
+        "argv": [
+          "cmake",
+          "-S",
+          "{source}",
+          "-B",
+          "{build}",
+          "-G",
+          "Ninja",
+          "-DCMAKE_BUILD_TYPE=Release",
+          "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
+          "-DDISABLE_UNITY=ON"
+        ]
+      },
+      {
+        "argv": [
+          "/usr/bin/python3",
+          "{profile}/../prepare_duckdb.py",
+          "{source}",
+          "{build}"
+        ]
+      }
+    ],
+    "configuration_files": ["CMakeCache.txt"]
+  },
+  "source_revision": "8d78114e90a53823803660bf821f6073ac87da8c",
+  "license_files": [
+    "src/include/duckdb/storage/compression/alp/algorithm/LICENSE",
+    "src/include/duckdb/storage/compression/alprd/algorithm/LICENSE",
+    "tools/shell/linenoise/LICENSE"
+  ]
+}

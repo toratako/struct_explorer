@@ -1,0 +1,1 @@
+["#include \"pthread_impl.h\"", "#include <threads.h>", "", "static void *__pthread_getspecific(pthread_key_t k)", "{", "\tstruct pthread *self = __pthread_self();", "\treturn self->tsd[k];", "}", "", "weak_alias(__pthread_getspecific, pthread_getspecific);", "weak_alias(__pthread_getspecific, tss_get);"]

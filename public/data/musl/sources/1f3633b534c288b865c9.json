@@ -1,0 +1,1 @@
+["#define _GNU_SOURCE", "#include <pwd.h>", "#include <stdio.h>", "", "int putpwent(const struct passwd *pw, FILE *f)", "{", "\treturn fprintf(f, \"%s:%s:%u:%u:%s:%s:%s\\n\",", "\t\tpw->pw_name, pw->pw_passwd, pw->pw_uid, pw->pw_gid,", "\t\tpw->pw_gecos, pw->pw_dir, pw->pw_shell)<0 ? -1 : 0;", "}"]

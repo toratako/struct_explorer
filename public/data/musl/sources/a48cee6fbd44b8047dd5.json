@@ -1,0 +1,1 @@
+["#include <sys/auxv.h>", "#include <errno.h>", "#include \"libc.h\"", "", "unsigned long __getauxval(unsigned long item)", "{", "\tsize_t *auxv = libc.auxv;", "\tif (item == AT_SECURE) return libc.secure;", "\tfor (; *auxv; auxv+=2)", "\t\tif (*auxv==item) return auxv[1];", "\terrno = ENOENT;", "\treturn 0;", "}", "", "weak_alias(__getauxval, getauxval);"]

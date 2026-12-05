@@ -1,0 +1,1 @@
+["#include <unistd.h>", "#include <sys/utsname.h>", "", "int gethostname(char *name, size_t len)", "{", "\tsize_t i;", "\tstruct utsname uts;", "\tif (uname(&uts)) return -1;", "\tif (len > sizeof uts.nodename) len = sizeof uts.nodename;", "\tfor (i=0; i<len && (name[i] = uts.nodename[i]); i++);", "\tif (i && i==len) name[i-1] = 0;", "\treturn 0;", "}"]

@@ -1,0 +1,44 @@
+{
+  "id": "nghttp2",
+  "label": "nghttp2 1.71.0",
+  "include_dirs": ["lib", "lib/includes", "build", "build/lib/includes"],
+  "standard": "gnu11",
+  "target": "x86_64-pc-linux-gnu",
+  "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
+  "reference_globs": [
+    "lib/nghttp2_session.c",
+    "lib/nghttp2_stream.c",
+    "lib/nghttp2_hd.c",
+    "lib/nghttp2_frame.c",
+    "lib/nghttp2_submit.c"
+  ],
+  "source_url_template": "https://github.com/nghttp2/nghttp2/blob/{revision}/{path}#L{line}",
+  "headers": ["lib/nghttp2_session.h"],
+  "license": "COPYING",
+  "translation_unit_globs": ["lib/*.c"],
+  "header_globs": ["lib/**/*.h"],
+  "source_globs": ["lib/**"],
+  "defines": ["HAVE_CONFIG_H"],
+  "source_revision": "80dcb8140af050fac91a7e6af4fc6dd013404bd1",
+  "build": {
+    "directory": "build",
+    "revision": "80dcb8140af050fac91a7e6af4fc6dd013404bd1",
+    "commands": [
+      {
+        "argv": [
+          "cmake",
+          "-S",
+          "{source}",
+          "-B",
+          "{build}",
+          "-G",
+          "Ninja",
+          "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
+          "-DENABLE_LIB_ONLY=ON"
+        ],
+        "cwd": "source"
+      }
+    ],
+    "configuration_files": ["CMakeCache.txt"]
+  }
+}

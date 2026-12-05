@@ -1,0 +1,1 @@
+["#pragma once", "", "#include <util/config-file.h>", "", "#include <QMainWindow>", "", "class OBSMainWindow : public QMainWindow {", "\tQ_OBJECT", "", "public:", "\tinline OBSMainWindow(QWidget *parent) : QMainWindow(parent) {}", "", "\tvirtual config_t *Config() const = 0;", "\tvirtual void OBSInit() = 0;", "};"]

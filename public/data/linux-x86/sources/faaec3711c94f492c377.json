@@ -1,0 +1,1 @@
+["/* SPDX-License-Identifier: GPL-2.0 */", "#ifndef LINUX_DEVICE_ID_VIO_H", "#define LINUX_DEVICE_ID_VIO_H", "", "/* VIO */", "struct vio_device_id {", "\tchar type[32];", "\tchar compat[32];", "};", "", "#endif /* ifndef LINUX_DEVICE_ID_VIO_H */"]

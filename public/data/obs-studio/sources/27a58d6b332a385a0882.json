@@ -1,0 +1,1 @@
+["#pragma once", "", "#include <QPersistentModelIndex>", "#include <QPushButton>", "", "class DelButton : public QPushButton {", "\tQ_OBJECT", "", "public:", "\tinline DelButton(QModelIndex index_) : QPushButton(), index(index_) {}", "", "\tQPersistentModelIndex index;", "};"]

@@ -1,0 +1,1 @@
+["/* SPDX-License-Identifier: GPL-2.0 */", "#ifndef _NETNS_NFTABLES_H_", "#define _NETNS_NFTABLES_H_", "", "struct netns_nftables {", "\tunsigned int\t\tbase_seq;", "\tu8\t\t\tgencursor;", "};", "", "#endif"]

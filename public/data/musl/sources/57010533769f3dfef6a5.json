@@ -1,0 +1,1 @@
+["#include <semaphore.h>", "#include <limits.h>", "#include <errno.h>", "", "int sem_init(sem_t *sem, int pshared, unsigned value)", "{", "\tif (value > SEM_VALUE_MAX) {", "\t\terrno = EINVAL;", "\t\treturn -1;", "\t}", "\tsem->__val[0] = value;", "\tsem->__val[1] = 0;", "\tsem->__val[2] = pshared ? 0 : 128;", "\treturn 0;", "}"]

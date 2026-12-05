@@ -1,0 +1,1 @@
+["#include \"stdio_impl.h\"", "", "int getchar_unlocked(void)", "{", "\treturn getc_unlocked(stdin);", "}"]

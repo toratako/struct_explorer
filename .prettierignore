@@ -1,0 +1,9 @@
+node_modules/
+.npm/
+dist/
+public/data/
+package-lock.json
+test-results/
+.venv/
+.ruff_cache/
+/tmp/

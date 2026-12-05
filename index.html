@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en" data-theme="workbench">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f4f4f4" />
+    <title>Struct Explorer</title>
+    <script>
+      // Restore before the stylesheet paints; storage may be unavailable.
+      try {
+        const savedTheme = localStorage.getItem("struct-explorer-theme");
+        if (savedTheme === "dark" || savedTheme === "workbench-black") {
+          document.documentElement.dataset.theme = savedTheme;
+          document.querySelector('meta[name="theme-color"]').content =
+            savedTheme === "workbench-black" ? "#000000" : "#11151a";
+        }
+      } catch {}
+    </script>
+    <link rel="stylesheet" href="/src/styles/index.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <select id="dataset" aria-label="Dataset" disabled>
+        <option>Loading</option>
+      </select>
+      <button
+        id="toggle-index"
+        class="quiet"
+        aria-controls="type-panel"
+        aria-expanded="false"
+        title="Add type (/)"
+      >
+        Add type
+      </button>
+      <button
+        id="toggle-inspector"
+        class="quiet"
+        aria-controls="inspector-panel"
+        aria-expanded="false"
+        title="Details (I)"
+      >
+        Details
+      </button>
+      <button
+        id="expand-all"
+        class="quiet"
+        title="Expand the selected type and all referenced types"
+        aria-label="Expand all"
+        disabled
+      >
+        <svg class="compact-action-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 4h6v6H4zM14 14h6v6h-6zM14 4h6v6h-6zM10 7h4M7 10v7h7" />
+        </svg>
+        <span class="expand-all-label">Expand all</span>
+      </button>
+      <button
+        id="referenced-by"
+        class="quiet"
+        popovertarget="type-references"
+        aria-controls="type-references"
+        aria-expanded="false"
+        aria-haspopup="dialog"
+        title="Referenced by"
+        disabled
+      >
+        <svg class="compact-action-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 3h6v6H3zM3 15h6v6H3zM15 9h6v6h-6zM9 6h3v12H9M12 12h3" />
+        </svg>
+        <span class="referenced-by-label">Referenced by</span>
+        <span id="referenced-by-count"></span>
+      </button>
+      <button
+        id="remove-branch"
+        class="quiet"
+        title="Remove selected card and unshared children"
+        aria-label="Remove with children"
+        disabled
+      >
+        <svg class="compact-action-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" />
+        </svg>
+        <span class="remove-branch-label">Remove with children</span>
+      </button>
+      <div
+        id="type-references"
+        popover
+        role="dialog"
+        aria-labelledby="type-references-title"
+      >
+        <h2 id="type-references-title"></h2>
+        <div id="type-references-filter" hidden>
+          <input
+            id="type-references-search"
+            type="search"
+            aria-label="Search references"
+            aria-controls="type-references-list"
+            placeholder="Search references"
+          />
+          <span
+            id="type-references-status"
+            role="status"
+            aria-label="Matching references"
+          ></span>
+        </div>
+        <div id="type-references-list"></div>
+      </div>
+      <span class="top-spacer"></span>
+      <span id="save-status" class="muted" role="status"></span>
+      <details id="workspace-menu" class="workspace-menu">
+        <summary class="icon-button" aria-label="Workspace menu">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="5" cy="12" r="1" />
+            <circle cx="12" cy="12" r="1" />
+            <circle cx="19" cy="12" r="1" />
+          </svg>
+        </summary>
+        <div class="menu-items">
+          <div class="theme-setting">
+            <label for="theme">Theme</label>
+            <select id="theme">
+              <option value="workbench">Workbench</option>
+              <option value="workbench-black">Workbench Black</option>
+              <option value="dark">Dark</option>
+            </select>
+          </div>
+          <label
+            class="small-check"
+            title="Names starting with reserved, rsvd, or res_ (case-insensitive)."
+            ><input id="show-reserved" type="checkbox" />Reserved fields</label
+          >
+          <button id="export" class="quiet">Export</button>
+          <button id="import" class="quiet">Import</button>
+          <button id="reset" class="quiet">Reset layout</button>
+          <button id="help" class="quiet">Keyboard shortcuts</button>
+          <button id="data-info" class="quiet">About Analysis</button>
+          <button id="about" class="quiet">About</button>
+        </div>
+      </details>
+      <input
+        id="import-file"
+        type="file"
+        accept="application/json,.json"
+        hidden
+      />
+    </header>
+
+    <main class="workspace">
+      <aside id="type-panel" class="sidebar" hidden>
+        <div class="section-label">
+          TYPE INDEX <span id="type-count"></span
+          ><button
+            id="close-index"
+            class="icon-button"
+            aria-label="Close type index"
+          >
+            ×
+          </button>
+        </div>
+        <label class="search-wrap"
+          ><svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="10" cy="10" r="6.5" />
+            <path d="m15 15 5 5" /></svg
+          ><input
+            id="search"
+            placeholder="Search types and fields"
+            autocomplete="off"
+            aria-label="Search types and fields"
+          /><kbd>/</kbd></label
+        >
+        <div class="index-heading">
+          <span id="result-label" class="section-label">ALL TYPES</span
+          ><label class="small-check"
+            ><input id="show-anonymous" type="checkbox" />Anonymous types</label
+          >
+        </div>
+        <div id="types" class="type-list" aria-label="Type index"></div>
+      </aside>
+
+      <section class="canvas-pane" aria-label="Struct canvas">
+        <h1 id="workspace-title" class="sr-only">Workspace</h1>
+        <span id="node-count" class="sr-only"></span>
+        <div
+          id="canvas"
+          class="canvas"
+          tabindex="0"
+          aria-label="Struct canvas. Arrow keys to pan, 0 for 100%, F to fit all"
+        >
+          <svg
+            id="edges"
+            class="edges"
+            role="group"
+            aria-label="Type connections"
+          >
+            <g id="edge-world"></g>
+          </svg>
+          <div id="world" class="world">
+            <div id="nodes"></div>
+          </div>
+          <div id="empty" class="canvas-empty" hidden>
+            Select a type from the list
+          </div>
+        </div>
+        <div class="canvas-bottom">
+          <button
+            id="clear-canvas"
+            class="quiet"
+            title="Remove all types from the canvas"
+            disabled
+          >
+            Clear all
+          </button>
+          <div
+            class="navigation-controls"
+            role="group"
+            aria-label="Focus history"
+          >
+            <button
+              id="focus-back"
+              class="icon-button"
+              title="Back (Alt+Left)"
+              aria-label="Back"
+              disabled
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m14 6-6 6 6 6" />
+              </svg>
+            </button>
+            <button
+              id="focus-forward"
+              class="icon-button"
+              title="Forward (Alt+Right)"
+              aria-label="Forward"
+              disabled
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m10 6 6 6-6 6" />
+              </svg>
+            </button>
+          </div>
+          <div class="layout-controls">
+            <label class="auto-arrange"
+              ><input id="auto-arrange" type="checkbox" />Always
+              auto-arrange</label
+            >
+            <div class="arrange-controls">
+              <button id="arrange" class="quiet" title="Auto-arrange (A)">
+                Auto-arrange
+              </button>
+              <details id="layout-menu" class="layout-menu">
+                <summary
+                  class="icon-button"
+                  aria-label="Layout method"
+                  title="Layout method"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                </summary>
+                <fieldset
+                  id="layout-options"
+                  aria-label="Layout method"
+                ></fieldset>
+              </details>
+            </div>
+            <button
+              id="undo-layout"
+              class="icon-button"
+              aria-label="Undo layout"
+              title="Undo layout"
+              hidden
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 5 4 10l5 5M4 10h9a6 6 0 0 1 0 12" />
+              </svg>
+            </button>
+          </div>
+          <div class="zoom-controls">
+            <input
+              id="zoom-slider"
+              type="range"
+              min="15"
+              max="200"
+              step="1"
+              value="100"
+              aria-label="Zoom level"
+              aria-valuetext="100%"
+            />
+            <button
+              id="zoom-reset"
+              title="Reset to 100% (0)"
+              aria-label="Show selected type at 100%"
+            >
+              <span id="zoom-value">100%</span></button
+            ><button id="fit" title="Fit all (F)" aria-label="Fit all">
+              <svg viewBox="0 0 24 24">
+                <path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div
+          id="edge-navigation"
+          popover
+          role="dialog"
+          aria-label="Navigate connection"
+        >
+          <button id="edge-source">
+            <span>Show source</span
+            ><small id="edge-source-name"
+              ><span id="edge-source-type" class="type-name"></span
+              ><span id="edge-source-field"></span
+            ></small>
+          </button>
+          <button id="edge-target">
+            <span>Show target</span
+            ><small id="edge-target-name" class="type-name"></small>
+          </button>
+        </div>
+      </section>
+
+      <aside
+        id="inspector-panel"
+        class="inspector"
+        aria-label="Inspector"
+        hidden
+      >
+        <div class="inspector-panes">
+          <section class="inspector-pane" aria-label="Selected type">
+            <div class="inspector-heading">
+              <div id="selection-summary" class="selection-summary"></div>
+              <button
+                id="close-inspector"
+                class="icon-button"
+                aria-label="Close details"
+              >
+                ×
+              </button>
+            </div>
+            <div
+              id="inspector-tabs"
+              class="tabs"
+              role="tablist"
+              aria-label="Type tabs"
+            ></div>
+            <div
+              id="inspector-content"
+              class="inspector-content"
+              role="tabpanel"
+              tabindex="0"
+            ></div>
+          </section>
+          <section
+            id="inspector-field"
+            class="inspector-pane"
+            aria-label="Selected field"
+            hidden
+          >
+            <div id="field-summary" class="selection-summary"></div>
+            <div
+              id="field-tabs"
+              class="tabs"
+              role="tablist"
+              aria-label="Field tabs"
+            ></div>
+            <div
+              id="field-content"
+              class="inspector-content"
+              role="tabpanel"
+              tabindex="0"
+            ></div>
+          </section>
+        </div>
+      </aside>
+    </main>
+    <div
+      id="field-preview"
+      popover="manual"
+      role="tooltip"
+      aria-labelledby="field-preview-title"
+    ></div>
+    <div id="toast" class="toast" role="status" hidden></div>
+    <dialog id="source-dialog" aria-labelledby="source-title">
+      <header>
+        <h2 id="source-title"></h2>
+        <div class="source-actions">
+          <a
+            id="source-external"
+            class="quiet"
+            target="_blank"
+            rel="noopener noreferrer"
+            hidden
+            >Open source</a
+          >
+          <button
+            class="icon-button"
+            data-close="source-dialog"
+            aria-label="Close source"
+            autofocus
+          >
+            ×
+          </button>
+        </div>
+      </header>
+      <div id="source-content" class="source-content"></div>
+    </dialog>
+    <dialog id="info-dialog" aria-labelledby="info-title">
+      <header>
+        <h2 id="info-title"></h2>
+        <button class="icon-button" data-close="info-dialog" aria-label="Close">
+          ×
+        </button>
+      </header>
+      <div id="info-content" class="dialog-body"></div>
+    </dialog>
+    <script type="module" src="/src/app.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,1 @@
+["#include \"pthread_impl.h\"", "", "int pthread_attr_init(pthread_attr_t *a)", "{", "\t*a = (pthread_attr_t){0};", "\t__acquire_ptc();", "\ta->_a_stacksize = __default_stacksize;", "\ta->_a_guardsize = __default_guardsize;", "\t__release_ptc();", "\treturn 0;", "}"]

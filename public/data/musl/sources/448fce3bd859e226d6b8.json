@@ -1,0 +1,1 @@
+["#include <setjmp.h>", "#include <signal.h>", "#include \"syscall.h\"", "", "hidden int __sigsetjmp_tail(sigjmp_buf jb, int ret)", "{", "\tvoid *p = jb->__ss;", "\t__syscall(SYS_rt_sigprocmask, SIG_SETMASK, ret?p:0, ret?0:p, _NSIG/8);", "\treturn ret;", "}"]

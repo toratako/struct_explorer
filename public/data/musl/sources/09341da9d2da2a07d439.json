@@ -1,0 +1,1 @@
+["#include <utime.h>", "#include <sys/stat.h>", "#include <time.h>", "#include <fcntl.h>", "", "int utime(const char *path, const struct utimbuf *times)", "{", "\treturn utimensat(AT_FDCWD, path, times ? ((struct timespec [2]){", "\t\t{ .tv_sec = times->actime }, { .tv_sec = times->modtime }})", "\t\t: 0, 0);", "}"]

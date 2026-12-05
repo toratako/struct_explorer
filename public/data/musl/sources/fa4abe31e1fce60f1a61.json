@@ -1,0 +1,1 @@
+["#include \"pthread_impl.h\"", "", "int pthread_attr_setstacksize(pthread_attr_t *a, size_t size)", "{", "\tif (size-PTHREAD_STACK_MIN > SIZE_MAX/4) return EINVAL;", "\ta->_a_stackaddr = 0;", "\ta->_a_stacksize = size;", "\treturn 0;", "}"]

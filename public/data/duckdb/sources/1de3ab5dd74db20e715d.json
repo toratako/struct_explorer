@@ -1,0 +1,1 @@
+["#pragma once", "#include \"duckdb/parser/query_node/select_node.hpp\"", "", "namespace duckdb {", "", "struct CreatePivotEntry {", "\tstring enum_name;", "\tunique_ptr<SelectNode> base;", "\tunique_ptr<ParsedExpression> column;", "\tunique_ptr<QueryNode> subquery;", "\tbool has_parameters;", "};", "", "} // namespace duckdb"]

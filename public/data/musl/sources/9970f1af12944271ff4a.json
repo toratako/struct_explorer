@@ -1,0 +1,1 @@
+["#include \"time_impl.h\"", "#include <errno.h>", "", "struct tm *__gmtime_r(const time_t *restrict t, struct tm *restrict tm)", "{", "\tif (__secs_to_tm(*t, tm) < 0) {", "\t\terrno = EOVERFLOW;", "\t\treturn 0;", "\t}", "\ttm->tm_isdst = 0;", "\ttm->__tm_gmtoff = 0;", "\ttm->__tm_zone = __utc;", "\treturn tm;", "}", "", "weak_alias(__gmtime_r, gmtime_r);"]

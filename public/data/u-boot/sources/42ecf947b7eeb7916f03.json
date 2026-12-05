@@ -1,0 +1,1 @@
+["#ifndef _NODE_INFO", "#define _NODE_INFO", "", "/*", " * Info we use to search for a flash node in DTB.", " */", "struct node_info {", "\tconst char *compat;\t/* compatible string */", "\tint type;\t\t/* mtd flash type */", "};", "#endif"]

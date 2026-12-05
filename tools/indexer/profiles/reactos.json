@@ -1,0 +1,80 @@
+{
+  "id": "reactos",
+  "label": "ReactOS 0.4.16",
+  "clang_args": [],
+  "license": "COPYING",
+  "source_url_template": "https://github.com/reactos/reactos/blob/{revision}/{path}#L{line}",
+  "compilation_database": "build-reference/compile_commands.json",
+  "build": {
+    "directory": "build-reference",
+    "revision": "822e8647792a2c43f033e3e00ed273d59f163c7b",
+    "commands": [
+      {
+        "argv": [
+          "python3",
+          "{build}/prepare_reactos.py",
+          "--source",
+          "{source}",
+          "--build",
+          "{build}"
+        ]
+      }
+    ],
+    "configuration_files": [
+      "CMakeCache.txt",
+      "struct-explorer-toolchain.json",
+      "analysis-include/vfs.json",
+      "analysis-include/usbcamdi.h"
+    ],
+    "inputs": {
+      "prepare_reactos.py": "../prepare_reactos.py"
+    }
+  },
+  "reference_globs": ["ntoskrnl/ps/process.c", "ntoskrnl/ps/thread.c"],
+  "header_globs": [
+    "sdk/include/ndk/*.h",
+    "sdk/include/psdk/*.h",
+    "ntoskrnl/include/**/*.h"
+  ],
+  "exclude_globs": [
+    "modules/rostests/**",
+    "sdk/lib/3rdparty/**",
+    "sdk/include/c++/**",
+    "ntoskrnl/include/internal/i386/**",
+    "ntoskrnl/include/internal/arm/**",
+    "ntoskrnl/include/internal/arm64/**",
+    "ntoskrnl/include/sysfuncs64.h",
+    "sdk/include/psdk/winternl.h",
+    "sdk/include/psdk/atsmedia.h",
+    "sdk/include/psdk/mgmtapi.h",
+    "sdk/include/psdk/d3d10effect.h",
+    "sdk/include/psdk/d3d10misc.h",
+    "sdk/include/psdk/d3d10shader.h",
+    "sdk/include/psdk/gdipluseffects.h"
+  ],
+  "headers": [
+    "sdk/include/psdk/winsock2.h",
+    "sdk/include/psdk/windows.h",
+    "sdk/include/psdk/rpc.h"
+  ],
+  "source_revision": "822e8647792a2c43f033e3e00ed273d59f163c7b",
+  "license_files": [
+    "COPYING.ARM",
+    "COPYING.LIB",
+    "base/applications/calc/copying.txt",
+    "base/shell/cmd/license.txt",
+    "dll/3rdparty/libtirpc/COPYING",
+    "dll/3rdparty/libxslt/Copyright",
+    "dll/win32/syssetup/COPYING",
+    "drivers/filesystems/cdfs/LICENSE",
+    "drivers/network/tcpip/lwip/COPYING",
+    "drivers/storage/class/cdrom/license.txt",
+    "drivers/storage/class/classpnp/license.txt",
+    "drivers/storage/class/disk/license.txt",
+    "drivers/wdm/audio/drivers/ac97/license.txt",
+    "drivers/wdm/audio/hdaudbus/LICENSE.txt",
+    "sdk/lib/drivers/virtio/LICENSE",
+    "sdk/lib/fast486/COPYING",
+    "sdk/lib/fslib/vfatlib/check/COPYING"
+  ]
+}

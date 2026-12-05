@@ -1,0 +1,1 @@
+["#include \"pthread_impl.h\"", "", "int pthread_mutex_destroy(pthread_mutex_t *mutex)", "{", "\t/* If the mutex being destroyed is process-shared and has nontrivial", "\t * type (tracking ownership), it might be in the pending slot of a", "\t * robust_list; wait for quiescence. */", "\tif (mutex->_m_type > 128) __vm_wait();", "\treturn 0;", "}"]

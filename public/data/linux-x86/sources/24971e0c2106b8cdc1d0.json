@@ -1,0 +1,1 @@
+["/* SPDX-License-Identifier: GPL-2.0-or-later */", "#ifndef _LINUX_PLIST_TYPES_H", "#define _LINUX_PLIST_TYPES_H", "", "#include <linux/types.h>", "", "struct plist_head {", "\tstruct list_head node_list;", "};", "", "struct plist_node {", "\tint\t\t\tprio;", "\tstruct list_head\tprio_list;", "\tstruct list_head\tnode_list;", "};", "", "#endif /* _LINUX_PLIST_TYPES_H */"]

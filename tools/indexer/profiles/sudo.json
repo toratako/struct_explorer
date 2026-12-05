@@ -1,0 +1,78 @@
+{
+  "id": "sudo",
+  "label": "sudo 1.9.17p2",
+  "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
+  "license": "LICENSE.md",
+  "source_url_template": "https://github.com/sudo-project/sudo/blob/{revision}/{path}#L{line}",
+  "compilation_database": "compile_commands.json",
+  "build": {
+    "directory": ".",
+    "revision": "d1b48c651cec19fe37d1f0d3299d2283fb0f88e4",
+    "commands": [
+      {
+        "argv": [
+          "env",
+          "PKG_CONFIG_PATH=/usr/lib/openssl-3/pkgconfig",
+          "{source}/configure"
+        ],
+        "cwd": "source"
+      },
+      {
+        "argv": ["make", "-C", "{source}/plugins/sudoers", "tsgetusershell.c"],
+        "cwd": "source"
+      },
+      {
+        "argv": [
+          "/usr/bin/python3",
+          "{profile}/../capture_make.py",
+          "--source",
+          "{source}",
+          "--output",
+          "{source}/compile_commands.json",
+          "--",
+          "MAKE=make -o ../lib/util/libsudo_util.la -o ../lib/eventlog/libsudo_eventlog.la -o ../lib/iolog/libsudo_iolog.la -o ../lib/logsrv/liblogsrv.la -o ../lib/protobuf-c/libprotobuf-c.la -o ../../lib/util/libsudo_util.la -o ../../lib/eventlog/libsudo_eventlog.la -o ../../lib/iolog/libsudo_iolog.la -o ../../lib/logsrv/liblogsrv.la -o ../../lib/protobuf-c/libprotobuf-c.la",
+          "all"
+        ],
+        "cwd": "source"
+      }
+    ],
+    "configuration_files": ["config.h", "Makefile"]
+  },
+  "source_globs": [
+    "src/**",
+    "include/**",
+    "plugins/**",
+    "lib/**",
+    "logsrvd/**"
+  ],
+  "header_globs": [
+    "src/**/*.h",
+    "include/**/*.h",
+    "plugins/**/*.h",
+    "lib/**/*.h",
+    "logsrvd/**/*.h"
+  ],
+  "exclude_globs": [
+    "**/regress/**",
+    "**/fuzz/**",
+    "plugins/sample/**",
+    "plugins/sample_approval/**",
+    "lib/protobuf-c/**",
+    "lib/zlib/**",
+    "include/protobuf-c/**",
+    "plugins/python/**",
+    "lib/util/sys_siglist.h",
+    "lib/util/sys_signame.h",
+    "plugins/sudoers/ins_2001.h",
+    "plugins/sudoers/ins_goons.h",
+    "plugins/sudoers/ins_python.h",
+    "plugins/sudoers/sudo_ldap_conf.h"
+  ],
+  "reference_globs": [
+    "src/**/*.c",
+    "plugins/**/*.c",
+    "lib/**/*.c",
+    "logsrvd/**/*.c"
+  ],
+  "source_revision": "d1b48c651cec19fe37d1f0d3299d2283fb0f88e4"
+}

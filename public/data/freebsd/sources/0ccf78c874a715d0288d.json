@@ -1,0 +1,1 @@
+["/*-", " * SPDX-License-Identifier: BSD-2-Clause", " *", " * Copyright (c) 2024 Beckhoff Automation GmbH & Co. KG", " *", " */", "", "#ifndef _SYS_SPLASH_H_", "#define\t_SYS_SPLASH_H_", "", "#include <sys/types.h>", "", "struct splash_info {", "\tuint32_t si_width;", "\tuint32_t si_height;", "\tuint32_t si_depth;", "};", "", "#endif\t/* _SYS_SPLASH_H_ */"]

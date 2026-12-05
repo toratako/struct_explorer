@@ -1,0 +1,41 @@
+{
+  "id": "liburing",
+  "label": "liburing 2.15",
+  "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
+  "license": "COPYING",
+  "source_url_template": "https://github.com/axboe/liburing/blob/{revision}/{path}#L{line}",
+  "compilation_database": "compile_commands.json",
+  "build": {
+    "directory": ".",
+    "commands": [
+      {
+        "argv": ["{source}/configure"],
+        "cwd": "source"
+      },
+      {
+        "argv": [
+          "/usr/bin/python3",
+          "{build}/capture_make.py",
+          "--source",
+          "{source}",
+          "--output",
+          "{build}/compile_commands.json",
+          "--",
+          "library",
+          "V=1"
+        ],
+        "cwd": "build"
+      }
+    ],
+    "inputs": {
+      "capture_make.py": "../capture_make.py"
+    },
+    "configuration_files": ["config-host.mak", "config-host.h"],
+    "revision": "d41bf9220ec39277ff235379e9089d9e0fd6c2a5"
+  },
+  "source_globs": ["src/**"],
+  "header_globs": ["src/*.h", "src/include/**/*.h", "src/arch/x86/*.h"],
+  "reference_globs": ["src/*.c"],
+  "source_revision": "d41bf9220ec39277ff235379e9089d9e0fd6c2a5",
+  "license_files": ["COPYING.GPL", "LICENSE"]
+}

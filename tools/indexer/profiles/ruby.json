@@ -1,0 +1,79 @@
+{
+  "id": "ruby",
+  "label": "Ruby 4.0.10",
+  "headers": ["include/ruby.h", "vm_core.h"],
+  "reference_globs": ["vm.c", "gc.c", "object.c"],
+  "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
+  "license": "COPYING",
+  "source_url_template": "https://github.com/ruby/ruby/blob/{revision}/{path}#L{line}",
+  "header_globs": [
+    "*.h",
+    "include/**/*.h",
+    "internal/**/*.h",
+    "gc/*.h",
+    "coroutine/amd64/*.h"
+  ],
+  "source_globs": [
+    "*.c",
+    "*.h",
+    "include/**",
+    "internal/**",
+    "gc/**",
+    "enc/**",
+    "prism/**",
+    "ext/**",
+    "coroutine/**"
+  ],
+  "exclude_globs": [
+    "missing/**",
+    "ccan/**",
+    "include/ruby/win32.h",
+    "ext/-test-/**",
+    "ext/-test-/*",
+    "**/test/**",
+    "**/tests/**",
+    "win32/**",
+    "include/ruby/win32.h",
+    ".bundle/**",
+    "thread_win32.h",
+    "thread_win32.c",
+    "win32.h",
+    "include/ruby/internal/intern/select/win32.h",
+    "ext/rbconfig/sizeof/sizes.c"
+  ],
+  "compilation_database": "compile_commands.json",
+  "build": {
+    "directory": ".",
+    "revision": "a704b7cd95a42cc0cf5f307137bf3aac0285b915",
+    "commands": [
+      {
+        "argv": ["{source}/autogen.sh"],
+        "cwd": "source"
+      },
+      {
+        "argv": [
+          "{source}/configure",
+          "--with-baseruby=/usr/bin/ruby -I{source}/.struct-deps/ruby-erb/usr/lib/ruby/3.4.0 -I{source}/.struct-deps/ruby-erb/usr/lib/ruby/3.4.0/x86_64-linux"
+        ],
+        "cwd": "source"
+      },
+      {
+        "argv": [
+          "python3",
+          "{build}/prepare_ruby.py",
+          "--source",
+          "{source}",
+          "--build",
+          "{build}"
+        ]
+      }
+    ],
+    "inputs": {
+      "prepare_ruby.py": "../prepare_ruby.py",
+      "capture_make.py": "../capture_make.py"
+    },
+    "configuration_files": [".ext/include/x86_64-linux/ruby/config.h"]
+  },
+  "source_revision": "a704b7cd95a42cc0cf5f307137bf3aac0285b915",
+  "license_files": ["COPYING.ja", "LEGAL"]
+}

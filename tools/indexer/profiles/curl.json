@@ -1,0 +1,52 @@
+{
+  "id": "curl",
+  "label": "curl 8.23.0",
+  "clang_args": [],
+  "license": "COPYING",
+  "source_url_template": "https://github.com/curl/curl/blob/{revision}/{path}#L{line}",
+  "compilation_database": "build/compile_commands.json",
+  "build": {
+    "directory": "build",
+    "revision": "3163ec065643ba20709f190111f42c3e1fe95273",
+    "commands": [
+      {
+        "argv": [
+          "cmake",
+          "-S",
+          "{source}",
+          "-B",
+          "{build}",
+          "-G",
+          "Ninja",
+          "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON"
+        ]
+      },
+      {
+        "argv": ["ninja", "-C", "{build}", "src/tool_hugehelp.c"]
+      }
+    ],
+    "configuration_files": ["CMakeCache.txt"]
+  },
+  "header_globs": ["include/**/*.h", "lib/*.h", "src/*.h"],
+  "exclude_globs": [
+    "tests/**",
+    "docs/examples/**",
+    "build/tests/**",
+    "lib/vtls/**/tests/**",
+    "lib/config-*.h",
+    "lib/setup-os400.h",
+    "lib/setup-vms.h"
+  ],
+  "reference_globs": [
+    "lib/easy.c",
+    "lib/multi.c",
+    "lib/url.c",
+    "lib/transfer.c"
+  ],
+  "source_revision": "3163ec065643ba20709f190111f42c3e1fe95273",
+  "license_files": [
+    "LICENSES/BSD-4-Clause-UC.txt",
+    "LICENSES/ISC.txt",
+    "LICENSES/curl.txt"
+  ]
+}

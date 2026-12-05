@@ -1,0 +1,1 @@
+["/* SPDX-License-Identifier: GPL-2.0+ */", "/*", " * Copyright (C) 2017 Google, Inc", " * Written by Simon Glass <sjg@chromium.org>", " */", "", "#ifndef __asm_spl_h", "#define __asm_spl_h", "", "enum {", "\tBOOT_DEVICE_SPI_MMAP\t= 10,", "\tBOOT_DEVICE_FAST_SPI,", "\tBOOT_DEVICE_CROS_VBOOT,", "\tBOOT_DEVICE_NVME,", "};", "", "void jump_to_spl(ulong entry);", "", "#endif"]

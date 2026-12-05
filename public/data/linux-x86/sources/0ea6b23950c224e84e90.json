@@ -1,0 +1,1 @@
+["/* SPDX-License-Identifier: GPL-2.0 */", "#ifndef __VDSO_TIME_H", "#define __VDSO_TIME_H", "", "#include <uapi/linux/types.h>", "", "struct timens_offset {", "\ts64\tsec;", "\tu64\tnsec;", "};", "", "#endif /* __VDSO_TIME_H */"]

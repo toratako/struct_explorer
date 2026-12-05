@@ -1,0 +1,1 @@
+["/* SPDX-License-Identifier: GPL-2.0 WITH Linux-syscall-note */", "#ifndef __NET_VETH_H_", "#define __NET_VETH_H_", "", "enum {", "\tVETH_INFO_UNSPEC,", "\tVETH_INFO_PEER,", "", "\t__VETH_INFO_MAX", "#define VETH_INFO_MAX\t(__VETH_INFO_MAX - 1)", "};", "", "#endif"]

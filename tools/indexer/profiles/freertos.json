@@ -1,0 +1,31 @@
+{
+  "id": "freertos",
+  "label": "FreeRTOS 11.3.3",
+  "headers": ["tasks.c", "queue.c", "timers.c"],
+  "include_dirs": [
+    "include",
+    "examples/template_configuration",
+    "portable/ThirdParty/GCC/Posix"
+  ],
+  "defines": [],
+  "standard": "gnu11",
+  "target": "x86_64-pc-linux-gnu",
+  "clang_args": ["-resource-dir", "/usr/lib/clang/23"],
+  "license": "LICENSE.md",
+  "source_url_template": "https://github.com/FreeRTOS/FreeRTOS-Kernel/blob/{revision}/{path}#L{line}",
+  "reference_globs": ["tasks.c", "queue.c", "timers.c", "list.c"],
+  "translation_unit_globs": [
+    "*.c",
+    "portable/ThirdParty/GCC/Posix/*.c",
+    "portable/MemMang/heap_4.c"
+  ],
+  "header_globs": ["include/*.h", "portable/ThirdParty/GCC/Posix/**/*.h"],
+  "exclude_globs": [
+    "examples/**",
+    "tests/**",
+    "include/newlib-freertos.h",
+    "include/picolibc-freertos.h",
+    "include/mpu_prototypes.h"
+  ],
+  "source_revision": "89592801dd8b73329a7583719b7e3567b50910e5"
+}

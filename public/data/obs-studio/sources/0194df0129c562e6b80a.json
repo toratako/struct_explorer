@@ -1,0 +1,1 @@
+["#pragma once", "", "#include <QWidget>", "", "class OBSBasicStatusBar;", "class Ui_StatusBarWidget;", "", "class StatusBarWidget : public QWidget {", "\tQ_OBJECT", "", "\tfriend class OBSBasicStatusBar;", "", "private:", "\tstd::unique_ptr<Ui_StatusBarWidget> ui;", "", "public:", "\tStatusBarWidget(QWidget *parent = nullptr);", "\t~StatusBarWidget();", "};"]

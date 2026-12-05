@@ -1,0 +1,1 @@
+["#include <stdlib.h>", "#include \"meta.h\"", "", "size_t malloc_usable_size(void *p)", "{", "\tif (!p) return 0;", "\tstruct meta *g = get_meta(p);", "\tint idx = get_slot_index(p);", "\tsize_t stride = get_stride(g);", "\tunsigned char *start = g->mem->storage + stride*idx;", "\tunsigned char *end = start + stride - IB;", "\treturn get_nominal_size(p, end);", "}"]
