@@ -43,9 +43,8 @@ def response_arguments(arguments, directory, active=()):
 
 
 def parser_arguments(arguments, directory, source):
-    args = response_arguments(arguments, directory)
     expanded = []
-    for arg in args:
+    for arg in arguments:
         if not arg.startswith("-Wp,"):
             expanded.append(arg)
             continue

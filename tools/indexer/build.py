@@ -180,7 +180,6 @@ def parse_command(task):
         "file": relative_file(command.file, root, build_root),
         "records": [],
         "references": {},
-        "sources": [],
         "errors": [],
         "includes": [],
     }
@@ -220,9 +219,7 @@ def parse_command(task):
         result.update(
             records=list(ex.records.values()),
             references={key: list(refs.values()) for key, refs in ex.refs.items()},
-            sources=sorted(ex.sources),
             target=target_triple(tu),
-            aliases=ex.alias_targets,
             forwardOrigins=ex.forward_origins,
             forwardBindings=ex.forward_bindings,
         )
@@ -249,8 +246,8 @@ def parse_command(task):
                     )
                 )
                 temporary.replace(cache)
-            except OSError as error:
-                result["cacheWarning"] = str(error)
+            except OSError:
+                pass
     except Exception as error:
         result["errors"] = [str(error).replace(str(root) + "/", "")]
     finally:
@@ -371,8 +368,6 @@ class BuildRecords:
         self.by_usr = {}
         self.targets = {}
         self.references = {}
-        self.sources = set()
-        self.aliases = {}
         self.forward_origins = {}
         self.forward_bindings = {}
         self.layout_keys = {}
@@ -407,9 +402,6 @@ class BuildRecords:
 
     def add(self, unit):
         local = {r["id"]: self.key(r) for r in unit["records"]}
-        for alias, target in unit["aliases"].items():
-            if target in local:
-                self.aliases.setdefault(alias, set()).add(local[target])
         for origin, target in unit["forwardBindings"].items():
             if target in local:
                 self.forward_bindings.setdefault(origin, set()).add(local[target])
@@ -434,7 +426,6 @@ class BuildRecords:
                 references = self.references.setdefault(field_key, {})
                 for ref in unit["references"].get(field["id"], []):
                     references[(ref["file"], ref["line"], ref["column"])] = ref
-        self.sources.update(unit["sources"])
 
     def materialize(self):
         redirects = {}
@@ -453,16 +444,6 @@ class BuildRecords:
                     self.records[target]["aliases"] = sorted(
                         set(self.records[target]["aliases"]) | set(stub["aliases"])
                     )
-        for alias, targets in self.aliases.items():
-            self.aliases[alias] = {
-                resolved
-                for target in targets
-                for resolved in redirects.get(target, {target})
-            }
-        for key, record in list(self.records.items()):
-            if record["kind"] == "typedef" and record["id"] in self.aliases:
-                del self.records[key]
-                self.by_usr[record["id"]] = self.aliases[record["id"]]
         ids = {
             key: record["id"]
             if len(self.by_usr[record["id"]]) == 1
@@ -531,9 +512,7 @@ class HeaderContexts:
         )
 
 
-def header_commands(header, contexts, config, context_sources=None):
-    if not isinstance(contexts, HeaderContexts):
-        contexts = HeaderContexts(contexts, context_sources)
+def header_commands(header, contexts, config):
     context = contexts.closest(header)
     cpp = (
         "++" in context.compiler
@@ -770,7 +749,7 @@ def analyze_build(config, progress=None):
     for header in sorted(headers):
         if str(header) in included:
             continue
-        command, contextual = header_commands(header, contexts, config, context_sources)
+        command, contextual = header_commands(header, contexts, config)
         task = (
             str(config.source),
             command,

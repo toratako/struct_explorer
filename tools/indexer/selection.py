@@ -42,9 +42,7 @@ def select_records(records, references, config):
         return belongs_to_project(file, config)
 
     selected = {
-        record["id"]: record
-        for record in records
-        if record["kind"] != "typedef" and owned(record["location"]["file"])
+        record["id"]: record for record in records if owned(record["location"]["file"])
     }
     neighbors = {id_: set() for id_ in selected}
     for id_, record in selected.items():

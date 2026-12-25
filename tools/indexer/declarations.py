@@ -148,7 +148,6 @@ class Extractor:
         self.cursors = {}
         self.definitions = defaultdict(dict)
         self.typedefs = []
-        self.type_aliases = {}
         self.template_fields = {}
         self.template_token_prefixes = {}
         self.capture_types = {}
@@ -159,7 +158,6 @@ class Extractor:
         self.refs = defaultdict(dict)
         self.unresolved_targets = unresolved_targets
         self.pointer_sizes = {}
-        self.alias_targets = {}
         self.forward_declarations = defaultdict(dict)
         self.forward_origins = {}
         self.forward_bindings = {}
@@ -635,14 +633,9 @@ class Extractor:
                 base = cursor.underlying_typedef_type.get_canonical()
                 decl = base.get_declaration()
                 if decl.kind in RECORDS:
-                    keep_alias = not self.function_local(cursor) or self.function_local(
-                        decl
-                    )
-                    if keep_alias:
+                    if not self.function_local(cursor) or self.function_local(decl):
                         self.typedefs.append((decl, cursor.spelling))
                     yield decl
-                    if keep_alias:
-                        self.type_aliases[self.usr(cursor)] = cursor
             definition = kind in RECORDS and cursor.is_definition()
             if kind in RECORDS and not definition:
                 self.forward_declarations[self.usr(cursor)][
@@ -1001,13 +994,6 @@ class Extractor:
                 ):
                     record["padding"] = _padding(record["fields"], record["size"])
             self.records[id_] = record
-        for id_, cursor in self.type_aliases.items():
-            underlying = cursor.underlying_typedef_type
-            decl = underlying.get_canonical().get_declaration()
-            if decl.kind in RECORDS and self.identity(decl) in self.cursors:
-                self.alias_targets[id_] = self.identity(decl)
-                self.location(cursor)
-                continue  # Same record type; its aliases already retain this name.
         return self.records
 
     def references(self, tu):
