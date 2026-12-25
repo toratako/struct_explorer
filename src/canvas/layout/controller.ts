@@ -24,6 +24,13 @@ interface ArrangementUndo {
   view: View;
   method: LayoutMethod;
 }
+interface LayoutRun {
+  undoMethod?: LayoutMethod;
+  focus?: { selection: Selection; view: View };
+}
+
+const sameView = (a: View, b: View) =>
+  a.x === b.x && a.y === b.y && a.zoom === b.zoom;
 
 // Own layout requests, cancellation, undo and controls for the current workspace.
 // The canvas applies positions so selection anchoring and active panning stay in sync.
@@ -42,11 +49,8 @@ export function createCanvasLayout({
   let arrangementUndo: ArrangementUndo | null = null;
   let layoutSignature = "";
   const layoutClient = createLayoutClient(() => new LayoutWorker());
-  let layoutJob = 0;
-  let layoutBusy = false;
+  let run: LayoutRun | undefined;
   let preparing = false;
-  let layoutUndoMethod: LayoutMethod | undefined;
-  let layoutFocus: { selection: Selection; view: View } | null = null;
   $("#layout-options").innerHTML = Object.entries(layoutMethods)
     .map(
       ([value, label]) =>
@@ -66,17 +70,18 @@ export function createCanvasLayout({
         arrangementUndo.positions.size !== state.nodes.length ||
         state.nodes.some((n) => !arrangementUndo!.positions.has(n.type)))
     )
-      arrangementUndo = null;
-    $("#undo-layout").hidden = !arrangementUndo;
-    $<HTMLButtonElement>("#arrange").disabled =
-      layoutBusy || state.nodes.length === 0;
+      setUndo(null);
+    updateArrangeButton();
     $<HTMLInputElement>("#auto-arrange").checked = state.autoArrange;
     updateLayoutMethod();
   }
 
   function arrangeCanvas() {
     if (!state?.nodes.length) return;
-    applyLayout(measuredHeights(), { remember: true, fitView: true });
+    applyLayout(measuredHeights(), {
+      undoMethod: state.layoutMethod,
+      fitView: true,
+    });
   }
 
   function measuredHeights() {
@@ -97,61 +102,63 @@ export function createCanvasLayout({
   }
 
   function updateBusy() {
-    $("#canvas").setAttribute("aria-busy", String(layoutBusy || preparing));
+    $("#canvas").setAttribute("aria-busy", String(Boolean(run) || preparing));
   }
 
-  function setLayoutBusy(busy: boolean) {
-    layoutBusy = busy;
+  function updateArrangeButton() {
+    $<HTMLButtonElement>("#arrange").disabled =
+      Boolean(run) || !state?.nodes.length;
+  }
+
+  function setRun(next: LayoutRun | undefined) {
+    run = next;
     updateBusy();
-    $("#arrange").textContent = busy ? "Arranging…" : "Auto-arrange";
-    $<HTMLButtonElement>("#arrange").disabled = busy || !state?.nodes.length;
+    $("#arrange").textContent = run ? "Arranging…" : "Auto-arrange";
+    updateArrangeButton();
+  }
+
+  function setUndo(undo: ArrangementUndo | null) {
+    arrangementUndo = undo;
+    $("#undo-layout").hidden = !undo;
   }
 
   function cancelLayout() {
-    layoutJob++;
     layoutClient.cancel();
-    layoutFocus = null;
-    layoutUndoMethod = undefined;
-    setLayoutBusy(false);
+    setRun(undefined);
   }
 
   function applyLayout(
     heights: Map<string, number>,
     options: {
-      remember?: boolean;
+      undoMethod?: LayoutMethod;
       fitView?: boolean;
-      previousMethod?: LayoutMethod;
       geometry?: string;
-    } = {},
+    },
   ) {
-    const job = ++layoutJob,
-      workspace = state;
+    const workspace = state;
     const view = { ...state.view };
     const method = state.layoutMethod;
-    const previousMethod = layoutUndoMethod ?? options.previousMethod ?? method;
-    layoutUndoMethod = options.remember ? previousMethod : undefined;
-    layoutFocus = null;
-    const sameView = (a: View, b: View) =>
-      a.x === b.x && a.y === b.y && a.zoom === b.zoom;
-    function complete(positions: Map<string, Point>) {
+    const undoMethod =
+      options.undoMethod && (run?.undoMethod ?? options.undoMethod);
+    function complete(
+      positions: Map<string, Point>,
+      requested?: LayoutRun["focus"],
+    ) {
       const fitView =
         options.fitView && !isDragging() && sameView(view, state.view);
       const focus =
-        layoutFocus && !isDragging() && sameView(layoutFocus.view, state.view)
-          ? layoutFocus.selection
+        requested && !isDragging() && sameView(requested.view, state.view)
+          ? requested.selection
           : null;
-      setLayoutBusy(false);
-      if (options.remember) {
-        arrangementUndo = {
+      if (undoMethod)
+        setUndo({
           dataset: state.dataset,
           positions: new Map(
             state.nodes.map((n) => [n.type, { x: n.x, y: n.y }]),
           ),
           view: { ...state.view },
-          method: previousMethod,
-        };
-        $("#undo-layout").hidden = false;
-      }
+          method: undoMethod,
+        });
       applyPositions(positions);
       if (fitView) fit();
       else if (focus) focusType(focus.type, focus.field);
@@ -159,13 +166,13 @@ export function createCanvasLayout({
       save();
     }
     if (method === "standard") {
-      layoutClient.cancel();
+      cancelLayout();
       complete(standardPositions(heights));
-      layoutUndoMethod = undefined;
       return;
     }
     const geometry = options.geometry ?? layoutGeometry(heights);
-    setLayoutBusy(true);
+    const current: LayoutRun = { undoMethod };
+    setRun(current);
     layoutClient
       .layout({
         method,
@@ -180,15 +187,15 @@ export function createCanvasLayout({
       })
       .then((positions) => {
         if (
-          job === layoutJob &&
+          run === current &&
           state === workspace &&
           geometry === layoutGeometry(measuredHeights())
         )
-          complete(positions);
+          complete(positions, current.focus);
       })
       .catch((error: unknown) => {
         if (
-          job === layoutJob &&
+          run === current &&
           !(error instanceof Error && error.name === "AbortError")
         ) {
           console.warn("Layout failed", error);
@@ -196,11 +203,7 @@ export function createCanvasLayout({
         }
       })
       .finally(() => {
-        if (job === layoutJob) {
-          layoutUndoMethod = undefined;
-          layoutFocus = null;
-          setLayoutBusy(false);
-        }
+        if (run === current) setRun(undefined);
       });
   }
 
@@ -221,15 +224,14 @@ export function createCanvasLayout({
     const signature = layoutGeometry(heights);
     if (signature === layoutSignature) return;
     layoutSignature = signature;
-    arrangementUndo = null;
-    $("#undo-layout").hidden = true;
+    setUndo(null);
     applyLayout(heights, { geometry: signature });
     save();
   }
 
   function arrangeExpanded(heights?: Map<string, number>) {
     cancelLayout();
-    arrangementUndo = null;
+    setUndo(null);
     if (heights) {
       // Parked cards are already measured. Publish them directly at their
       // final coordinates instead of laying them all out at the origin.
@@ -247,13 +249,14 @@ export function createCanvasLayout({
 
   function undoArrangement() {
     if (!arrangementUndo) return;
+    const { positions, view, method } = arrangementUndo;
     cancelLayout();
     for (const node of state.nodes)
-      Object.assign(node, arrangementUndo.positions.get(node.type));
-    state.view = { ...arrangementUndo.view };
-    state.layoutMethod = arrangementUndo.method;
+      Object.assign(node, positions.get(node.type));
+    state.view = { ...view };
+    state.layoutMethod = method;
     layoutSignature = layoutGeometry(measuredHeights());
-    arrangementUndo = null;
+    setUndo(null);
     renderNodes();
     save();
   }
@@ -274,8 +277,7 @@ export function createCanvasLayout({
     layoutSignature = layoutGeometry(heights);
     if (state.nodes.length)
       applyLayout(heights, {
-        remember: true,
-        previousMethod,
+        undoMethod: previousMethod,
         geometry: layoutSignature,
       });
     save();
@@ -313,12 +315,14 @@ export function createCanvasLayout({
     },
     cancel: cancelLayout,
     trackFocus(selection: Selection | null) {
-      if (!selection) layoutFocus = null;
-      else if (layoutBusy) layoutFocus = { selection, view: { ...state.view } };
+      if (run)
+        run.focus = selection
+          ? { selection, view: { ...state.view } }
+          : undefined;
     },
     reset() {
       cancelLayout();
-      arrangementUndo = null;
+      setUndo(null);
       layoutSignature = "";
     },
   };
