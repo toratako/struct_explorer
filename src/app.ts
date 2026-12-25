@@ -1,10 +1,9 @@
 import type {
-  Dataset,
   DatasetEntry,
   GetJSON,
-  RecordMap,
-  Workspace,
+  InspectorContext,
   Manifest,
+  Workspace,
 } from "./types.ts";
 import {
   createState,
@@ -30,18 +29,21 @@ import { h } from "./ui/format.ts";
 import { $, closest, errorMessage } from "./ui/dom.ts";
 import licenseUrl from "../LICENSE.txt?url&no-inline";
 
-let data: Dataset,
-  datasetEntry: DatasetEntry,
-  records: RecordMap,
-  state: Workspace,
-  manifest: Manifest,
+type Session = Readonly<InspectorContext & { entry: DatasetEntry }>;
+
+let session: Session | undefined,
   toastTimer: number | undefined,
   datasetRequest: AbortController | undefined;
+
+function loaded(): Session {
+  if (!session) throw new Error("No dataset is loaded");
+  return session;
+}
 
 initTheme();
 
 const storage = createWorkspaceStorage({
-  getSnapshot: () => (state && data ? { data, state } : undefined),
+  getSnapshot: () => session,
   onStatus: (status) => {
     $("#save-status").textContent = status;
   },
@@ -51,10 +53,12 @@ const { save, flush: saveNow } = storage;
 const canvas = createCanvas({
   save,
   onSelectionChange: () => {
-    inspector.render({ data, records, state });
-    referencedBy.render(state);
+    const current = loaded();
+    inspector.render(current);
+    referencedBy.render(current.state);
   },
   onTypesChange: () => {
+    const { state } = loaded();
     typeIndex.render(state);
     referencedBy.render(state);
   },
@@ -68,8 +72,9 @@ const inspector = createInspector({
   onOpenPath: canvas.openReferencePath,
   onOpenTarget(type) {
     canvas.navigate(() => {
-      if (state.selection)
-        canvas.expand(state.selection.type, state.selection.field, false, type);
+      const { selection } = loaded().state;
+      if (selection)
+        canvas.expand(selection.type, selection.field, false, type);
       canvas.select(type);
     });
   },
@@ -127,9 +132,8 @@ async function getJSON<T>(url: string, signal?: AbortSignal): Promise<T> {
   return new Response(decoded).json();
 }
 
-async function loadDataset(id: string) {
-  const entry = manifest.datasets.find((d) => d.id === id);
-  if (!entry) throw new Error("Dataset not found.");
+async function loadDataset(entry: DatasetEntry) {
+  const id = entry.id;
   const datasetUrl = new URL(`data/${entry.path}`, document.baseURI);
   datasetRequest?.abort();
   datasetRequest = new AbortController();
@@ -142,16 +146,15 @@ async function loadDataset(id: string) {
     if (!signal.aborted) throw error;
   });
   if (!result || signal.aborted) return;
-  const [loaded, extensions] = result;
+  const [data, extensions] = result;
   saveNow();
-  data = loaded;
-  datasetEntry = entry;
   canvas.resetArrangement();
-  records = recordsById(data);
+  const records = recordsById(data);
   typeIndex.setDataset(data);
   referencedBy.setDataset(records);
   const restoration = storage.restore(data, id);
-  state = restoration.state;
+  const { state } = restoration;
+  session = { entry, data, records, state };
   if (restoration.failed) toast("Could not restore saved workspace.", true);
   sourceViewer.setDataset(data, entry);
   $<HTMLSelectElement>("#dataset").value = id;
@@ -162,24 +165,33 @@ async function loadDataset(id: string) {
     createRelationsTab(data, records),
     ...extensions.tabs,
   ]);
-  render();
+  render(session);
   save();
   if (extensions.errors.length) toast(extensions.errors.join("\n"), true);
 }
 
 function remove(type: string, withChildren = false) {
-  if (withChildren) removeTypeWithChildren(state, type);
-  else removeType(state, type);
-  render();
+  const current = loaded();
+  if (withChildren) removeTypeWithChildren(current.state, type);
+  else removeType(current.state, type);
+  render(current);
   save();
 }
 
-function render() {
+function render(current: Session) {
+  const { records, state } = current;
   $<HTMLButtonElement>("#clear-canvas").disabled = state.nodes.length === 0;
   typeIndex.render(state);
   canvas.render(records, state);
-  inspector.render({ data, records, state });
+  inspector.render(current);
   referencedBy.render(state);
+}
+
+function replaceWorkspace(current: Session, state: Workspace) {
+  session = { ...current, state };
+  $<HTMLInputElement>("#show-reserved").checked = state.showReserved;
+  render(session);
+  save();
 }
 
 function showInfo(title: string, html: string) {
@@ -238,13 +250,9 @@ function help() {
   );
 }
 
-$<HTMLSelectElement>("#dataset").addEventListener("change", () =>
-  loadDataset($<HTMLSelectElement>("#dataset").value).catch((error) => {
-    $<HTMLSelectElement>("#dataset").value = datasetEntry.id;
-    toast(errorMessage(error), true);
-  }),
-);
 function addSelectedType(type: string, fieldId: string | undefined) {
+  const current = loaded();
+  const { records, state } = current;
   canvas.navigate(() => {
     if (state.nodes.length === 0) state.view = { x: 0, y: 0, zoom: 1 };
     const existing = state.nodes.some((n) => n.type === type);
@@ -262,7 +270,7 @@ function addSelectedType(type: string, fieldId: string | undefined) {
       if (!state.expanded.includes(r.id)) state.expanded.push(r.id);
     }
     state.selection = { type: r.id, field: field?.id ?? null };
-    render();
+    render(current);
     if (!existing) canvas.placeAddedNode(r.id);
     if (innerWidth <= 800) setPanel("index", false, false);
     canvas.focusType(r.id, field?.id);
@@ -282,33 +290,31 @@ document.addEventListener("click", (event) => {
   if (close) $<HTMLDialogElement>(`#${close.dataset.close}`).close();
 });
 $<HTMLInputElement>("#show-reserved").addEventListener("change", () => {
-  if (state) {
-    state.showReserved = $<HTMLInputElement>("#show-reserved").checked;
-    canvas.render(records, state);
-    inspector.render({ data, records, state });
-    save();
-  }
+  if (!session) return;
+  const { records, state } = session;
+  state.showReserved = $<HTMLInputElement>("#show-reserved").checked;
+  canvas.render(records, state);
+  inspector.render(session);
+  save();
 });
 $<HTMLButtonElement>("#clear-canvas").addEventListener("click", () => {
-  if (!state?.nodes.length) return;
-  clearTypes(state);
+  if (!session?.state.nodes.length) return;
+  clearTypes(session.state);
   canvas.resetArrangement();
   canvas.highlightField(null);
-  render();
+  render(session);
   $("#canvas").focus({ preventScroll: true });
   save();
 });
 $("#reset").addEventListener("click", () => {
-  if (data) {
-    canvas.resetArrangement();
-    const { autoArrange, layoutMethod } = state;
-    state = createState(data);
-    state.autoArrange = autoArrange;
-    state.layoutMethod = layoutMethod;
-    $<HTMLInputElement>("#show-reserved").checked = false;
-    render();
-    save();
-  }
+  if (!session) return;
+  canvas.resetArrangement();
+  const { autoArrange, layoutMethod } = session.state;
+  replaceWorkspace(session, {
+    ...createState(session.data),
+    autoArrange,
+    layoutMethod,
+  });
 });
 $<HTMLDetailsElement>("#workspace-menu").addEventListener("click", (e) => {
   if (closest(e, "button"))
@@ -326,26 +332,23 @@ $("#about").addEventListener("click", () => {
   );
 });
 $("#data-info").addEventListener("click", () => {
-  if (!data) return;
+  if (!session) return;
+  const { data, entry } = session;
   const m = data.meta,
     coverage = m.referenceCoverage,
     analysis = m.analysisCoverage,
     skipped = analysis?.skipped ?? coverage.skipped;
   showInfo(
     "About Analysis",
-    `<dl><dt>Version</dt><dd>${h(m.version)}</dd><dt>Commit</dt><dd>${h(m.commit)}</dd><dt>Compiler</dt><dd>${h(m.compiler)}</dd><dt>Target</dt><dd>${h(m.target)}</dd><dt>Types</dt><dd>${data.records.length}</dd><dt>Scope</dt><dd>${analysis?.mode === "compilation-database" ? "Build files" : "Profile files"}</dd>${analysis ? `<dt>Type analysis</dt><dd>${analysis.parsed} / ${analysis.total} units</dd>` : ""}<dt>References</dt><dd>${coverage.parsed} / ${coverage.total} units</dd></dl><div class="detail-label">FLAGS</div><pre>${h(m.compilerArgs.join("\n"))}</pre>${skipped.length ? `<div class="detail-label">Excluded from analysis</div><pre>${h(skipped.map((s) => s.errors.join("\n")).join("\n\n"))}</pre>` : ""}${m.compilationDatabase ? `<p><a href="data/${h(datasetEntry.path.slice(0, datasetEntry.path.lastIndexOf("/") + 1) + m.compilationDatabase)}" target="_blank" rel="noopener">Build commands</a></p>` : ""}${datasetEntry.license ? `<p style="margin-top:20px"><a href="data/${h(datasetEntry.license)}" target="_blank" rel="noopener">Source license</a></p>` : ""}`,
+    `<dl><dt>Version</dt><dd>${h(m.version)}</dd><dt>Commit</dt><dd>${h(m.commit)}</dd><dt>Compiler</dt><dd>${h(m.compiler)}</dd><dt>Target</dt><dd>${h(m.target)}</dd><dt>Types</dt><dd>${data.records.length}</dd><dt>Scope</dt><dd>${analysis?.mode === "compilation-database" ? "Build files" : "Profile files"}</dd>${analysis ? `<dt>Type analysis</dt><dd>${analysis.parsed} / ${analysis.total} units</dd>` : ""}<dt>References</dt><dd>${coverage.parsed} / ${coverage.total} units</dd></dl><div class="detail-label">FLAGS</div><pre>${h(m.compilerArgs.join("\n"))}</pre>${skipped.length ? `<div class="detail-label">Excluded from analysis</div><pre>${h(skipped.map((s) => s.errors.join("\n")).join("\n\n"))}</pre>` : ""}${m.compilationDatabase ? `<p><a href="data/${h(entry.path.slice(0, entry.path.lastIndexOf("/") + 1) + m.compilationDatabase)}" target="_blank" rel="noopener">Build commands</a></p>` : ""}${entry.license ? `<p style="margin-top:20px"><a href="data/${h(entry.license)}" target="_blank" rel="noopener">Source license</a></p>` : ""}`,
   );
 });
 
 createWorkspaceFiles({
-  getDataset: () => data,
-  getState: () => state,
-  onImport(imported) {
-    state = imported;
+  getSession: () => session,
+  onImport(state) {
     canvas.resetArrangement();
-    $<HTMLInputElement>("#show-reserved").checked = state.showReserved;
-    render();
-    save();
+    replaceWorkspace(loaded(), state);
   },
   toast,
 });
@@ -391,28 +394,32 @@ document.addEventListener("keydown", (event) => {
   } else if (event.key.toLowerCase() === "i") {
     setPanel("inspector", Boolean($("#inspector-panel").hidden));
   } else if (event.key === "?") help();
-  else if (state && event.key === "Delete" && state.selection)
-    remove(state.selection.type);
+  else if (event.key === "Delete" && session?.state.selection)
+    remove(session.state.selection.type);
   else canvas.handleKeydown(event);
 });
 window.addEventListener("pagehide", saveNow);
 const setPanel = createPanels(canvas.updateView, inspector.refresh);
 
 async function init() {
-  manifest = await getJSON<Manifest>("data/manifest.json");
-  manifest.datasets.sort((a, b) =>
+  const { app, datasets } = await getJSON<Manifest>("data/manifest.json");
+  datasets.sort((a, b) =>
     a.label.localeCompare(b.label, "en", { sensitivity: "base" }),
   );
-  const { name } = manifest.app ?? {};
+  const { name } = app ?? {};
   if (typeof name === "string" && name.trim()) document.title = name;
-  $<HTMLSelectElement>("#dataset").innerHTML = manifest.datasets
+  const select = $<HTMLSelectElement>("#dataset");
+  select.innerHTML = datasets
     .map((d) => `<option value="${h(d.id)}">${h(d.label)}</option>`)
     .join("");
-  const preferred = storage.preferredDataset();
-  await loadDataset(
-    manifest.datasets.find((d) => d.id === preferred)?.id ??
-      manifest.datasets[0].id,
+  select.addEventListener("change", () =>
+    loadDataset(datasets[select.selectedIndex]).catch((error) => {
+      select.value = loaded().entry.id;
+      toast(errorMessage(error), true);
+    }),
   );
+  const preferred = storage.preferredDataset();
+  await loadDataset(datasets.find((d) => d.id === preferred) ?? datasets[0]);
 }
 init().catch((error) => {
   $("#nodes").innerHTML =
