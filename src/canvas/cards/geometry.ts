@@ -1,3 +1,4 @@
+import { fieldKey, type FieldKey } from "../../catalog/lookup.ts";
 import { $ } from "../../ui/dom.ts";
 
 interface CardSize {
@@ -20,7 +21,7 @@ export function fieldTop(row: HTMLElement) {
 
 export function createCardGeometry(
   nodeElements: Map<string, HTMLElement>,
-  fieldElements: Map<string, HTMLButtonElement>,
+  fieldElements: Map<FieldKey, HTMLButtonElement>,
   onResize: () => void,
 ) {
   const geometry = new WeakMap<HTMLElement, CardSize>();
@@ -98,7 +99,7 @@ export function createCardGeometry(
         card.querySelector<HTMLElement>(".node-header")!.offsetHeight);
     },
     fieldCenter(type: string, field: string) {
-      const row = fieldElements.get(`${type}|${field}`);
+      const row = fieldElements.get(fieldKey(type, field));
       if (!row) return;
       const { centers } = measurements(nodeElements.get(type)!);
       let center = centers.get(field);

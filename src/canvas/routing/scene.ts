@@ -1,4 +1,5 @@
 import type { GraphNode, Workspace } from "../../types.ts";
+import { fieldKey } from "../../catalog/lookup.ts";
 import { NODE_WIDTH } from "../../workspace/graph.ts";
 import type { RoutingScene } from "./drawing.ts";
 
@@ -33,7 +34,7 @@ export function createRoutingScene(state: Workspace, geometry: CardGeometry) {
     incoming[to].push(i);
     targets[from].add(to);
     return {
-      key: `${edge.from}|${edge.field}`,
+      key: fieldKey(edge.from, edge.field),
       target: edge.to,
       start: { x: 0, y: 0, side: 1 },
       end: { x: 0, y: 0, side: 1 },

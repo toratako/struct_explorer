@@ -6,7 +6,7 @@ import type {
   Selection,
   Workspace,
 } from "../../types.ts";
-import { findField } from "../../catalog/lookup.ts";
+import { fieldKey, findField } from "../../catalog/lookup.ts";
 import { createRoutingScene } from "../routing/scene.ts";
 import { BULK_EDGE_COUNT, createRoutingClient } from "../routing/client.ts";
 import { $ } from "../../ui/dom.ts";
@@ -29,7 +29,7 @@ interface PaintedEdge {
 
 // Own routing and SVG caches; the canvas owns the node and field elements.
 export function createCanvasEdges(nodes: ReturnType<typeof createCanvasNodes>) {
-  const { nodeElements, fieldElements } = nodes;
+  const { nodeElements } = nodes;
   let records: RecordMap;
   let graph: ReturnType<typeof createRoutingScene>;
   const edgeElements = new Map<string, PaintedEdge>();
@@ -323,7 +323,7 @@ export function createCanvasEdges(nodes: ReturnType<typeof createCanvasNodes>) {
     hoveredField: Selection | null,
   ) {
     const row = hoveredField
-      ? fieldElements.get(`${hoveredField.type}|${hoveredField.field}`)
+      ? nodes.row(hoveredField.type, hoveredField.field)
       : undefined;
     if (row !== highlightedRow) {
       highlightedRow?.classList.remove("highlighted");
@@ -393,7 +393,7 @@ export function createCanvasEdges(nodes: ReturnType<typeof createCanvasNodes>) {
   ) {
     const next = new Set<SVGGElement>();
     if (selection?.field) {
-      const edge = edgeElements.get(`${selection.type}|${selection.field}`);
+      const edge = edgeElements.get(fieldKey(selection.type, selection.field));
       if (edge) next.add(edge.element);
     } else if (selection) {
       for (const { element } of edgeElements.values())

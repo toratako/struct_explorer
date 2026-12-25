@@ -62,7 +62,7 @@ export function createCanvas({
       if (emphasis?.element === element) stopEmphasis();
     },
   });
-  const { nodeElements, fieldElements } = nodes;
+  const { nodeElements } = nodes;
   let edgeUpdate: EdgeUpdate | undefined;
   let hoveredField: Selection | null = null;
   let emphasis: { element: HTMLElement; animation: Animation } | undefined;
@@ -137,8 +137,7 @@ export function createCanvas({
         .get(selection.type)
         ?.querySelector<HTMLElement>(".node-overview");
     return (
-      (selection.field &&
-        fieldElements.get(`${selection.type}|${selection.field}`)) ||
+      nodes.row(selection.type, selection.field) ??
       nodeElements
         .get(selection.type)
         ?.querySelector<HTMLElement>(".node-select")
@@ -158,7 +157,7 @@ export function createCanvas({
     }
     const visible = changed
       ? nodes.fields(record, state).fields.includes(field)
-      : fieldElements.has(`${record.id}|${field.id}`);
+      : Boolean(nodes.row(record.id, field.id));
     if (!visible) {
       nodes.clearFilter(record.id);
       if (!state.expanded.includes(record.id)) state.expanded.push(record.id);
@@ -363,8 +362,7 @@ export function createCanvas({
     onTypesChange();
     if (reveal)
       revealElement(
-        (selection.field &&
-          fieldElements.get(`${selection.type}|${selection.field}`)) ||
+        nodes.row(selection.type, selection.field) ??
           nodeElements.get(selection.type),
       );
     save();
@@ -400,7 +398,7 @@ export function createCanvas({
       showField({ type: record.id, field: id });
       select(record.id, id);
       if (state.view.zoom < 0.6) focusType(record.id, id);
-      else revealElement(fieldElements.get(`${record.id}|${id}`), true);
+      else revealElement(nodes.row(record.id, id), true);
     });
     return true;
   }
@@ -443,7 +441,7 @@ export function createCanvas({
     const card = nodeElements.get(id);
     const node = state.nodes.find((node) => node.type === id);
     if (!card || !node) return;
-    const row = field ? fieldElements.get(`${id}|${field}`) : undefined;
+    const row = nodes.row(id, field);
     raiseNode(id);
     focus = { type: id, field };
     quickZoomType = undefined;
@@ -519,8 +517,8 @@ export function createCanvas({
       height: area.height / state.view.zoom,
     };
     const field =
-      state.selection?.type === type && state.selection.field
-        ? fieldElements.get(`${type}|${state.selection.field}`)
+      state.selection?.type === type
+        ? nodes.row(type, state.selection.field)
         : undefined;
     const focus = {
       x: 0,

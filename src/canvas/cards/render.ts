@@ -13,6 +13,7 @@ import {
   type CardContent,
 } from "./content.ts";
 import { $ } from "../../ui/dom.ts";
+import { fieldKey, type FieldKey } from "../../catalog/lookup.ts";
 import { createCardGeometry } from "./geometry.ts";
 import { cardFields, type FieldFilter } from "./fields.ts";
 
@@ -40,7 +41,7 @@ export function createCanvasNodes({
   onDiscard: (element: HTMLElement) => void;
 }) {
   const nodeElements = new Map<string, HTMLElement>();
-  const fieldElements = new Map<string, HTMLButtonElement>();
+  const fieldElements = new Map<FieldKey, HTMLButtonElement>();
   const renderedNodes = new Map<string, CardContent>();
   let prepared:
     | {
@@ -52,7 +53,7 @@ export function createCanvasNodes({
   const filters = new Map<string, FieldFilter>();
   let datasetRecords: RecordMap;
   let workspace: Workspace;
-  let connectedFields = new Set<string>();
+  let connectedFields = new Set<FieldKey>();
   let selectedNode: HTMLElement | undefined;
   let selectedField: HTMLButtonElement | undefined;
   const geometry = createCardGeometry(nodeElements, fieldElements, onResize);
@@ -229,10 +230,12 @@ export function createCanvasNodes({
     const present = new Set(state.nodes.map((node) => node.type));
     const expanded = new Set(state.expanded);
     const connections = connectionsByType(state);
-    const connected = new Set(state.edges.map((e) => `${e.from}|${e.field}`));
+    const connected = new Set(
+      state.edges.map((e) => fieldKey(e.from, e.field)),
+    );
     function forgetFields(id: string) {
       for (const field of renderedNodes.get(id)?.fields ?? [])
-        fieldElements.delete(`${id}|${field.id}`);
+        fieldElements.delete(fieldKey(id, field.id));
     }
     function discard(element: HTMLElement) {
       onDiscard(element);
@@ -344,7 +347,7 @@ export function createCanvasNodes({
             for (const row of element.querySelectorAll<HTMLButtonElement>(
               ".field-row[data-field]",
             ))
-              fieldElements.set(`${r.id}|${row.dataset.field}`, row);
+              fieldElements.set(fieldKey(r.id, row.dataset.field!), row);
           }
         }
         geometry.measureCard(element);
@@ -365,11 +368,15 @@ export function createCanvasNodes({
     updateStacking(state.zOrder);
   }
 
+  function row(type: string, field: string | null) {
+    return field === null
+      ? undefined
+      : fieldElements.get(fieldKey(type, field));
+  }
+
   function updateSelection(selection: Selection | null) {
     const node = selection ? nodeElements.get(selection.type) : undefined;
-    const field = selection
-      ? fieldElements.get(`${selection.type}|${selection.field}`)
-      : undefined;
+    const field = selection ? row(selection.type, selection.field) : undefined;
     if (node !== selectedNode) {
       selectedNode?.classList.remove("selected");
       node?.classList.add("selected");
@@ -427,7 +434,7 @@ export function createCanvasNodes({
 
   return {
     nodeElements,
-    fieldElements,
+    row,
     render,
     height: geometry.height,
     headerHeight: geometry.headerHeight,
