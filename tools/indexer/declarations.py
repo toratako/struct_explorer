@@ -9,7 +9,7 @@ from ctypes import POINTER, byref, c_int, c_size_t, c_uint, c_void_p, cast
 from pathlib import Path
 
 from .ast_walk import NativeWalk
-from .source_metadata import clean_comment
+from .source_metadata import clean_comment, read_lines
 
 try:
     from clang import cindex as cx
@@ -199,9 +199,7 @@ class Extractor:
             relative = (
                 path.removeprefix("@build/") if path.startswith("@build/") else path
             )
-            self.sources[path] = (
-                (base / relative).read_text(errors="replace").splitlines()
-            )
+            self.sources[path] = read_lines(base / relative)
         return path
 
     def stable(self, usr):

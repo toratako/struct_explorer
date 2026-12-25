@@ -14,6 +14,15 @@ SOURCE_TRIVIA = re.compile(
 )
 
 
+def read_lines(path, encoding=None, errors="replace"):
+    """Lines as Clang numbers them. str.splitlines() also breaks at form feeds."""
+    # Text mode has already turned CRLF and lone CR, which Clang counts, into LF.
+    lines = path.read_text(encoding=encoding, errors=errors).split("\n")
+    if not lines[-1]:
+        lines.pop()
+    return lines
+
+
 def clean_comment(raw):
     if not raw:
         return ""

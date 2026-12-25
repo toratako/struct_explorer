@@ -14,6 +14,7 @@ from pathlib import Path
 
 from .compilation import CompileCommand, read_commands
 from .selection import belongs_to_project, matches, select_records
+from .source_metadata import read_lines
 
 # Bump when extraction changes stored records, identities, aliases or references.
 # Formatting and collection-scope changes do not invalidate parsed syntax.
@@ -875,7 +876,11 @@ def analyze_build(config, progress=None):
             raise ValueError(
                 f"Cached source is outside the source directory: {relative}"
             )
-        sources[relative] = file.read_text(errors="replace").splitlines()
+        sources[relative] = read_lines(file)
+    # Caches written by earlier versions hold text from wrongly split lines.
+    for uses in references.values():
+        for use in uses:
+            use["text"] = sources[use["file"]][use["line"] - 1].strip()
     command_data = [
         {
             "file": relative_file(c.file, config.source, build_root),

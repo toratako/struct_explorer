@@ -3,6 +3,8 @@
 import json
 from pathlib import Path
 
+from .source_metadata import read_lines
+
 
 def _relations(path):
     if path is None:
@@ -45,7 +47,7 @@ def _evidence(item, root, sources):
         ):
             raise ValueError(f"Invalid annotation evidence: {location}")
         if file not in sources:
-            sources[file] = (root / file).read_text(encoding="utf-8").splitlines()
+            sources[file] = read_lines(root / file, "utf-8", "strict")
         lines = sources[file]
         actual = "\n".join(s.strip() for s in lines[line - 1 : end])
         if end > len(lines) or actual != text.strip():

@@ -596,6 +596,59 @@ class BuildTests(unittest.TestCase):
         commands = json.loads((self.output / "build/compilation.json").read_text())
         self.assertEqual([c["file"] for c in commands["commands"]], ["owner.c"])
 
+    def test_source_lines_are_numbered_as_clang_numbers_them(self):
+        # str.splitlines() also breaks at these; Clang does not. A lone CR it does.
+        self.commands.clear()
+        self.add(
+            "breaks.c",
+            "struct Item { int value; };\r"
+            "/* \f \v \x1c \x1d \x1e \x85 \u2028 \u2029 */\n"
+            "int get(struct Item *i) {\n"
+            "return i->value;\n}\n",
+            ["cc"],
+        )
+        annotations = Path(self.temp.name) / "annotations.json"
+        relation = {
+            "owner": {"name": "Item", "file": "breaks.c"},
+            "field": "value",
+            "target": {"name": "Item", "file": "breaks.c"},
+            "evidence": [{"file": "breaks.c", "line": 4, "text": "return i->value;"}],
+        }
+        annotations.write_text(
+            json.dumps({"schemaVersion": 1, "relations": [relation]})
+        )
+        cache = Path(self.temp.name) / "cache"
+
+        def reference_line(dataset="build"):
+            data = json.loads((self.output / dataset / "index.json").read_text())
+            [[use]] = data["references"].values()
+            path = self.output / dataset / data["sources"]["breaks.c"]
+            lines = json.loads(gzip.decompress(path.read_bytes()))
+            return use["line"], use["text"], lines[use["line"] - 1], len(lines)
+
+        def build_line():
+            self.run_build(cache_dir=str(cache), annotations=str(annotations))
+            return reference_line()
+
+        expected = (4, "return i->value;", "return i->value;", 5)
+        self.assertEqual(build_line(), expected)
+        config = {
+            "source": str(self.root),
+            "output": str(self.output),
+            "id": "single",
+            "label": "Single",
+            "translation_units": ["breaks.c"],
+            "reference_globs": ["breaks.c"],
+        }
+        extract(resolve_config(config))
+        self.assertEqual(reference_line("single"), expected)
+        [entry] = cache.iterdir()
+        saved = json.loads(gzip.decompress(entry.read_bytes()))
+        [[use]] = saved["result"]["references"].values()
+        use["text"] = "wrong line"
+        entry.write_bytes(gzip.compress(json.dumps(saved).encode()))
+        self.assertEqual(build_line(), expected)
+
     def test_parallel_headers_keep_the_includer_layout_and_serial_results(self):
         (self.include / "a_context.h").write_text(
             '#define EXTRA_WIDE 1\n#include "z_inner.h"\n'
