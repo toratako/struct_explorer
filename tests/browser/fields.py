@@ -10,6 +10,7 @@ from tests.browser.support.actions import (
     select_dataset,
     set_zoom,
     wait_for_canvas_updates,
+    wait_for_navigation,
 )
 from tests.browser.support.assertions import contrast_check, contrast_ratio
 from tests.browser.support.geometry import assert_in_view, positions
@@ -166,6 +167,7 @@ def run(url, chromium):
         query.fill("last_link")
         rows.focus()
         page.keyboard.press("Enter")
+        wait_for_navigation(page)
         query.fill("")
         expect(rows).to_have_count(26)
         linked.check()
