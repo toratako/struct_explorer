@@ -562,6 +562,40 @@ class BuildTests(unittest.TestCase):
         owner = next(r for r in records if r["name"] == "Owner")
         self.assertEqual(owner["fields"][0]["target"], item[0]["id"])
 
+    def test_included_implementation_fragment_is_not_counted_as_a_failed_command(self):
+        (self.root / "owner.c").write_text(
+            'struct Frag { int used; };\n#include "frag.c"\n'
+        )
+        (self.root / "frag.c").write_text(
+            "static int read(struct Frag *f) { return f->used; }\n"
+        )
+        report = extract(
+            resolve_config(
+                {
+                    "source": str(self.root),
+                    "output": str(self.output),
+                    "id": "build",
+                    "label": "Build",
+                    "translation_unit_globs": ["owner.c", "frag.c"],
+                    "reference_globs": ["owner.c", "frag.c"],
+                    "jobs": 1,
+                }
+            )
+        )
+        coverage = report["analysisCoverage"]
+        self.assertEqual(report["status"], "ok")
+        self.assertEqual((coverage["parsed"], coverage["total"]), (1, 1))
+        self.assertEqual(
+            coverage["excluded"],
+            [{"file": "frag.c", "reason": "included implementation fragment"}],
+        )
+        self.assertEqual(
+            coverage["references"], {"parsed": 1, "total": 1, "skipped": []}
+        )
+        self.assertEqual(report["references"], 1)
+        commands = json.loads((self.output / "build/compilation.json").read_text())
+        self.assertEqual([c["file"] for c in commands["commands"]], ["owner.c"])
+
     def test_parallel_headers_keep_the_includer_layout_and_serial_results(self):
         (self.include / "a_context.h").write_text(
             '#define EXTRA_WIDE 1\n#include "z_inner.h"\n'
@@ -1228,7 +1262,7 @@ class BuildTests(unittest.TestCase):
                 "headers": ["include/model.h"],
                 "include_dirs": ["include"],
                 "defines": ["WIDE=1"],
-                "translation_unit_globs": ["*.c"],
+                "translation_unit_globs": ["owner.c", "frag.c"],
                 "header_globs": ["include/*.h"],
                 "exclude_globs": ["include/excluded.h"],
                 "jobs": 1,
