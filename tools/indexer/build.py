@@ -7,6 +7,7 @@ import multiprocessing
 import os
 import re
 from concurrent.futures import ProcessPoolExecutor
+from contextlib import contextmanager
 from dataclasses import dataclass, replace
 from functools import lru_cache
 from pathlib import Path
@@ -614,14 +615,61 @@ def header_commands(header, contexts, config):
 
 
 def parse_header(request):
-    task, contextual = request
+    header, task, contextual = request
     command, result = task.command, parse_command(task)
     if result["errors"]:
         # Private headers may require declarations from their includer.
         contextual_result = parse_command(replace(task, command=contextual))
         if not contextual_result["errors"]:
             command, result = contextual, contextual_result
-    return command, result
+    return header, command, result
+
+
+@contextmanager
+def ordered_map(jobs, function, items):
+    if jobs == 1 or not items:
+        yield map(function, items)
+        return
+    executor = ProcessPoolExecutor(
+        max_workers=jobs,
+        mp_context=multiprocessing.get_context("spawn"),
+        max_tasks_per_child=20,
+    )
+    try:
+        yield executor.map(function, items, chunksize=1, buffersize=jobs * 2)
+    finally:
+        executor.shutdown()
+
+
+@dataclass(frozen=True)
+class Outcome:
+    file: str
+    errors: list
+    references: bool = False
+
+
+def failures(outcomes):
+    return [{"file": o.file, "errors": o.errors} for o in outcomes if o.errors]
+
+
+def coverage_report(mode, outcomes, excluded, headers, supplemental):
+    skipped = failures(outcomes)
+    referencing = [o for o in outcomes if o.references]
+    unreferenced = failures(referencing)
+    return {
+        "mode": mode,
+        "complete": not skipped,
+        "parsed": len(outcomes) - len(skipped),
+        "total": len(outcomes),
+        "skipped": skipped,
+        "excluded": excluded,
+        "headers": {"total": headers, "supplemental": supplemental},
+        "references": {
+            "parsed": len(referencing) - len(unreferenced),
+            "total": len(referencing),
+            "skipped": unreferenced,
+        },
+    }
 
 
 def analyze_build(config, progress=None):
@@ -629,7 +677,7 @@ def analyze_build(config, progress=None):
 
     if config.compilation_database:
         default_arguments = ["-fparse-all-comments", *config.clang_args]
-        commands, excluded = read_commands(
+        commands, excluded, outside = read_commands(
             config.compilation_database,
             config.source,
             config.clang_args,
@@ -646,7 +694,7 @@ def analyze_build(config, progress=None):
         commands = [
             CompileCommand(p, config.source, arguments, "clang") for p in sorted(files)
         ]
-        excluded = []
+        excluded, outside = [], []
         if config.headers or not commands:
             commands.insert(
                 0,
@@ -699,51 +747,32 @@ def analyze_build(config, progress=None):
         for c in commands
     ]
     merged = BuildRecords()
-    skipped = []
+    outcomes = []
+    failed = 0
     targets = set()
     included = set()
     context_sources = {}
-    reference_coverage = {"parsed": 0, "total": 0, "skipped": []}
-    if config.jobs == 1:
-        results = map(parse_command, tasks)
-        executor = None
-    else:
-        executor = ProcessPoolExecutor(
-            max_workers=config.jobs,
-            mp_context=multiprocessing.get_context("spawn"),
-            max_tasks_per_child=20,
+
+    def merge(command, result):
+        normalize_type_paths(
+            result, config.source, command.directory, build_root, command.arguments
         )
-        results = executor.map(
-            parse_command, tasks, chunksize=1, buffersize=config.jobs * 2
-        )
-    try:
-        for index, result in enumerate(results):
-            if tasks[index].references:
-                reference_coverage["total"] += 1
-                if result["errors"]:
-                    reference_coverage["skipped"].append(
-                        {"file": result["file"], "errors": result["errors"]}
-                    )
-                else:
-                    reference_coverage["parsed"] += 1
+        merged.add(result)
+        targets.add(result["target"])
+        included.update(result["includes"])
+
+    with ordered_map(config.jobs, parse_command, tasks) as results:
+        for index, (task, result) in enumerate(zip(tasks, results, strict=True)):
+            command = task.command
+            outcomes.append(Outcome(result["file"], result["errors"], task.references))
             if result["errors"]:
-                skipped.append({"file": result["file"], "errors": result["errors"]})
+                failed += 1
                 if progress:
                     progress(
                         f"{config.dataset_id}: failed {result['file']}: {result['errors'][0]}"
                     )
             else:
-                normalize_type_paths(
-                    result,
-                    config.source,
-                    commands[index].directory,
-                    build_root,
-                    commands[index].arguments,
-                )
-                merged.add(result)
-                targets.add(result["target"])
-                included.update(result["includes"])
-                command = commands[index]
+                merge(command, result)
                 fragments = tuple(
                     path
                     for name in result["includes"]
@@ -759,29 +788,18 @@ def analyze_build(config, progress=None):
                     context_sources[id(command)] = (command.file, *fragments)
             if progress and ((index + 1) % 20 == 0 or index + 1 == len(commands)):
                 progress(
-                    f"{config.dataset_id}: build commands {index + 1}/{len(commands)}, failed {len(skipped)}"
+                    f"{config.dataset_id}: build commands {index + 1}/{len(commands)}, failed {failed}"
                 )
-    finally:
-        if executor:
-            executor.shutdown()
     if not config.compilation_database:
         # Some projects include implementation fragments such as free.c from
         # their owning translation unit. Its successful AST already covers them.
         fragments = {
-            item["file"]
-            for item in skipped
-            if str(config.source / item["file"]) in included
+            o.file
+            for o in outcomes
+            if o.errors and str(config.source / o.file) in included
         }
-        skipped = [item for item in skipped if item["file"] not in fragments]
-        reference_fragments = [
-            item for item in reference_coverage["skipped"] if item["file"] in fragments
-        ]
-        reference_coverage["total"] -= len(reference_fragments)
-        reference_coverage["skipped"] = [
-            item
-            for item in reference_coverage["skipped"]
-            if item["file"] not in fragments
-        ]
+        outcomes = [o for o in outcomes if o.file not in fragments]
+        failed = len(failures(outcomes))
         excluded.extend(
             {"file": file, "reason": "included implementation fragment"}
             for file in sorted(fragments)
@@ -803,94 +821,47 @@ def analyze_build(config, progress=None):
             p.resolve().relative_to(config.source).as_posix(), config
         )
     }
-    header_count = 0
+    build_commands = len(commands)
     contexts = HeaderContexts(commands, context_sources)
     requests = []
     for header in sorted(headers):
         if str(header) in included:
             continue
         command, contextual = header_commands(header, contexts, config)
-        requests.append((header, (parse_task(command, False), contextual)))
-    executor = None
-    if config.jobs == 1 or not requests:
-        results = (
-            (header, parse_header(request))
-            for header, request in requests
-            if str(header) not in included
-        )
-    else:
-        executor = ProcessPoolExecutor(
-            max_workers=config.jobs,
-            mp_context=multiprocessing.get_context("spawn"),
-            max_tasks_per_child=20,
-        )
-        results = zip(
-            (header for header, _ in requests),
-            executor.map(
-                parse_header,
-                (request for _, request in requests),
-                chunksize=1,
-                buffersize=config.jobs * 2,
-            ),
-            strict=True,
-        )
-    try:
-        for header, (command, result) in results:
+        requests.append((header, parse_task(command, False), contextual))
+    if config.jobs == 1:
+        # Checked as each request is taken: never parse a header that an
+        # earlier one turned out to include.
+        requests = (r for r in requests if str(r[0]) not in included)
+    with ordered_map(config.jobs, parse_header, requests) as results:
+        for header, command, result in results:
             # Merge in the same order as serial analysis. An earlier header
             # may include this one under required macros: ignore a speculative
             # standalone result rather than introducing a different layout.
             if str(header) in included:
                 continue
-            header_count += 1
             commands.append(command)
+            relative = header.relative_to(config.source)
+            outcomes.append(Outcome(relative.as_posix(), result["errors"]))
             if result["errors"]:
-                skipped.append(
-                    {
-                        "file": header.relative_to(config.source).as_posix(),
-                        "errors": result["errors"],
-                    }
-                )
+                failed += 1
                 if progress:
                     progress(
-                        f"{config.dataset_id}: failed header {header.relative_to(config.source)}: {result['errors'][0]}"
+                        f"{config.dataset_id}: failed header {relative}: {result['errors'][0]}"
                     )
             else:
-                normalize_type_paths(
-                    result,
-                    config.source,
-                    command.directory,
-                    build_root,
-                    command.arguments,
-                )
-                merged.add(result)
-                targets.add(result["target"])
-                included.update(result["includes"])
+                merge(command, result)
             if progress:
-                progress(
-                    f"{config.dataset_id}: header {header.relative_to(config.source)}, failed {len(skipped)}"
-                )
-    finally:
-        if executor:
-            executor.shutdown()
-    external = [
-        {"file": e["file"], "errors": [e["reason"]]}
-        for e in excluded
-        if e["reason"] == "outside source directory"
-    ]
-    skipped.extend(external)
-    coverage = {
-        "mode": "compilation-database"
-        if config.compilation_database
-        else "source-files",
-        "complete": not skipped,
-        "parsed": len(commands) + len(external) - len(skipped),
-        "total": len(commands) + len(external),
-        "skipped": skipped,
-        "excluded": excluded,
-        "headers": {"total": len(headers), "supplemental": header_count},
-        "references": reference_coverage,
-    }
-    if skipped and not config.allow_partial:
+                progress(f"{config.dataset_id}: header {relative}, failed {failed}")
+    outcomes.extend(Outcome(file, ["outside source directory"]) for file in outside)
+    coverage = coverage_report(
+        "compilation-database" if config.compilation_database else "source-files",
+        outcomes,
+        excluded,
+        headers=len(headers),
+        supplemental=len(commands) - build_commands,
+    )
+    if not coverage["complete"] and not config.allow_partial:
         raise BuildAnalysisError(coverage)
     records, references = merged.materialize()
     records, references, source_files = select_records(records, references, config)

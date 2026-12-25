@@ -184,6 +184,7 @@ def read_commands(path, source, overrides=(), resource_dir=None):
         raise ValueError("Compilation database must be a nonempty JSON array")
     commands = []
     excluded = []
+    outside = []
     seen = set()
     for index, entry in enumerate(data):
         if not isinstance(entry, dict) or not all(
@@ -236,6 +237,7 @@ def read_commands(path, source, overrides=(), resource_dir=None):
             continue
         if not file.is_relative_to(source) and not file.is_relative_to(path.parent):
             excluded.append({"file": str(file), "reason": "outside source directory"})
+            outside.append(str(file))
             continue
         compiler, args = parser_arguments(argv, directory, file)
         args = (*args, *overrides)
@@ -249,4 +251,4 @@ def read_commands(path, source, overrides=(), resource_dir=None):
             seen.add(key)
     if not commands:
         raise ValueError("Compilation database has no source-local C/C++ commands")
-    return commands, excluded
+    return commands, excluded, outside
