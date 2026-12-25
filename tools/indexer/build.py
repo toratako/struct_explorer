@@ -7,6 +7,7 @@ import multiprocessing
 import os
 import re
 from concurrent.futures import ProcessPoolExecutor
+from dataclasses import dataclass, replace
 from functools import lru_cache
 from pathlib import Path
 
@@ -129,50 +130,106 @@ def display_path(text, root, build_root):
     return text.replace(str(root), "<source>")
 
 
-def parse_command(task):
-    root, command, references, cache_directory, parser_version, build_root = task
-    cpp = command_is_cpp(command)
-    if cpp:
-        parser_version = digest([parser_version, CPP_PARSER_SCHEMA])
-    root = Path(root)
-    build_root = Path(build_root) if build_root else None
-    key_parts = [
-        str(root),
-        str(command.file),
-        command.arguments,
-        references,
-        parser_version,
-        str(build_root) if build_root else None,
-        command.contents,
-        command.include_after,
-    ]
-    overlays = overlay_fingerprint(command)
-    if overlays is None:
-        cache_directory = None
-    elif overlays:
-        key_parts.append(["vfs", overlays])
-    key = digest(key_parts)
-    cache = Path(cache_directory) / f"{key}.json.gz" if cache_directory else None
-    candidates = [(cache, key)] if cache else []
-    if cache and not references:
-        with_references = [*key_parts]
-        with_references[3] = True
-        reference_key = digest(with_references)
-        candidates.append(
-            (Path(cache_directory) / f"{reference_key}.json.gz", reference_key)
-        )
-    for candidate, expected_key in candidates:
-        if not candidate.is_file():
-            continue
+@dataclass(frozen=True)
+class ParseCache:
+    directory: Path
+    parser_version: str
+    key: str
+    superset_key: str | None
+
+    def load(self):
+        for key in filter(None, (self.key, self.superset_key)):
+            candidate = self.directory / f"{key}.json.gz"
+            if not candidate.is_file():
+                continue
+            try:
+                saved = json.loads(gzip.decompress(candidate.read_bytes()))
+                if saved["key"] == key and dependencies_current(saved):
+                    result = saved["result"]
+                    if self.superset_key:
+                        result["references"] = {}
+                    return result
+            except OSError, ValueError, KeyError, TypeError:
+                pass
+        return None
+
+    def save(self, dependencies, result):
+        dependency_stamps = {str(p): stamp(p) for p in dependencies}
+        saved = {
+            "key": self.key,
+            "parser_version": self.parser_version,
+            "dependencies": dependency_stamps,
+            "dependencyDigests": {
+                name: dependency_digest(name, tuple(metadata))
+                for name, metadata in dependency_stamps.items()
+            },
+            "result": result,
+        }
+        cache = self.directory / f"{self.key}.json.gz"
         try:
-            saved = json.loads(gzip.decompress(candidate.read_bytes()))
-            if saved["key"] == expected_key and dependencies_current(saved):
-                result = saved["result"]
-                if not references:
-                    result["references"] = {}
-                return result
-        except OSError, ValueError, KeyError, TypeError:
+            self.directory.mkdir(parents=True, exist_ok=True)
+            temporary = cache.with_suffix(f".{os.getpid()}.tmp")
+            temporary.write_bytes(
+                gzip.compress(
+                    json.dumps(saved, ensure_ascii=False).encode(),
+                    compresslevel=3,
+                    mtime=0,
+                )
+            )
+            temporary.replace(cache)
+        except OSError:
             pass
+
+
+@dataclass(frozen=True)
+class ParseTask:
+    """One command to parse. Spawned workers receive it, so fields must pickle."""
+
+    root: Path
+    command: CompileCommand
+    references: bool
+    cache_dir: Path | None
+    parser_version: str
+    build_root: Path | None
+
+    def cache(self):
+        if not self.cache_dir:
+            return None
+        overlays = overlay_fingerprint(self.command)
+        if overlays is None:
+            return None
+        parser_version = self.parser_version
+        if command_is_cpp(self.command):
+            parser_version = digest([parser_version, CPP_PARSER_SCHEMA])
+
+        def key(references):
+            parts = [
+                str(self.root),
+                str(self.command.file),
+                self.command.arguments,
+                references,
+                parser_version,
+                str(self.build_root) if self.build_root else None,
+                self.command.contents,
+                self.command.include_after,
+            ]
+            if overlays:
+                parts.append(["vfs", overlays])
+            return digest(parts)
+
+        return ParseCache(
+            self.cache_dir,
+            parser_version,
+            key(self.references),
+            None if self.references else key(True),
+        )
+
+
+def parse_command(task):
+    root, command, build_root = task.root, task.command, task.build_root
+    cache = task.cache()
+    if cache and (cached := cache.load()) is not None:
+        return cached
 
     from .declarations import Extractor, cx, target_triple
 
@@ -214,7 +271,7 @@ def parse_command(task):
         result["includes"] = sorted(str(p) for p in dependencies)
         ex.collect(tu)
         ex.materialize()
-        if references:
+        if task.references:
             ex.references(tu)
         result.update(
             records=list(ex.records.values()),
@@ -224,30 +281,7 @@ def parse_command(task):
             forwardBindings=ex.forward_bindings,
         )
         if cache:
-            dependency_stamps = {str(p): stamp(p) for p in dependencies}
-            saved = {
-                "key": key,
-                "parser_version": parser_version,
-                "dependencies": dependency_stamps,
-                "dependencyDigests": {
-                    name: dependency_digest(name, tuple(metadata))
-                    for name, metadata in dependency_stamps.items()
-                },
-                "result": result,
-            }
-            try:
-                cache.parent.mkdir(parents=True, exist_ok=True)
-                temporary = cache.with_suffix(f".{os.getpid()}.tmp")
-                temporary.write_bytes(
-                    gzip.compress(
-                        json.dumps(saved, ensure_ascii=False).encode(),
-                        compresslevel=3,
-                        mtime=0,
-                    )
-                )
-                temporary.replace(cache)
-            except OSError:
-                pass
+            cache.save(dependencies, result)
     except Exception as error:
         result["errors"] = [str(error).replace(str(root) + "/", "")]
     finally:
@@ -564,10 +598,10 @@ def header_commands(header, contexts, config):
 
 def parse_header(request):
     task, contextual = request
-    command, result = task[1], parse_command(task)
+    command, result = task.command, parse_command(task)
     if result["errors"]:
         # Private headers may require declarations from their includer.
-        contextual_result = parse_command((task[0], contextual, *task[2:]))
+        contextual_result = parse_command(replace(task, command=contextual))
         if not contextual_result["errors"]:
             command, result = contextual, contextual_result
     return command, result
@@ -623,18 +657,25 @@ def analyze_build(config, progress=None):
         raise ValueError("No compilation commands match the project source scope")
     version = compiler_version()
     parser_version = digest([version, PARSER_SCHEMA])
+
+    def parse_task(command, references):
+        return ParseTask(
+            config.source,
+            command,
+            references,
+            config.cache_dir,
+            parser_version,
+            build_root,
+        )
+
     tasks = [
-        (
-            str(config.source),
+        parse_task(
             c,
             c.contents is None
             and config.analyze_references
             and matches(
                 relative_file(c.file, config.source, build_root), config.reference_globs
             ),
-            str(config.cache_dir) if config.cache_dir else None,
-            parser_version,
-            str(build_root) if build_root else None,
         )
         for c in commands
     ]
@@ -658,7 +699,7 @@ def analyze_build(config, progress=None):
         )
     try:
         for index, result in enumerate(results):
-            if tasks[index][2]:
+            if tasks[index].references:
                 reference_coverage["total"] += 1
                 if result["errors"]:
                     reference_coverage["skipped"].append(
@@ -750,15 +791,7 @@ def analyze_build(config, progress=None):
         if str(header) in included:
             continue
         command, contextual = header_commands(header, contexts, config)
-        task = (
-            str(config.source),
-            command,
-            False,
-            str(config.cache_dir) if config.cache_dir else None,
-            parser_version,
-            str(build_root) if build_root else None,
-        )
-        requests.append((header, (task, contextual)))
+        requests.append((header, (parse_task(command, False), contextual)))
     executor = None
     if config.jobs == 1 or not requests:
         results = (

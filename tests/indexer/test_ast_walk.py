@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from tools.indexer.ast_walk import library
-from tools.indexer.build import parse_command
+from tools.indexer.build import ParseTask, parse_command
 from tools.indexer.compilation import CompileCommand
 
 
@@ -28,8 +28,8 @@ class NativeWalkTests(unittest.TestCase):
                 "  return local.node->value + captured();\n"
                 "}\n"
             )
-            task = (
-                str(root),
+            task = ParseTask(
+                root,
                 CompileCommand(source, root, ("-std=c++17",), "clang++"),
                 True,
                 None,
