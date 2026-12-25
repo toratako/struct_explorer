@@ -177,19 +177,21 @@ class ParseCache:
         return None
 
     def save(self, dependencies, result):
-        dependency_stamps = {str(p): stamp(p) for p in dependencies}
-        saved = {
-            "key": self.key,
-            "parser_version": self.parser_version,
-            "dependencies": dependency_stamps,
-            "dependencyDigests": {
-                name: dependency_digest(name, tuple(metadata))
-                for name, metadata in dependency_stamps.items()
-            },
-            "result": result,
-        }
-        cache = self.directory / f"{self.key}.json.gz"
+        # A dependency supplied only by an overlay cannot be stamped. That, like
+        # an unwritable directory, leaves the result uncached.
         try:
+            dependency_stamps = {str(p): stamp(p) for p in dependencies}
+            saved = {
+                "key": self.key,
+                "parser_version": self.parser_version,
+                "dependencies": dependency_stamps,
+                "dependencyDigests": {
+                    name: dependency_digest(name, tuple(metadata))
+                    for name, metadata in dependency_stamps.items()
+                },
+                "result": result,
+            }
+            cache = self.directory / f"{self.key}.json.gz"
             self.directory.mkdir(parents=True, exist_ok=True)
             temporary = cache.with_suffix(f".{os.getpid()}.tmp")
             temporary.write_bytes(

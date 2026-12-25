@@ -663,6 +663,30 @@ class BuildTests(unittest.TestCase):
                 records = self.snapshot()["records"]
                 self.assertEqual([r["size"] for r in records], [size])
 
+    def test_overlay_header_without_a_real_file_is_analyzed_but_not_cached(self):
+        external = Path(self.temp.name) / "generated.h"
+        external.write_text("#define WIDTH long\n")
+        overlay = self.build / "overlay.json"
+        virtual = {
+            "type": "file",
+            "name": str(self.include / "virtual.h"),
+            "external-contents": str(external),
+        }
+        overlay.write_text(
+            json.dumps({"version": 0, "use-external-names": False, "roots": [virtual]})
+        )
+        self.commands.clear()
+        self.add(
+            "main.c",
+            '#include "virtual.h"\nstruct Sized { WIDTH value; };\n',
+            ["cc", "-I../include", "-ivfsoverlay", str(overlay)],
+        )
+        cache = Path(self.temp.name) / "cache"
+        report = self.run_build(cache_dir=str(cache))
+        self.assertEqual(report["status"], "ok")
+        self.assertEqual([r["size"] for r in self.snapshot()["records"]], [8])
+        self.assertEqual(list(cache.glob("*")), [])
+
     def test_parallel_headers_keep_the_includer_layout_and_serial_results(self):
         (self.include / "a_context.h").write_text(
             '#define EXTRA_WIDE 1\n#include "z_inner.h"\n'
