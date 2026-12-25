@@ -5,6 +5,7 @@ import subprocess
 from plugins.indexer import prepare_plugins
 
 from .annotations import resolve_annotations, validate_annotation_evidence
+from .build import Analysis, analyze_build
 from .licenses import read_license_bundle
 from .preparation import configuration_snapshot, prepare_build, verify_revision
 from .selection import select_records
@@ -52,15 +53,49 @@ def _references(ex, config, args, progress, units):
     return refdata, {"parsed": parsed, "total": len(files), "skipped": skipped}
 
 
+def analyze_headers(config, progress):
+    from .declarations import Extractor, compiler_args, cx, target_triple
+
+    root = config.source
+    args = compiler_args(config)
+    ex = Extractor(root)
+    entry = "".join(f'#include "{header.as_posix()}"\n' for header in config.headers)
+    tu = ex.index.parse("explorer.c", args=args, unsaved_files=[("explorer.c", entry)])
+    errors = [str(d) for d in tu.diagnostics if d.severity >= cx.Diagnostic.Error]
+    if errors:
+        raise RuntimeError("Header analysis failed:\n" + "\n".join(errors))
+    ex.collect(tu)
+    units = {}
+    for file in config.translation_units:
+        unit = ex.index.parse(str(file), args=args)
+        errors = [str(d) for d in unit.diagnostics if d.severity >= cx.Diagnostic.Error]
+        if errors:
+            raise RuntimeError(
+                f"Translation unit analysis failed ({file.relative_to(root)}):\n"
+                + "\n".join(errors)
+            )
+        ex.collect(unit)
+        units[file] = unit
+        if progress:
+            progress(f"Collected types: {file.relative_to(root)}")
+    ex.materialize()
+    records = sorted(ex.records.values(), key=lambda r: (r["anonymous"], r["name"]))
+    refdata, coverage = _references(ex, config, args, progress, units)
+    records, refdata, files = select_records(records, refdata, config)
+    return Analysis(
+        records=records,
+        references=refdata,
+        sources={path: ex.sources[path] for path in files},
+        target=target_triple(tu),
+        arguments=args,
+        reference_coverage=coverage,
+        build=None,
+    )
+
+
 def extract(config, progress=None):
     # Help and configuration validation do not require the Clang bindings.
-    from .declarations import (
-        Extractor,
-        compiler_args,
-        compiler_version,
-        cx,
-        target_triple,
-    )
+    from .declarations import compiler_version
 
     root, output = config.source, config.output
     # Read optional inputs and existing metadata before changing any output files.
@@ -78,62 +113,23 @@ def extract(config, progress=None):
     verify_revision(config)
     validate_annotation_evidence(config.annotations, root)
     build_configuration = configuration_snapshot(config)
-    args = compiler_args(config)
-    analysis_coverage = None
-    commands = None
-    if config.command_analysis:
-        from .build import analyze_build
-
-        records, refdata, source_files, analysis_coverage, targets, commands = (
-            analyze_build(config, progress)
-        )
-        target = ", ".join(targets)
-        if config.compilation_database:
-            args = ["-fparse-all-comments", *config.clang_args]
-        coverage = analysis_coverage["references"]
-    else:
-        ex = Extractor(root)
-        entry = "".join(
-            f'#include "{header.as_posix()}"\n' for header in config.headers
-        )
-        tu = ex.index.parse(
-            "explorer.c", args=args, unsaved_files=[("explorer.c", entry)]
-        )
-        errors = [str(d) for d in tu.diagnostics if d.severity >= cx.Diagnostic.Error]
-        if errors:
-            raise RuntimeError("Header analysis failed:\n" + "\n".join(errors))
-        ex.collect(tu)
-        units = {}
-        for file in config.translation_units:
-            unit = ex.index.parse(str(file), args=args)
-            errors = [
-                str(d) for d in unit.diagnostics if d.severity >= cx.Diagnostic.Error
-            ]
-            if errors:
-                raise RuntimeError(
-                    f"Translation unit analysis failed ({file.relative_to(root)}):\n"
-                    + "\n".join(errors)
-                )
-            ex.collect(unit)
-            units[file] = unit
-            if progress:
-                progress(f"Collected types: {file.relative_to(root)}")
-        ex.materialize()
-        records = sorted(ex.records.values(), key=lambda r: (r["anonymous"], r["name"]))
-        refdata, coverage = _references(ex, config, args, progress, units)
-        records, refdata, files = select_records(records, refdata, config)
-        source_files = {path: ex.sources[path] for path in files}
-        target = target_triple(tu)
-    normalize_metadata(records, source_files)
+    analysis = (
+        analyze_build(config, progress)
+        if config.command_analysis
+        else analyze_headers(config, progress)
+    )
+    records, refdata = analysis.records, analysis.references
+    coverage, build = analysis.reference_coverage, analysis.build
+    normalize_metadata(records, analysis.sources)
     try:
         annotations = resolve_annotations(
-            config.annotations, records, root, source_files
+            config.annotations, records, root, analysis.sources
         )
     except ValueError as error:
-        if analysis_coverage is not None:
+        if build:
             error.details = {
                 **getattr(error, "details", {}),
-                "analysisCoverage": analysis_coverage,
+                "analysisCoverage": build.coverage,
             }
         raise
     meta = {
@@ -141,8 +137,8 @@ def extract(config, progress=None):
         "label": config.label,
         "version": git(root, "describe", "--tags", "--always"),
         "commit": git(root, "rev-parse", "HEAD"),
-        "target": target,
-        "compilerArgs": [a.replace(str(root), "<source>") for a in args],
+        "target": analysis.target,
+        "compilerArgs": [a.replace(str(root), "<source>") for a in analysis.arguments],
         "compiler": compiler_version(),
         "sourceStatus": git(root, "status", "--porcelain", "--untracked-files=no"),
         "headers": [p.relative_to(root).as_posix() for p in config.headers],
@@ -152,22 +148,22 @@ def extract(config, progress=None):
         meta["translationUnits"] = [
             p.relative_to(root).as_posix() for p in config.translation_units
         ]
-    if analysis_coverage is not None:
-        meta["analysisCoverage"] = analysis_coverage
+    if build:
+        meta["analysisCoverage"] = build.coverage
     meta["sourceScope"] = {
         "include": list(config.source_globs),
         "exclude": list(config.exclude_globs),
     }
     out = output / config.dataset_id
     try:
-        sources = write_sources(out, source_files)
-        if commands is not None:
+        sources = write_sources(out, analysis.sources)
+        if build:
             meta["compilationDatabase"] = write_snapshot_json(
                 out,
                 "compilation.json",
                 {
-                    "commands": commands,
-                    "coverage": analysis_coverage,
+                    "commands": build.commands,
+                    "coverage": build.coverage,
                     "build": build_configuration,
                 },
             )
@@ -190,8 +186,7 @@ def extract(config, progress=None):
     result = {
         "schemaVersion": 1,
         "status": "partial"
-        if coverage["skipped"]
-        or (analysis_coverage and not analysis_coverage["complete"])
+        if coverage["skipped"] or (build and not build.coverage["complete"])
         else "ok",
         "dataset": config.dataset_id,
         "output": str(out),
@@ -200,6 +195,6 @@ def extract(config, progress=None):
         "references": sum(map(len, refdata.values())),
         "referenceCoverage": meta["referenceCoverage"],
     }
-    if analysis_coverage is not None:
-        result["analysisCoverage"] = analysis_coverage
+    if build:
+        result["analysisCoverage"] = build.coverage
     return result

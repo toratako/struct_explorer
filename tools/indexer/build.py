@@ -131,6 +131,23 @@ def display_path(text, root, build_root):
 
 
 @dataclass(frozen=True)
+class BuildReport:
+    coverage: dict
+    commands: list
+
+
+@dataclass(frozen=True)
+class Analysis:
+    records: list
+    references: dict
+    sources: dict
+    target: str
+    arguments: list
+    reference_coverage: dict
+    build: BuildReport | None
+
+
+@dataclass(frozen=True)
 class ParseCache:
     directory: Path
     parser_version: str
@@ -611,6 +628,7 @@ def analyze_build(config, progress=None):
     from .declarations import compiler_args, compiler_version, resource_directory
 
     if config.compilation_database:
+        default_arguments = ["-fparse-all-comments", *config.clang_args]
         commands, excluded = read_commands(
             config.compilation_database,
             config.source,
@@ -618,7 +636,8 @@ def analyze_build(config, progress=None):
             resource_directory(),
         )
     else:
-        arguments = tuple(compiler_args(config))
+        default_arguments = compiler_args(config)
+        arguments = tuple(default_arguments)
         files = set(config.translation_units) | set(config.reference_files)
         for pattern in config.translation_unit_globs:
             files.update(
@@ -912,4 +931,12 @@ def analyze_build(config, progress=None):
         }
         for c in commands
     ]
-    return records, references, sources, coverage, sorted(targets), command_data
+    return Analysis(
+        records=records,
+        references=references,
+        sources=sources,
+        target=", ".join(sorted(targets)),
+        arguments=default_arguments,
+        reference_coverage=coverage["references"],
+        build=BuildReport(coverage, command_data),
+    )
