@@ -11,7 +11,7 @@ from pathlib import Path
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from tools.indexer.capture_make import parse_log
+from tools.indexer.capture_make import NoCompilerCommands, parse_log
 
 
 def main():
@@ -64,9 +64,8 @@ def main():
             )
             try:
                 commands.extend(parse_log(line, directory))
-            except ValueError as error:
-                if str(error) != "No compiler commands found in Make output":
-                    raise
+            except NoCompilerCommands:
+                pass
     (source / "compile_commands.kernel.json").write_text(
         json.dumps(commands, indent=2) + "\n"
     )

@@ -6,7 +6,7 @@ import re
 import subprocess
 from pathlib import Path
 
-from capture_make import parse_log
+from capture_make import NoCompilerCommands, parse_log
 
 
 def prepare(source, build):
@@ -64,9 +64,8 @@ def prepare(source, build):
             )
         try:
             commands.extend(parse_log(result.stdout, directory.resolve()))
-        except ValueError as error:
-            if str(error) != "No compiler commands found in Make output":
-                raise
+        except NoCompilerCommands:
+            pass
     if not commands:
         raise ValueError("No Ruby compilation commands found")
     (build / "compile_commands.json").write_text(json.dumps(commands, indent=2) + "\n")

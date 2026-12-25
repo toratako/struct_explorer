@@ -18,6 +18,10 @@ SOURCE_BRANCH = re.compile(
 )
 
 
+class NoCompilerCommands(ValueError):
+    """The log is readable but invokes no compiler."""
+
+
 def parse_log(text, source):
     directory = source
     stack = []
@@ -104,7 +108,7 @@ def parse_log(text, source):
                 if command not in commands:
                     commands.append(command)
     if not commands:
-        raise ValueError("No compiler commands found in Make output")
+        raise NoCompilerCommands("No compiler commands found in Make output")
     return commands
 
 

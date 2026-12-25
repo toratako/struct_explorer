@@ -5,7 +5,7 @@ import tempfile
 from collections import defaultdict
 from pathlib import Path
 
-from .capture_make import parse_log
+from .capture_make import NoCompilerCommands, parse_log
 
 
 def completed_commands(build, make_arguments=None):
@@ -64,9 +64,7 @@ def completed_commands(build, make_arguments=None):
             raise RuntimeError(f"Make capture failed in {directory}: {result.stderr}")
         try:
             captured = parse_log(result.stdout, directory)
-        except ValueError as error:
-            if str(error) != "No compiler commands found in Make output":
-                raise
+        except NoCompilerCommands:
             captured = []
         missing = [c["file"] for c in captured if not Path(c["file"]).is_file()]
         if missing:

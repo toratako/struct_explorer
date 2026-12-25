@@ -15,7 +15,7 @@ from pathlib import Path
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from tools.indexer.capture_make import parse_log
+from tools.indexer.capture_make import NoCompilerCommands, parse_log
 
 
 def main():
@@ -71,11 +71,8 @@ def main():
         text = re.sub(r"`(sh\s+cflags\s+[^`]+)`", flags, r.stdout)
         try:
             cs = parse_log(text, directory)
-        except ValueError as e:
-            if str(e) == "No compiler commands found in Make output":
-                cs = []
-            else:
-                raise
+        except NoCompilerCommands:
+            cs = []
         commands.extend(cs)
         print(directory.relative_to(source), len(cs), flush=True)
 

@@ -6,7 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from capture_make import parse_log
+from capture_make import NoCompilerCommands, parse_log
 
 
 def prepare(source, build):
@@ -93,9 +93,7 @@ def prepare(source, build):
             raise RuntimeError(f"U-Boot object command capture failed; see {log}")
         try:
             return parse_log(result.stdout, build)
-        except ValueError as error:
-            if str(error) != "No compiler commands found in Make output":
-                raise
+        except NoCompilerCommands:
             return []
 
     initial = capture()

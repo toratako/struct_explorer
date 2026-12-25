@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.indexer.capture_make import parse_log
+from tools.indexer.capture_make import NoCompilerCommands, parse_log
 from tools.indexer.capture_objects import completed_commands
 
 
@@ -87,6 +87,10 @@ class CaptureMakeTests(unittest.TestCase):
         self.assertNotIn("b.c", commands[0]["arguments"])
         self.assertIn("-DFEATURE=1", commands[1]["arguments"])
         self.assertEqual(commands[2]["directory"], "/project")
+
+    def test_log_without_compiler_commands_is_distinguishable_from_bad_commands(self):
+        with self.assertRaises(NoCompilerCommands):
+            parse_log("make: Nothing to be done for 'all'.\n", Path("/project"))
 
     def test_unknown_substitution_is_rejected_without_execution(self):
         with tempfile.TemporaryDirectory() as temporary:

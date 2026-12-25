@@ -8,7 +8,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from capture_make import parse_log
+from capture_make import NoCompilerCommands, parse_log
 
 
 def run(args, cwd, env):
@@ -92,9 +92,8 @@ def prepare(source, build):
                 raise RuntimeError(f"Module command capture failed; see {log_path}")
             try:
                 commands.extend(parse_log(result.stdout, directory))
-            except ValueError as error:
-                if str(error) != "No compiler commands found in Make output":
-                    raise
+            except NoCompilerCommands:
+                pass
     for command in commands:
         file = Path(command["file"])
         if not file.is_file():

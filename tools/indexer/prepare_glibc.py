@@ -14,7 +14,7 @@ from pathlib import Path
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from tools.indexer.capture_make import parse_log
+from tools.indexer.capture_make import NoCompilerCommands, parse_log
 
 
 def main():
@@ -79,11 +79,8 @@ def main():
             raise RuntimeError(str(log))
         try:
             cs = parse_log(r.stdout, source / folder)
-        except ValueError as e:
-            if str(e) == "No compiler commands found in Make output":
-                cs = []
-            else:
-                raise
+        except NoCompilerCommands:
+            cs = []
         commands.extend(cs)
         print(folder, rtld, len(cs), len(g["targets"]), flush=True)
 
