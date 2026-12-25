@@ -17,6 +17,7 @@ import { findField } from "../catalog/lookup.ts";
 import { createCanvasNodes } from "./cards/render.ts";
 import { fieldTop } from "./cards/geometry.ts";
 import { createCanvasEdges } from "./edges/render.ts";
+import { createCanvasGesture } from "./gesture.ts";
 import { createFocusHistory, type FocusLocation } from "./history.ts";
 import { createCanvasViewport } from "./viewport/controller.ts";
 import { createEdgeNavigation } from "./edges/navigation.ts";
@@ -33,14 +34,6 @@ interface CanvasOptions {
   onRemove: (type: string, withChildren?: boolean) => void;
   onLayoutError: () => void;
   onExpandError: () => void;
-}
-interface Drag extends Point {
-  pointer: number;
-  startX: number;
-  startY: number;
-  node: GraphNode | null | undefined;
-  moved: boolean;
-  edge: SVGElement | null;
 }
 
 // The app owns the saved workspace; this view owns its DOM and transient interaction state.
@@ -73,8 +66,6 @@ export function createCanvas({
   let emphasis: { element: HTMLElement; animation: Animation } | undefined;
   let focus: Selection | null = null;
   let quickZoomType: string | undefined;
-  let clickedHeader: string | undefined;
-  let clickedEdge: SVGElement | null = null;
   const history = createFocusHistory();
   const edges = createCanvasEdges(nodes);
   const fieldPreview = createFieldPreview((row) => {
@@ -104,7 +95,7 @@ export function createCanvas({
     fit,
     focusType: (type, field) => focusType(type, field, false),
     scheduleEdges,
-    isDragging: () => Boolean(drag),
+    isDragging: () => gesture.isHeld(),
     onLayoutError,
   });
   document.documentElement.style.setProperty("--node-width", `${NODE_WIDTH}px`);
@@ -306,10 +297,7 @@ export function createCanvas({
       const dy = (before.y - anchor.y) * state.view.zoom;
       state.view.x += dx;
       state.view.y += dy;
-      if (drag && !drag.node) {
-        drag.x += dx;
-        drag.y += dy;
-      }
+      gesture.rebasePan(dx, dy);
     }
     if (placeCards) viewport.update();
   }
@@ -364,7 +352,7 @@ export function createCanvas({
       before.x === state.view.x &&
       before.y === state.view.y &&
       before.zoom === state.view.zoom &&
-      !drag;
+      !gesture.isHeld();
     state.nodes = proposed.nodes;
     state.edges = proposed.edges;
     state.expanded = proposed.expanded;
@@ -741,93 +729,58 @@ export function createCanvas({
     },
   });
 
-  let drag: Drag | null;
-  $("#canvas").addEventListener("pointerdown", (event) => {
-    if (!state || drag || event.button !== 0) return;
-    stopEmphasis();
-    clickedHeader = undefined;
-    clickedEdge = null;
-    edgeNavigation.close();
-    const card = closest(event, "[data-node]");
-    if (card) raiseNode(card.dataset.node!);
-    const title = closest<HTMLButtonElement>(
-      event,
-      "[data-select-node], [data-overview-node]",
-    );
-    if (closest(event, "button") && !title) return;
-    const header = closest(event, "[data-drag]");
-    if (!header && closest(event, ".struct-node")) return;
-    if (header) navigate(() => select(header.dataset.drag!));
-    const node =
-      header && state.nodes.find((n) => n.type === header.dataset.drag!);
-    if (node) layout.cancel();
-    drag = {
-      pointer: event.pointerId,
-      startX: event.clientX,
-      startY: event.clientY,
-      node,
-      x: node?.x ?? state.view.x,
-      y: node?.y ?? state.view.y,
-      moved: false,
-      edge: closest<SVGElement>(event, ".edge"),
-    };
-    // Capture on the canvas so releasing a drag never clicks a control below it.
-    $("#canvas").setPointerCapture(event.pointerId);
-    (title ?? $("#canvas")).focus({ preventScroll: true });
-    event.preventDefault();
-  });
-  $("#canvas").addEventListener("pointermove", (event) => {
-    if (!drag || event.pointerId !== drag.pointer) return;
-    const dx = event.clientX - drag.startX,
-      dy = event.clientY - drag.startY;
-    if (!drag.moved) {
-      if (Math.hypot(dx, dy) < 4) return;
-      drag.moved = true;
-      quickZoomType = undefined;
-      $("#canvas").classList.add("dragging");
-      $("#canvas").focus({ preventScroll: true });
-    }
-    if (drag.node) {
-      drag.node.x = drag.x + dx / state.view.zoom;
-      drag.node.y = drag.y + dy / state.view.zoom;
-      const el = nodeElements.get(drag.node.type)!;
-      el.style.left = `${drag.node.x}px`;
-      el.style.top = `${drag.node.y}px`;
-      scheduleEdges(drag.node);
-    } else {
-      state.view.x = drag.x + dx;
-      state.view.y = drag.y + dy;
-      viewport.schedulePaint();
-    }
-  });
-  function endDrag(event: PointerEvent) {
-    if (drag && event.pointerId === drag.pointer) {
-      const completed = drag;
-      drag = null;
-      $("#canvas").classList.remove("dragging");
-      save();
-      if (event.type === "pointerup" && !completed.moved) {
-        clickedHeader = completed.node?.type;
-        clickedEdge = completed.edge;
+  const gesture = createCanvasGesture({
+    onPress(event) {
+      if (!state) return;
+      stopEmphasis();
+      edgeNavigation.close();
+      const card = closest(event, "[data-node]");
+      if (card) raiseNode(card.dataset.node!);
+      const title = closest<HTMLButtonElement>(
+        event,
+        "[data-select-node], [data-overview-node]",
+      );
+      if (closest(event, "button") && !title) return;
+      const header = closest(event, "[data-drag]");
+      if (header) {
+        const type = header.dataset.drag!;
+        navigate(() => select(type));
+        const node = state.nodes.find((n) => n.type === type)!;
+        layout.cancel();
+        return {
+          grab: { kind: "card", node },
+          origin: { x: node.x, y: node.y },
+          focus: title ?? $("#canvas"),
+        };
       }
-    }
-  }
-  $("#canvas").addEventListener("pointerup", endDrag);
-  $("#canvas").addEventListener("pointercancel", endDrag);
-  $("#canvas").addEventListener("lostpointercapture", endDrag);
-  $("#canvas").addEventListener("click", (event) => {
-    if (!clickedEdge) return;
-    edgeNavigation.open(clickedEdge, { x: event.clientX, y: event.clientY });
-    clickedEdge = null;
-  });
-  $("#canvas").addEventListener("dblclick", (event) => {
-    if (
-      clickedHeader &&
-      (event.target === $("#canvas") || closest(event, "[data-drag]"))
-    ) {
-      event.preventDefault();
-      quickZoom(clickedHeader);
-    }
+      if (card) return;
+      return {
+        grab: { kind: "view", edge: closest<SVGElement>(event, ".edge") },
+        origin: { x: state.view.x, y: state.view.y },
+        focus: $("#canvas"),
+      };
+    },
+    onDragStart() {
+      quickZoomType = undefined;
+    },
+    onDrag(grab, origin, distance) {
+      if (grab.kind === "card") {
+        const { node } = grab;
+        node.x = origin.x + distance.x / state.view.zoom;
+        node.y = origin.y + distance.y / state.view.zoom;
+        const el = nodeElements.get(node.type)!;
+        el.style.left = `${node.x}px`;
+        el.style.top = `${node.y}px`;
+        scheduleEdges(node);
+      } else {
+        state.view.x = origin.x + distance.x;
+        state.view.y = origin.y + distance.y;
+        viewport.schedulePaint();
+      }
+    },
+    onRelease: save,
+    onEdgeClick: edgeNavigation.open,
+    onHeaderDoubleClick: quickZoom,
   });
   $("#nodes").addEventListener("focusin", (event) => {
     if (!state) return;
