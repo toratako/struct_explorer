@@ -108,6 +108,14 @@ export function createCanvasGesture({
 
   return {
     isHeld: () => Boolean(held()),
+    // A key press or a dataset switch can remove a card that is still held.
+    releaseRemoved(nodes: GraphNode[]) {
+      const current = held();
+      if (current?.grab.kind !== "card" || nodes.includes(current.grab.node))
+        return;
+      gesture = { phase: "idle" };
+      canvas.classList.remove("dragging");
+    },
     rebasePan(dx: number, dy: number) {
       const current = held();
       if (current?.grab.kind !== "view") return;

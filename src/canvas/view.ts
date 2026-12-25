@@ -231,6 +231,7 @@ export function createCanvas({
     layout.render(nextState);
     records = nextRecords;
     state = nextState;
+    gesture.releaseRemoved(state.nodes);
     updateSelectionActions();
     const restoreFocus = nodes.captureFocus();
     const present = new Set(state.nodes.map((node) => node.type));
