@@ -1,5 +1,25 @@
 import { $ } from "./dom.ts";
 
+const panels = {
+  index: {
+    element: "#type-panel",
+    toggle: "#toggle-index",
+    close: "#close-index",
+    openClass: "index-open",
+    focus: "#search",
+    other: "inspector",
+  },
+  inspector: {
+    element: "#inspector-panel",
+    toggle: "#toggle-inspector",
+    close: "#close-inspector",
+    openClass: "details-open",
+    focus: "#inspector-content",
+    other: "index",
+  },
+} as const;
+type Panel = keyof typeof panels;
+
 // Own responsive panel visibility, focus and canvas accessibility.
 export function createPanels(
   onResize: () => void,
@@ -13,37 +33,25 @@ export function createPanels(
       (!$("#type-panel").hidden || !$("#inspector-panel").hidden);
   }
 
-  function setPanel(panel: "index" | "inspector", open: boolean, focus = true) {
-    const index = panel === "index";
-    const element = $(index ? "#type-panel" : "#inspector-panel");
-    const button = $(index ? "#toggle-index" : "#toggle-inspector");
-    if (open && innerWidth <= 800)
-      setPanel(index ? "inspector" : "index", false, false);
-    const wasHidden = element.hidden;
-    element.hidden = !open;
-    $(".workspace").classList.toggle(
-      index ? "index-open" : "details-open",
-      open,
-    );
-    button.setAttribute("aria-expanded", String(open));
+  function setPanel(panel: Panel, open: boolean, focus = true) {
+    const { element, toggle, openClass, focus: target, other } = panels[panel];
+    if (open && innerWidth <= 800) setPanel(other, false, false);
+    const wasHidden = $(element).hidden;
+    $(element).hidden = !open;
+    $(".workspace").classList.toggle(openClass, open);
+    $(toggle).setAttribute("aria-expanded", String(open));
     updateCanvasAccess();
-    if (!index && open && wasHidden) onInspectorOpen();
-    if (focus)
-      (open ? $(index ? "#search" : "#inspector-content") : button).focus({
-        preventScroll: true,
-      });
+    if (panel === "inspector" && open && wasHidden) onInspectorOpen();
+    if (focus) $(open ? target : toggle).focus({ preventScroll: true });
   }
 
-  $("#toggle-index").addEventListener("click", () =>
-    setPanel("index", Boolean($("#type-panel").hidden)),
-  );
-  $("#toggle-inspector").addEventListener("click", () =>
-    setPanel("inspector", Boolean($("#inspector-panel").hidden)),
-  );
-  $("#close-index").addEventListener("click", () => setPanel("index", false));
-  $("#close-inspector").addEventListener("click", () =>
-    setPanel("inspector", false),
-  );
+  for (const panel of ["index", "inspector"] as const) {
+    const { element, toggle, close } = panels[panel];
+    $(toggle).addEventListener("click", () =>
+      setPanel(panel, Boolean($(element).hidden)),
+    );
+    $(close).addEventListener("click", () => setPanel(panel, false));
+  }
   new ResizeObserver(() => {
     cancelAnimationFrame(resizeFrame);
     resizeFrame = requestAnimationFrame(() => {
