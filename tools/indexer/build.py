@@ -37,11 +37,11 @@ def digest(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()
 
 
-def command_is_cpp(command):
+def command_language(command):
     language = (
         "c++"
         if (
-            "++" in command.compiler
+            "++" in Path(command.compiler).name
             or command.file.suffix
             in (".cc", ".cpp", ".cxx", ".c++", ".C", ".mm", ".ii", ".hpp", ".hh")
             or any("++" in a for a in command.arguments if a.startswith("-std="))
@@ -57,7 +57,11 @@ def command_is_cpp(command):
             language = option[2:]
         if language == "none":
             language = inferred
-    return "++" in language
+    return language
+
+
+def command_is_cpp(command):
+    return "++" in command_language(command)
 
 
 def stamp(path):
@@ -567,17 +571,7 @@ class HeaderContexts:
 
 def header_commands(header, contexts, config):
     context = contexts.closest(header)
-    cpp = (
-        "++" in context.compiler
-        or context.file.suffix in (".cc", ".cpp", ".cxx", ".C")
-        or any("++" in arg for arg in context.arguments if arg.startswith("-std="))
-    )
-    language = "c++" if cpp else "c"
-    for i, arg in enumerate(context.arguments):
-        if arg == "-x" and i + 1 < len(context.arguments):
-            language = context.arguments[i + 1]
-        elif arg.startswith("-x") and len(arg) > 2:
-            language = arg[2:]
+    language = command_language(context)
     prelude = contexts.prelude
     if prelude is None and config.headers:
         prelude = CompileCommand(

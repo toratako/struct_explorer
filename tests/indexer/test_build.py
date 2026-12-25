@@ -649,6 +649,20 @@ class BuildTests(unittest.TestCase):
         entry.write_bytes(gzip.compress(json.dumps(saved).encode()))
         self.assertEqual(build_line(), expected)
 
+    def test_unused_headers_use_the_language_of_their_context_command(self):
+        # An empty struct takes no storage in C and one byte in C++.
+        (self.include / "marker.h").write_text("struct Marker {};\n")
+        for name, compiler, source, size in (
+            ("++ only in a directory", "/opt/g++-toolchain/bin/cc", "main.c", 0),
+            ("C++ suffix", "cc", "main.c++", 1),
+        ):
+            with self.subTest(name):
+                self.commands.clear()
+                self.add(source, "int main(void) { return 0; }\n", [compiler])
+                self.run_build(header_globs=["include/marker.h"])
+                records = self.snapshot()["records"]
+                self.assertEqual([r["size"] for r in records], [size])
+
     def test_parallel_headers_keep_the_includer_layout_and_serial_results(self):
         (self.include / "a_context.h").write_text(
             '#define EXTRA_WIDE 1\n#include "z_inner.h"\n'
