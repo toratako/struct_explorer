@@ -9,6 +9,13 @@ import { $, closest } from "../ui/dom.ts";
 import { h } from "../ui/format.ts";
 import { highlightText } from "./search/highlight.ts";
 
+interface Shown {
+  type: string | undefined;
+  groups: TypeReferenceGroup[];
+  total: number;
+  listed: boolean;
+}
+
 export function createReferencedBy({
   onSelect,
 }: {
@@ -21,12 +28,8 @@ export function createReferencedBy({
   const search = $<HTMLInputElement>("#type-references-search");
   const status = $("#type-references-status");
   let records: RecordMap;
-  let groups: TypeReferenceGroup[] = [];
-  let total = 0;
   let state: Workspace;
-  let listReady = false;
-  let selectedType: string | undefined;
-  let rendered = false;
+  let shown: Shown | undefined;
   const list = createResultList(
     results,
     (group) => group.dataset.referenceOwner!,
@@ -51,15 +54,13 @@ export function createReferencedBy({
   }
 
   function renderSelection(type: string | undefined) {
-    if (rendered && selectedType === type) return;
-    if (selectedType !== type) close();
-    selectedType = type;
-    rendered = true;
+    if (shown && shown.type === type) return;
+    close();
     const record = type ? records.get(type) : undefined;
-    groups = type ? (indexTypeReferences(records).get(type) ?? []) : [];
-    listReady = false;
+    const groups = type ? (indexTypeReferences(records).get(type) ?? []) : [];
+    const total = groups.reduce((n, group) => n + group.fields.length, 0);
+    shown = { type, groups, total, listed: false };
     list.set(0, () => "");
-    total = groups.reduce((n, group) => n + group.fields.length, 0);
     search.value = "";
     filter.hidden = total <= 10;
     status.textContent = `${total} / ${total}`;
@@ -76,11 +77,11 @@ export function createReferencedBy({
   }
 
   function renderList() {
-    if (listReady) return;
-    listReady = true;
-    const matches = filterTypeReferences(groups, search.value);
+    if (!shown) return;
+    shown.listed = true;
+    const matches = filterTypeReferences(shown.groups, search.value);
     const count = matches.reduce((n, group) => n + group.fields.length, 0);
-    status.textContent = `${count} / ${total}`;
+    status.textContent = `${count} / ${shown.total}`;
     list.set(matches.length, (i) => {
       const { record: owner, fields, highlights } = matches[i];
       return `<section class="type-reference-group ${present.has(owner.id) ? "active" : ""}" data-reference-owner="${h(owner.id)}"><h3>${highlightText(owner.name, highlights)}</h3><p class="type-reference-location">${highlightText(owner.location.file, highlights)} #${owner.location.line}</p>${fields.map((field) => `<button class="type-reference" data-reference-owner="${h(owner.id)}" data-reference-field="${h(field.id)}" aria-label="${h(`${owner.name}.${field.name}`)}"><span>${highlightText(field.name, highlights)}</span><small>${h(field.relation === "embedded" ? "value" : field.relation)}</small></button>`).join("")}</section>`;
@@ -109,7 +110,7 @@ export function createReferencedBy({
     if (isOpen()) close();
     else {
       updatePresence();
-      renderList();
+      if (!shown?.listed) renderList();
       popover.showPopover();
       position();
       results.scrollTop = 0;
@@ -122,7 +123,6 @@ export function createReferencedBy({
     }
   });
   search.addEventListener("input", () => {
-    listReady = false;
     renderList();
     results.scrollTop = 0;
   });
@@ -149,9 +149,7 @@ export function createReferencedBy({
     setDataset(nextRecords: RecordMap) {
       close();
       records = nextRecords;
-      groups = [];
-      selectedType = undefined;
-      rendered = false;
+      shown = undefined;
     },
   };
 }
