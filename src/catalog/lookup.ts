@@ -15,6 +15,10 @@ export function recordsById(data: Dataset): RecordMap {
   return records;
 }
 
+export type FieldKey = `${string}|${string}`;
+export const fieldKey = (type: string, field: string): FieldKey =>
+  `${type}|${field}`;
+
 export function findField(
   record: TypeRecord | undefined,
   id: string | null | undefined,

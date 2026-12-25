@@ -7,7 +7,7 @@ import type {
   Selection,
 } from "../types.ts";
 import { isLayoutMethod } from "../canvas/layout/methods.ts";
-import { findField, recordsById } from "../catalog/lookup.ts";
+import { fieldKey, findField, recordsById } from "../catalog/lookup.ts";
 
 export const NODE_WIDTH = 400;
 export const clamp = (value: number, min: number, max: number) =>
@@ -159,7 +159,7 @@ export function expandAll(state: Workspace, records: RecordMap, type: string) {
   if (!state.nodes.some((n) => n.type === type) || !records.has(type))
     return false;
   const nodes = new Set(state.nodes.map((n) => n.type));
-  const edges = new Set(state.edges.map((e) => `${e.from}|${e.field}`));
+  const edges = new Set(state.edges.map((e) => fieldKey(e.from, e.field)));
   const expanded = new Set(state.expanded);
   const visited = new Set([type]),
     queue = [type];
@@ -184,7 +184,7 @@ export function expandAll(state: Workspace, records: RecordMap, type: string) {
         state.zOrder.push(target);
         changed = true;
       }
-      const key = `${from}|${field.id}`;
+      const key = fieldKey(from, field.id);
       if (!edges.has(key)) {
         edges.add(key);
         state.edges.push({ from, field: field.id, to: target });
@@ -278,10 +278,10 @@ export function validateState(input: unknown, data: Dataset): Workspace {
       !ids.has(e.from) ||
       !ids.has(e.to) ||
       (field.target !== e.to && !field.targetVariants?.includes(e.to)) ||
-      edgeKeys.has(e.from + e.field)
+      edgeKeys.has(fieldKey(e.from, e.field))
     )
       invalid();
-    edgeKeys.add(e.from + e.field);
+    edgeKeys.add(fieldKey(e.from, e.field));
     return { from: e.from, field: e.field, to: e.to };
   });
   const view = input.view;
