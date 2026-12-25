@@ -39,6 +39,14 @@ interface Request {
   paint: (paths: DrawnPath[], changes?: number[]) => void;
 }
 
+interface RemoteRouter {
+  worker: Worker;
+  active?: Request;
+  unsent: "scene" | { cards: Set<number>; links: Set<number> };
+  paths: DrawnPath[];
+  unpainted: "all" | Set<number>;
+}
+
 // A worker retains its routing caches across moves. While a calculation is
 // running, keep only the newest geometry; pan and zoom never submit a job.
 export function createRoutingClient(
@@ -46,87 +54,86 @@ export function createRoutingClient(
     new Worker(new URL("./worker.ts", import.meta.url), { type: "module" }),
 ) {
   let local = createPathDrawing();
-  let worker: Worker | undefined;
-  let failed = false;
-  let active: Request | undefined;
   let latest: Request | undefined;
-  let sendFullScene = true;
-  const movedCards = new Set<number>();
-  const movedLinks = new Set<number>();
-  let paths: DrawnPath[] = [];
-  let unpainted: Set<number> | undefined;
+  let engine: RemoteRouter | "idle" | "failed" = "idle";
 
   function stop() {
-    worker?.terminate();
-    worker = undefined;
-    active = undefined;
-    paths = [];
-    unpainted = undefined;
-    movedCards.clear();
-    movedLinks.clear();
-    sendFullScene = true;
+    if (typeof engine === "string") return;
+    engine.worker.terminate();
+    engine = "idle";
   }
 
   function fallback() {
     stop();
-    failed = true;
+    engine = "failed";
     if (latest) latest.paint(local(latest.scene));
   }
 
+  function connect(): RemoteRouter {
+    const remote: RemoteRouter = {
+      worker: createWorker(),
+      unsent: "scene",
+      paths: [],
+      unpainted: "all",
+    };
+    const { worker } = remote;
+    worker.onmessage = ({ data }: MessageEvent<RouteReply>) => {
+      if (engine !== remote) return;
+      const completed = remote.active;
+      remote.active = undefined;
+      if (Array.isArray(data)) {
+        remote.paths = data;
+        remote.unpainted = "all";
+      } else {
+        for (const [index, path] of data.updates) {
+          remote.paths[index] = path;
+          if (remote.unpainted !== "all") remote.unpainted.add(index);
+        }
+      }
+      // Even stale replies establish the baseline for the worker's next
+      // delta. Publish accumulated changes only for the latest request.
+      if (completed && latest === completed) {
+        const changes =
+          remote.unpainted === "all"
+            ? undefined
+            : [...remote.unpainted].sort((a, b) => a - b);
+        completed.paint(remote.paths, changes);
+        remote.unpainted = new Set();
+      } else if (latest) dispatch(latest);
+    };
+    worker.onerror = (event) => {
+      event.preventDefault();
+      if (engine === remote) fallback();
+    };
+    worker.onmessageerror = () => {
+      if (engine === remote) fallback();
+    };
+    return remote;
+  }
+
   function dispatch(request: Request) {
-    if (failed || request.scene.connections.length < BULK_EDGE_COUNT) {
+    if (
+      engine === "failed" ||
+      request.scene.connections.length < BULK_EDGE_COUNT
+    ) {
       stop();
       request.paint(local(request.scene));
       return;
     }
-    if (active) return;
     try {
-      if (!worker) {
-        const created = createWorker();
-        worker = created;
-        created.onmessage = ({ data }: MessageEvent<RouteReply>) => {
-          if (worker !== created) return;
-          const completed = active;
-          active = undefined;
-          if (Array.isArray(data)) {
-            paths = data;
-            unpainted = undefined;
-          } else {
-            for (const [index, path] of data.updates) {
-              paths[index] = path;
-              unpainted?.add(index);
-            }
-          }
-          // Even stale replies establish the baseline for the worker's next
-          // delta. Publish accumulated changes only for the latest request.
-          if (completed && latest === completed) {
-            const changes = unpainted
-              ? [...unpainted].sort((a, b) => a - b)
-              : undefined;
-            completed.paint(paths, changes);
-            unpainted = new Set();
-          } else if (latest) dispatch(latest);
-        };
-        created.onerror = (event) => {
-          event.preventDefault();
-          if (worker === created) fallback();
-        };
-        created.onmessageerror = () => {
-          if (worker === created) fallback();
-        };
-      }
-      active = request;
-      if (sendFullScene) worker.postMessage(request.scene);
+      if (engine === "idle") engine = connect();
+      if (engine.active) return;
+      engine.active = request;
+      const { worker, unsent } = engine;
+      if (unsent === "scene") worker.postMessage(request.scene);
       else {
         const { cards, connections } = request.scene;
         worker.postMessage({
-          cardUpdates: Array.from(movedCards, (i) => [i, cards[i]]),
-          linkUpdates: Array.from(movedLinks, (i) => [i, connections[i]]),
+          cardUpdates: Array.from(unsent.cards, (i) => [i, cards[i]]),
+          linkUpdates: Array.from(unsent.links, (i) => [i, connections[i]]),
         } satisfies SceneUpdates);
       }
-      movedCards.clear();
-      movedLinks.clear();
-      sendFullScene = false;
+      engine.unsent = { cards: new Set(), links: new Set() };
     } catch {
       fallback();
     }
@@ -139,7 +146,7 @@ export function createRoutingClient(
       invalidate: () => void,
     ) {
       if (latest && sameGeometry(latest.scene, scene)) return;
-      sendFullScene = true;
+      if (typeof engine !== "string") engine.unsent = "scene";
       invalidate();
       latest = { scene, paint };
       dispatch(latest);
@@ -150,17 +157,19 @@ export function createRoutingClient(
       paint: Request["paint"],
       invalidate: () => void,
     ) {
-      movedCards.add(edits.card);
-      for (const index of edits.links) movedLinks.add(index);
+      if (typeof engine !== "string" && engine.unsent !== "scene") {
+        engine.unsent.cards.add(edits.card);
+        for (const index of edits.links) engine.unsent.links.add(index);
+      }
       invalidate();
       latest = { scene, paint };
       dispatch(latest);
     },
     clear() {
       stop();
+      engine = "idle";
       latest = undefined;
       local = createPathDrawing();
-      failed = false;
     },
   };
 }
