@@ -36,6 +36,11 @@ interface CanvasOptions {
   onExpandError: () => void;
 }
 
+interface EdgeUpdate {
+  moved: GraphNode | "all";
+  resized: boolean;
+}
+
 // The app owns the saved workspace; this view owns its DOM and transient interaction state.
 export function createCanvas({
   save,
@@ -51,17 +56,14 @@ export function createCanvas({
   const expandLabel = $(".expand-all-label");
   const nodes = createCanvasNodes({
     onResize() {
-      resized = true;
-      scheduleEdges();
+      scheduleEdges().resized = true;
     },
     onDiscard: (element) => {
       if (emphasis?.element === element) stopEmphasis();
     },
   });
   const { nodeElements, fieldElements } = nodes;
-  let edgeFrame = 0;
-  let movedNode: GraphNode | undefined;
-  let resized = false;
+  let edgeUpdate: EdgeUpdate | undefined;
   let hoveredField: Selection | null = null;
   let emphasis: { element: HTMLElement; animation: Animation } | undefined;
   let focus: Selection | null = null;
@@ -194,23 +196,21 @@ export function createCanvas({
     edges.highlight(state?.selection, hoveredField);
   }
 
-  function scheduleEdges(node?: GraphNode) {
-    if (edgeFrame) {
+  function scheduleEdges(moved: EdgeUpdate["moved"] = "all") {
+    if (edgeUpdate) {
       // A queued resize, structural change or a second card requires a full snapshot.
-      if (movedNode !== node) movedNode = undefined;
-      return;
+      if (edgeUpdate.moved !== moved) edgeUpdate.moved = "all";
+      return edgeUpdate;
     }
-    movedNode = node;
-    edgeFrame = requestAnimationFrame(() => {
-      edgeFrame = 0;
-      const moved = movedNode;
-      if (state) {
-        if (resized) layout.arrangeAutomatically();
-        resized = false;
-        if (moved) edges.move(moved);
-        else edges.render(records, state, hoveredField);
-      }
+    const update: EdgeUpdate = { moved, resized: false };
+    edgeUpdate = update;
+    requestAnimationFrame(() => {
+      edgeUpdate = undefined;
+      if (update.resized) layout.arrangeAutomatically();
+      if (update.moved === "all") edges.render(records, state, hoveredField);
+      else edges.move(update.moved);
     });
+    return update;
   }
 
   function renderNodes(
@@ -244,9 +244,8 @@ export function createCanvas({
     const root = records.get(state.nodes[0]?.type ?? "")!;
     $("#workspace-title").textContent = root?.name ?? "Workspace";
     if (arrange) layout.arrangeAutomatically();
-    resized = false;
     viewport.update(true);
-    scheduleEdges();
+    scheduleEdges().resized = false;
     restoreFocus(state.selection);
   }
 

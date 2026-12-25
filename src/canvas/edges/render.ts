@@ -36,8 +36,9 @@ export function createCanvasEdges(nodes: ReturnType<typeof createCanvasNodes>) {
   let clip: Bounds | undefined;
   let restoreFullPaths = false;
   const router = createRoutingClient();
-  let paintFrame = 0;
-  let interruptedPaint = false;
+  let painting:
+    { state: "idle" | "interrupted" } | { state: "scheduled"; frame: number } =
+    { state: "idle" };
   const world = $<SVGGElement>("#edge-world");
   const edges = $<SVGSVGElement>("#edges");
   const template = document.createElementNS("http://www.w3.org/2000/svg", "g");
@@ -92,10 +93,9 @@ export function createCanvasEdges(nodes: ReturnType<typeof createCanvasNodes>) {
   }
 
   function invalidate() {
-    if (paintFrame) {
-      cancelAnimationFrame(paintFrame);
-      paintFrame = 0;
-      interruptedPaint = true;
+    if (painting.state === "scheduled") {
+      cancelAnimationFrame(painting.frame);
+      painting = { state: "interrupted" };
     }
     if (graph.scene.connections.length >= BULK_EDGE_COUNT)
       edges.setAttribute("aria-busy", "true");
@@ -107,8 +107,9 @@ export function createCanvasEdges(nodes: ReturnType<typeof createCanvasNodes>) {
   }
 
   function paint(paths: DrawnPath[], changes?: number[]) {
-    if (interruptedPaint) changes = undefined;
-    interruptedPaint = false;
+    // A worker that fails mid-paint is replaced without a call to invalidate.
+    if (painting.state === "scheduled") cancelAnimationFrame(painting.frame);
+    if (painting.state !== "idle") changes = undefined;
     const count = changes?.length ?? paths.length;
     let i = 0;
     function batch() {
@@ -152,9 +153,13 @@ export function createCanvasEdges(nodes: ReturnType<typeof createCanvasNodes>) {
         );
       if (layers.hovered.firstChild) world.append(layers.hovered);
       world.classList.toggle("has-highlight", active.size + hovered.size > 0);
-      if (i < count) paintFrame = requestAnimationFrame(batch);
+      if (i < count)
+        painting = {
+          state: "scheduled",
+          frame: requestAnimationFrame(batch),
+        };
       else {
-        paintFrame = 0;
+        painting = { state: "idle" };
         edges.removeAttribute("aria-busy");
       }
     }
