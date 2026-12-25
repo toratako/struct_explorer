@@ -30,53 +30,67 @@ function* batches(records: SearchRecord[]) {
   if (batch.length) yield batch;
 }
 
+type Engine =
+  | { kind: "idle" }
+  | { kind: "loading"; worker: Worker }
+  | { kind: "worker"; worker: Worker }
+  | {
+      kind: "local";
+      search?: ReturnType<typeof import("./engine.ts").createTypeSearch>;
+    }
+  | { kind: "disposed" };
+
+interface Displayed {
+  request: SearchRequest;
+  pending: Map<number, (rows: SearchResult[]) => void>;
+  recovered?: SearchPages;
+}
+
 export function createSearchClient(
   records: SearchRecord[],
   show: (results: SearchPages | undefined) => void,
 ) {
-  let worker: Worker | undefined;
+  let engine: Engine = { kind: "idle" };
   let active: SearchRequest | undefined;
   let latest: SearchRequest | undefined;
-  let displayed: SearchRequest | undefined;
-  let recoveredPages: SearchPages | undefined;
+  let displayed: Displayed | undefined;
   let generation = 0;
-  const pending = new Map<number, (rows: SearchResult[]) => void>();
-  let initializing = false;
-  let disposed = false;
-  let useLocal = false;
-  let local:
-    ReturnType<typeof import("./engine.ts").createTypeSearch> | undefined;
+
+  const currentWorker = () => ("worker" in engine ? engine.worker : undefined);
 
   function finish(results: SearchPages | undefined) {
     const completed = active;
     active = undefined;
-    if (disposed) return;
+    if (engine.kind === "disposed") return;
     if (completed && latest === completed) {
       latest = undefined;
-      if (completed === displayed && results) {
+      if (completed === displayed?.request && results) {
         // Keep the mounted pages and the user's pending Tab or scroll position.
         // Fallback only replaces the backing store for the remaining pages.
-        recoveredPages = results;
-        for (const [start, accept] of pending) results.read(start, accept);
-        pending.clear();
+        displayed.recovered = results;
+        for (const [start, accept] of displayed.pending)
+          results.read(start, accept);
+        displayed.pending.clear();
         return;
       }
-      pending.clear();
-      displayed = results && completed;
+      displayed = results && { request: completed, pending: new Map() };
       show(results);
     } else dispatch();
   }
 
-  async function fallback(request: SearchRequest) {
+  async function searchLocally(
+    local: Extract<Engine, { kind: "local" }>,
+    request: SearchRequest,
+  ) {
     try {
-      if (!local) {
+      if (!local.search) {
         const { createTypeSearch } = await import("./engine.ts");
-        if (disposed) return;
-        local = createTypeSearch(records);
+        if (engine !== local) return;
+        local.search = createTypeSearch(records);
       }
       if (latest !== request) finish(undefined);
       else {
-        const rows = local(request.query, request.anonymous);
+        const rows = local.search(request.query, request.anonymous);
         finish({
           length: rows.length,
           read: (start, accept) =>
@@ -89,12 +103,10 @@ export function createSearchClient(
   }
 
   function workerFailed() {
-    worker?.terminate();
-    worker = undefined;
-    latest ??= displayed;
-    useLocal = true;
+    currentWorker()?.terminate();
+    engine = { kind: "local" };
+    latest ??= displayed?.request;
     active = undefined;
-    initializing = false;
     dispatch();
   }
 
@@ -107,34 +119,34 @@ export function createSearchClient(
         // waiting one timer per batch on machines that can copy several.
         if (performance.now() - sliceStart >= 4) {
           await yieldToInput();
-          if (worker !== created) return;
+          if (currentWorker() !== created) return;
           sliceStart = performance.now();
         }
       }
       if (!latest) created.postMessage("prepare");
     } catch {
-      if (worker === created) workerFailed();
+      if (currentWorker() === created) workerFailed();
       return;
     }
-    if (worker === created) {
-      initializing = false;
+    if (currentWorker() === created) {
+      engine = { kind: "worker", worker: created };
       dispatch();
     }
   }
 
   function prepare() {
-    if (disposed || worker || useLocal) return;
+    if (engine.kind !== "idle") return;
     try {
       const created = new Worker(new URL("./worker.ts", import.meta.url), {
         type: "module",
       });
-      worker = created;
+      engine = { kind: "loading", worker: created };
       created.onmessage = ({ data }: MessageEvent<SearchReply>) => {
-        if (worker !== created) return;
+        if (currentWorker() !== created) return;
         if ("start" in data) {
-          if (data.generation !== displayed?.generation) return;
-          const accept = pending.get(data.start);
-          pending.delete(data.start);
+          if (data.generation !== displayed?.request.generation) return;
+          const accept = displayed.pending.get(data.start);
+          displayed.pending.delete(data.start);
           accept?.(data.rows);
           return;
         }
@@ -142,13 +154,13 @@ export function createSearchClient(
         finish({
           length: data.length,
           read(start, accept) {
-            if (!request || request !== displayed) return;
-            if (recoveredPages) recoveredPages.read(start, accept);
+            if (!displayed || request !== displayed.request) return;
+            if (displayed.recovered) displayed.recovered.read(start, accept);
             else if (start === 0) accept(data.first);
             else if (start + SEARCH_PAGE_SIZE >= data.length) accept(data.last);
             else {
-              pending.set(start, accept);
-              if (worker !== created) return; // Await the in-flight local recovery.
+              displayed.pending.set(start, accept);
+              if (currentWorker() !== created) return; // Await the in-flight local recovery.
               try {
                 created.postMessage({ generation: request.generation, start });
               } catch {
@@ -160,12 +172,11 @@ export function createSearchClient(
       };
       created.onerror = (event) => {
         event.preventDefault();
-        if (worker === created) workerFailed();
+        if (currentWorker() === created) workerFailed();
       };
       created.onmessageerror = () => {
-        if (worker === created) workerFailed();
+        if (currentWorker() === created) workerFailed();
       };
-      initializing = true;
       void initialize(created);
     } catch {
       workerFailed();
@@ -173,17 +184,28 @@ export function createSearchClient(
   }
 
   function dispatch() {
-    if (disposed || initializing || active || !latest) return;
-    if (!useLocal && !worker) {
-      prepare();
-      return;
-    }
-    try {
-      active = latest;
-      if (worker) worker.postMessage(active);
-      else void fallback(active);
-    } catch {
-      workerFailed();
+    if (active || !latest) return;
+    switch (engine.kind) {
+      case "idle":
+        prepare();
+        return;
+      case "worker":
+        active = latest;
+        try {
+          engine.worker.postMessage(active);
+        } catch {
+          workerFailed();
+        }
+        return;
+      case "local":
+        active = latest;
+        void searchLocally(engine, active);
+        return;
+      case "loading":
+      case "disposed":
+        return;
+      default:
+        engine satisfies never;
     }
   }
 
@@ -191,21 +213,16 @@ export function createSearchClient(
     prepare,
     search(query: string, anonymous: boolean) {
       displayed = undefined;
-      recoveredPages = undefined;
-      pending.clear();
       latest = query
         ? { query, anonymous, generation: ++generation }
         : undefined;
-      if (!query) worker?.postMessage("clear");
+      if (!query) currentWorker()?.postMessage("clear");
       dispatch();
     },
     dispose() {
-      disposed = true;
       displayed = undefined;
-      recoveredPages = undefined;
-      pending.clear();
-      worker?.terminate();
-      worker = undefined;
+      currentWorker()?.terminate();
+      engine = { kind: "disposed" };
     },
   };
 }
