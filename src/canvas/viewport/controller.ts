@@ -32,8 +32,7 @@ export function createCanvasViewport({
   const edgeViewport = createEdgeViewport(onEdgeViewport);
   const zoomValue = $("#zoom-value");
   const slider = $<HTMLInputElement>("#zoom-slider");
-  let paintFrame = 0;
-  let wheelPending = false;
+  let pendingPaint: { frame: number; wheel: boolean } | undefined;
   let displayed: View | undefined;
   let displayedPercent: number | undefined;
   let canvasRect: DOMRect | undefined;
@@ -47,12 +46,10 @@ export function createCanvasViewport({
   }
 
   function draw(view: View, refreshNodes = false) {
-    // A direct action (slider, navigation, restoration) supersedes a queued
-    // wheel paint. The wheel has already applied its input to state.view.
-    const moving = wheelPending || Boolean(motion.current);
-    cancelAnimationFrame(paintFrame);
-    paintFrame = 0;
-    wheelPending = false;
+    // A direct action (slider, navigation, restoration) supersedes a queued paint.
+    const moving = Boolean(pendingPaint?.wheel || motion.current);
+    if (pendingPaint) cancelAnimationFrame(pendingPaint.frame);
+    pendingPaint = undefined;
     beforeDraw();
     const { x, y, zoom } = view;
     const moved = displayed?.x !== x || displayed?.y !== y;
@@ -75,8 +72,12 @@ export function createCanvasViewport({
     }
   }
 
-  function schedulePaint() {
-    if (!paintFrame) paintFrame = requestAnimationFrame(() => update());
+  function schedulePaint(wheel = false) {
+    pendingPaint ??= {
+      frame: requestAnimationFrame(() => update()),
+      wheel: false,
+    };
+    pendingPaint.wheel ||= wheel;
   }
 
   function resize() {
@@ -150,7 +151,7 @@ export function createCanvasViewport({
       if (!state) return;
       event.preventDefault();
       if (!event.deltaY) return;
-      if (!wheelPending) {
+      if (!pendingPaint?.wheel) {
         stop();
         onZoom();
         beforeMove();
@@ -171,9 +172,8 @@ export function createCanvasViewport({
       state.view = next;
       // Retain every event's anchor, direction and clamping in the model, but
       // paint once per frame instead of forcing layout between wheel samples.
-      if (!wheelPending) {
-        wheelPending = true;
-        schedulePaint();
+      if (!pendingPaint?.wheel) {
+        schedulePaint(true);
         save();
       }
     },
