@@ -687,6 +687,26 @@ class BuildTests(unittest.TestCase):
         self.assertEqual([r["size"] for r in self.snapshot()["records"]], [8])
         self.assertEqual(list(cache.glob("*")), [])
 
+    def test_translation_unit_glob_rejects_a_symlink_out_of_the_source(self):
+        external = Path(self.temp.name) / "external.c"
+        external.write_text("struct External { int value; };\n")
+        (self.root / "linked.c").symlink_to(external)
+        with self.assertRaisesRegex(
+            ValueError, "Translation unit must be a file inside the source directory"
+        ):
+            extract(
+                resolve_config(
+                    {
+                        "source": str(self.root),
+                        "output": str(self.output),
+                        "id": "build",
+                        "label": "Build",
+                        "translation_unit_globs": ["linked.c"],
+                        "references": False,
+                    }
+                )
+            )
+
     def test_parallel_headers_keep_the_includer_layout_and_serial_results(self):
         (self.include / "a_context.h").write_text(
             '#define EXTRA_WIDE 1\n#include "z_inner.h"\n'

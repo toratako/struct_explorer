@@ -685,9 +685,15 @@ def analyze_build(config, progress=None):
         arguments = tuple(default_arguments)
         files = set(config.translation_units) | set(config.reference_files)
         for pattern in config.translation_unit_globs:
-            files.update(
-                p.resolve() for p in config.source.glob(pattern) if p.is_file()
-            )
+            for match in config.source.glob(pattern):
+                if not match.is_file():
+                    continue
+                file = match.resolve()
+                if not file.is_relative_to(config.source):
+                    raise ValueError(
+                        f"Translation unit must be a file inside the source directory: {file}"
+                    )
+                files.add(file)
         commands = [
             CompileCommand(p, config.source, arguments, "clang") for p in sorted(files)
         ]
