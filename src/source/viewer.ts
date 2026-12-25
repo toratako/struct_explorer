@@ -1,10 +1,4 @@
-import type {
-  Dataset,
-  DatasetEntry,
-  GetJSON,
-  SourceLink,
-  Toast,
-} from "../types.ts";
+import type { Dataset, DatasetEntry, GetJSON, Toast } from "../types.ts";
 import { $, errorMessage } from "../ui/dom.ts";
 import { externalSourceLink } from "./links.ts";
 import { renderSource, type Source } from "./render.ts";
@@ -16,12 +10,15 @@ export function createSourceViewer({
   getJSON: GetJSON;
   toast: Toast;
 }) {
-  let data: Dataset,
-    sourceToken = 0;
-  let sourceLink: SourceLink | undefined;
-  let datasetLabel: string;
-  let sourceBase: URL;
-  const sourceCache = new Map<string, Source>();
+  let current:
+    | {
+        data: Dataset;
+        entry: DatasetEntry;
+        base: URL;
+        sources: Map<string, Source>;
+      }
+    | undefined;
+  let sourceToken = 0;
 
   const dialog = $<HTMLDialogElement>("#source-dialog");
   const content = $("#source-content");
@@ -34,14 +31,21 @@ export function createSourceViewer({
   }
 
   async function showSource(file: string, line: number) {
-    if (!data.sources[file]) {
+    const path = current?.data.sources[file];
+    if (!current || !path) {
       toast("Source not included.", true);
       return;
     }
+    const { data, entry, base, sources } = current;
     const token = ++sourceToken;
     const isCurrent = () => token === sourceToken && dialog.open;
-    $("#source-title").textContent = `${file} · ${datasetLabel}`;
-    const link = externalSourceLink(sourceLink, data.meta.commit, file, line);
+    $("#source-title").textContent = `${file} · ${entry.label}`;
+    const link = externalSourceLink(
+      entry.sourceLink,
+      data.meta.commit,
+      file,
+      line,
+    );
     const anchor = $<HTMLAnchorElement>("#source-external");
     anchor.hidden = !link;
     anchor.removeAttribute("href");
@@ -57,17 +61,15 @@ export function createSourceViewer({
     clearView();
     content.textContent = "Loading";
     try {
-      let source = sourceCache.get(file);
+      let source = sources.get(file);
       if (!source)
         source = {
-          lines: await getJSON<string[]>(
-            new URL(data.sources[file], sourceBase).href,
-          ),
+          lines: await getJSON<string[]>(new URL(path, base).href),
           tokens: new Map(),
           endStates: [],
         };
       if (!isCurrent()) return;
-      sourceCache.set(file, source);
+      sources.set(file, source);
       const view = renderSource(content, source);
       displayed = { file, view };
       view.select(line);
@@ -79,15 +81,16 @@ export function createSourceViewer({
 
   return {
     show: showSource,
-    setDataset(dataset: Dataset, entry: DatasetEntry) {
-      datasetLabel = entry.label;
+    setDataset(data: Dataset, entry: DatasetEntry) {
       sourceToken++;
-      data = dataset;
-      sourceLink = entry.sourceLink;
-      sourceBase = new URL(`data/${entry.path}`, document.baseURI);
+      current = {
+        data,
+        entry,
+        base: new URL(`data/${entry.path}`, document.baseURI),
+        sources: new Map(),
+      };
       clearView();
       content.replaceChildren();
-      sourceCache.clear();
     },
   };
 }
