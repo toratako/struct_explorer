@@ -2,6 +2,17 @@ import type { RecordMap, TypeRecord } from "../../types.ts";
 import { $, closest } from "../../ui/dom.ts";
 import { bytes, fieldType, h, hex, offset } from "../../ui/format.ts";
 
+interface OpenPreview {
+  phase: "open";
+  anchor: HTMLElement;
+  appendMore?: () => void;
+  closeTimer?: number;
+}
+type Preview =
+  | { phase: "closed" }
+  | { phase: "waiting"; anchor: HTMLElement; timer: number }
+  | OpenPreview;
+
 export function createFieldPreview(
   getTarget: (
     row: HTMLElement,
@@ -11,25 +22,17 @@ export function createFieldPreview(
 ) {
   const popover = $("#field-preview");
   const nodes = $("#nodes");
-  let anchor: HTMLElement | null = null;
-  let showTimer: number | undefined;
-  let closeTimer: number | undefined;
-  let appendMore: (() => void) | undefined;
-  const isOpen = () => popover.matches(":popover-open");
+  let preview: Preview = { phase: "closed" };
 
   function close() {
-    if (!anchor) return;
-    clearTimeout(showTimer);
-    clearTimeout(closeTimer);
-    showTimer = undefined;
-    closeTimer = undefined;
-    appendMore = undefined;
-    if (isOpen()) {
+    if (preview.phase === "waiting") clearTimeout(preview.timer);
+    if (preview.phase === "open") {
+      clearTimeout(preview.closeTimer);
       popover.hidePopover();
       popover.replaceChildren();
+      preview.anchor.removeAttribute("aria-describedby");
     }
-    anchor.removeAttribute("aria-describedby");
-    anchor = null;
+    preview = { phase: "closed" };
   }
 
   function position(icon: HTMLElement) {
@@ -57,12 +60,12 @@ export function createFieldPreview(
   }
 
   function open(row: HTMLElement) {
-    clearTimeout(closeTimer);
-    if (anchor === row && (isOpen() || showTimer !== undefined)) return;
+    if (preview.phase !== "closed" && preview.anchor === row) {
+      if (preview.phase === "open") clearTimeout(preview.closeTimer);
+      return;
+    }
     close();
-    anchor = row;
-    showTimer = setTimeout(() => {
-      showTimer = undefined;
+    const timer = setTimeout(() => {
       const target = getTarget(row);
       const icon = row.querySelector<HTMLElement>(".field-expand");
       if (!row.isConnected || !target || !icon) return close();
@@ -76,6 +79,7 @@ export function createFieldPreview(
       const body = popover.querySelector("tbody")!;
       const total =
         record.kind === "enum" ? record.values.length : record.fields.length;
+      const opened: OpenPreview = { phase: "open", anchor: row };
       let next = 0;
       function appendPage() {
         const rows: string[] = [];
@@ -95,32 +99,33 @@ export function createFieldPreview(
           }
         }
         body.insertAdjacentHTML("beforeend", rows.join(""));
-        if (next === total) appendMore = undefined;
+        opened.appendMore = next === total ? undefined : appendPage;
       }
-      appendMore = appendPage;
       appendPage();
+      preview = opened;
       row.setAttribute("aria-describedby", popover.id);
       popover.showPopover();
       popover.scrollTop = 0;
       position(icon);
     }, 250);
+    preview = { phase: "waiting", anchor: row, timer };
   }
 
-  function keepOpen() {
+  function keepOpen(anchor: HTMLElement) {
     return (
       popover.matches(":hover") ||
-      anchor?.querySelector(".field-expand:hover") ||
-      (document.activeElement === anchor && anchor?.matches(":focus-visible"))
+      anchor.querySelector(".field-expand:hover") ||
+      (document.activeElement === anchor && anchor.matches(":focus-visible"))
     );
   }
 
   function leave() {
-    if (!anchor || keepOpen()) return;
-    clearTimeout(showTimer);
-    showTimer = undefined;
-    clearTimeout(closeTimer);
-    closeTimer = setTimeout(() => {
-      if (!keepOpen()) close();
+    if (preview.phase === "closed" || keepOpen(preview.anchor)) return;
+    if (preview.phase === "waiting") return close();
+    const { anchor } = preview;
+    clearTimeout(preview.closeTimer);
+    preview.closeTimer = setTimeout(() => {
+      if (!keepOpen(anchor)) close();
     }, 150);
   }
 
@@ -143,12 +148,14 @@ export function createFieldPreview(
   });
   popover.addEventListener("scroll", () => {
     if (
-      appendMore &&
+      preview.phase === "open" &&
       popover.scrollHeight - popover.scrollTop <= popover.clientHeight * 2
     )
-      appendMore();
+      preview.appendMore?.();
   });
-  popover.addEventListener("pointerenter", () => clearTimeout(closeTimer));
+  popover.addEventListener("pointerenter", () => {
+    if (preview.phase === "open") clearTimeout(preview.closeTimer);
+  });
   popover.addEventListener("pointerleave", leave);
   // Run after the canvas has revealed a keyboard-focused row.
   document.addEventListener("focusin", (event) => {
@@ -157,7 +164,7 @@ export function createFieldPreview(
       open(row);
   });
   document.addEventListener("focusout", (event) => {
-    if (event.target === anchor) leave();
+    if (preview.phase !== "closed" && event.target === preview.anchor) leave();
   });
   document.addEventListener("pointerdown", (event) => {
     if (!closest(event, "#field-preview")) close();
@@ -165,15 +172,15 @@ export function createFieldPreview(
   document.addEventListener(
     "keydown",
     (event) => {
-      if (event.key === "Escape" && anchor) {
-        if (isOpen()) {
+      if (event.key === "Escape") {
+        if (preview.phase === "open") {
           event.preventDefault();
           event.stopPropagation();
         }
         close();
       } else if (
-        isOpen() &&
-        event.target === anchor &&
+        preview.phase === "open" &&
+        event.target === preview.anchor &&
         ["PageDown", "PageUp"].includes(event.key)
       ) {
         event.preventDefault();
