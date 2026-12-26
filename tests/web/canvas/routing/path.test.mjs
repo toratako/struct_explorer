@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  createCongestionIndex,
   routeEdge,
   roundedPoints,
   intersects,
@@ -111,6 +112,66 @@ test("long connections avoid intervening cards away from either port's row", () 
     [first],
     1,
   );
+});
+
+test("congestion counts every overlap and crossing among many lines sharing coordinates", () => {
+  let seed = 71;
+  const random = (limit) => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return Math.floor((seed / 2 ** 32) * limit);
+  };
+  // Few distinct coordinates give long runs of lines on the same row or column.
+  const line = () => {
+    const at = random(5) * 4,
+      from = random(200),
+      to = random(200);
+    return random(2)
+      ? [
+          { x: from, y: at },
+          { x: to, y: at },
+        ]
+      : [
+          { x: at, y: from },
+          { x: at, y: to },
+        ];
+  };
+  const read = ([a, b]) => {
+    const [along, across] = a.y === b.y ? ["x", "y"] : ["y", "x"];
+    const ends = [a[along], b[along]];
+    return {
+      along,
+      at: a[across],
+      min: Math.min(...ends),
+      max: Math.max(...ends),
+    };
+  };
+  const lines = Array.from({ length: 1500 }, line);
+  const index = createCongestionIndex(lines);
+  for (let i = 0; i < 3000; i++) {
+    if (i < 1500) {
+      lines.push(line());
+      index.add(lines.at(-1));
+    }
+    if (i % 10) continue;
+    const [a, b] = line();
+    const step = read([a, b]);
+    let expected = 0;
+    for (const other of lines.map(read)) {
+      const overlap =
+        Math.min(step.max, other.max) - Math.max(step.min, other.min);
+      if (other.along !== step.along) {
+        if (
+          other.at > step.min &&
+          other.at < step.max &&
+          step.at > other.min &&
+          step.at < other.max
+        )
+          expected += 45;
+      } else if (Math.abs(step.at - other.at) < 5 && overlap > 0)
+        expected += overlap * 4 + 40;
+    }
+    assert.equal(index.cost(a, b), expected);
+  }
 });
 
 test("rounded bends do not cut inside a card whose border the route follows", () => {

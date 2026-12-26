@@ -81,73 +81,210 @@ class Queue {
   }
 }
 
-interface Segment {
-  fixed: number;
-  min: number;
-  max: number;
+// Where a limit falls among sorted values is unpredictable, so count the values
+// below it, or up to it, without branching on each comparison.
+function countBelow(sorted: Float64Array, size: number, limit: number) {
+  let count = 0;
+  while (size > 0) {
+    const half = (size + 1) >>> 1;
+    count += Number(sorted[count + half - 1] < limit) * half;
+    size -= half;
+  }
+  return count;
+}
+function countUpTo(sorted: Float64Array, size: number, limit: number) {
+  let count = 0;
+  while (size > 0) {
+    const half = (size + 1) >>> 1;
+    count += Number(sorted[count + half - 1] <= limit) * half;
+    size -= half;
+  }
+  return count;
+}
+function insert(values: Float64Array, size: number, at: number, value: number) {
+  values.copyWithin(at + 1, at, size);
+  values[at] = value;
 }
 
-function lowerBound(segments: Segment[], value: number) {
-  let low = 0,
-    high = segments.length;
-  while (low < high) {
-    const mid = (low + high) >>> 1;
-    if (segments[mid].fixed < value) low = mid + 1;
-    else high = mid;
+// Parallel segments by fixed coordinate, newest first among equals. Their
+// starts and ends are also sorted on their own, to count the segments that
+// contain a point without a scan.
+interface Block {
+  size: number;
+  fixed: Float64Array;
+  min: Float64Array;
+  max: Float64Array;
+  starts: Float64Array;
+  ends: Float64Array;
+}
+// A position in the index is a block number and an offset within the block.
+const BLOCK_BITS = 9,
+  BLOCK_SIZE = 1 << BLOCK_BITS;
+
+function createBlock(source?: Block, from = 0, size = 0): Block {
+  const copy = (values?: Float64Array, sort = false) => {
+    const part = new Float64Array(BLOCK_SIZE);
+    if (values) part.set(values.subarray(from, from + size));
+    if (sort) part.subarray(0, size).sort();
+    return part;
+  };
+  return {
+    size,
+    fixed: copy(source?.fixed),
+    min: copy(source?.min),
+    max: copy(source?.max),
+    starts: copy(source?.min, true),
+    ends: copy(source?.max, true),
+  };
+}
+
+// A row or column of the plane, positioned among the segments parallel to it.
+// Segments near enough to overlap lie from near to far, and those exactly on
+// the line from before to after. Every step along or up to it shares these.
+interface Line {
+  at: number;
+  near: number;
+  before: number;
+  after: number;
+  far: number;
+}
+
+function createSegmentIndex() {
+  const blocks = [createBlock()];
+  // The first block that reaches the value, or the last one.
+  function find(value: number) {
+    let low = 0,
+      high = blocks.length - 1;
+    while (low < high) {
+      const mid = (low + high) >>> 1;
+      const { fixed, size } = blocks[mid];
+      if (fixed[size - 1] < value) low = mid + 1;
+      else high = mid;
+    }
+    return low;
   }
-  return low;
+  function before(value: number) {
+    const at = find(value),
+      { fixed, size } = blocks[at];
+    return (at << BLOCK_BITS) + countBelow(fixed, size, value);
+  }
+  function after(value: number) {
+    let at = find(value);
+    while (at + 1 < blocks.length && blocks[at + 1].fixed[0] <= value) at++;
+    const { fixed, size } = blocks[at];
+    return (at << BLOCK_BITS) + countUpTo(fixed, size, value);
+  }
+  return {
+    add(fixed: number, min: number, max: number) {
+      const at = find(fixed),
+        block = blocks[at],
+        size = block.size++;
+      const i = countBelow(block.fixed, size, fixed);
+      insert(block.fixed, size, i, fixed);
+      insert(block.min, size, i, min);
+      insert(block.max, size, i, max);
+      insert(block.starts, size, countBelow(block.starts, size, min), min);
+      insert(block.ends, size, countBelow(block.ends, size, max), max);
+      const half = BLOCK_SIZE / 2;
+      if (block.size === BLOCK_SIZE)
+        blocks.splice(
+          at,
+          1,
+          createBlock(block, 0, half),
+          createBlock(block, half, half),
+        );
+    },
+    line: (at: number): Line => ({
+      at,
+      near: before(at - 5),
+      before: before(at),
+      after: after(at),
+      far: before(at + 5),
+    }),
+    overlapCost(line: Line, min: number, max: number) {
+      let cost = 0;
+      for (let from = line.near; from < line.far;) {
+        const at = from >> BLOCK_BITS,
+          block = blocks[at],
+          end = Math.min(line.far - (at << BLOCK_BITS), block.size);
+        for (let i = from & (BLOCK_SIZE - 1); i < end; i++) {
+          const overlap =
+            Math.min(max, block.max[i]) - Math.max(min, block.min[i]);
+          if (overlap > 0 && Math.abs(line.at - block.fixed[i]) < 5)
+            cost += overlap * 4 + 40;
+        }
+        from = (at + 1) << BLOCK_BITS;
+      }
+      return cost;
+    },
+    // Count the segments between two positions that cross the line.
+    crossings(line: Line, from: number, to: number) {
+      let count = 0;
+      while (from < to) {
+        const at = from >> BLOCK_BITS,
+          { size, min, max, starts, ends } = blocks[at],
+          start = from & (BLOCK_SIZE - 1),
+          end = Math.min(to - (at << BLOCK_BITS), size);
+        if (end - start === size)
+          count +=
+            countBelow(starts, size, line.at) - countUpTo(ends, size, line.at);
+        else
+          for (let i = start; i < end; i++)
+            count += Number(min[i] < line.at) - Number(max[i] <= line.at);
+        from = (at + 1) << BLOCK_BITS;
+      }
+      return count;
+    },
+  };
 }
 
 export function createCongestionIndex(previous: Point[][] = []) {
-  const horizontal: Segment[] = [],
-    vertical: Segment[] = [];
+  const horizontal = createSegmentIndex(),
+    vertical = createSegmentIndex();
   function add(route: Point[]) {
     for (let i = 1; i < route.length; i++) {
       const a = route[i - 1],
         b = route[i];
-      const h = same(a.y, b.y),
-        axis = h ? "x" : "y";
-      const segments = h ? horizontal : vertical;
-      const segment = {
-        fixed: h ? a.y : a.x,
-        min: Math.min(a[axis], b[axis]),
-        max: Math.max(a[axis], b[axis]),
-      };
-      segments.splice(lowerBound(segments, segment.fixed), 0, segment);
+      const h = same(a.y, b.y);
+      const min = h ? Math.min(a.x, b.x) : Math.min(a.y, b.y),
+        max = h ? Math.max(a.x, b.x) : Math.max(a.y, b.y);
+      // A point never overlaps or crosses a line, but would count as an end
+      // without a start.
+      if (min < max) (h ? horizontal : vertical).add(h ? a.y : a.x, min, max);
     }
   }
   for (const route of previous) add(route);
-  function cost(a: Point, b: Point) {
-    const h = same(a.y, b.y),
-      axis = h ? "x" : "y";
-    const fixed = h ? a.y : a.x;
-    const min = Math.min(a[axis], b[axis]),
-      max = Math.max(a[axis], b[axis]);
-    const parallel = h ? horizontal : vertical,
-      crossing = h ? vertical : horizontal;
-    let cost = 0;
-    for (
-      let i = lowerBound(parallel, fixed - 5);
-      i < parallel.length && parallel[i].fixed < fixed + 5;
-      i++
-    ) {
-      const segment = parallel[i];
-      if (Math.abs(fixed - segment.fixed) >= 5) continue;
-      const overlap = Math.min(max, segment.max) - Math.max(min, segment.min);
-      if (overlap > 0) cost += overlap * 4 + 40;
-    }
-    for (
-      let i = lowerBound(crossing, min);
-      i < crossing.length && crossing[i].fixed < max;
-      i++
-    ) {
-      const segment = crossing[i];
-      if (segment.fixed > min && fixed > segment.min && fixed < segment.max)
-        cost += 45;
-    }
+  const row = horizontal.line,
+    column = vertical.line;
+  function step(h: boolean, line: Line, from: Line, to: Line) {
+    let cost = (h ? horizontal : vertical).overlapCost(line, from.at, to.at);
+    let crossings = (h ? vertical : horizontal).crossings(
+      line,
+      from.after,
+      to.before,
+    );
+    if (Number.isInteger(cost)) return cost + crossings * 45;
+    // Ties between routes depend on the exact cost. With a fraction, the
+    // product would round differently from adding each crossing.
+    for (; crossings > 0; crossings--) cost += 45;
     return cost;
   }
-  return { add, cost };
+  function cost(a: Point, b: Point) {
+    return same(a.y, b.y)
+      ? step(
+          true,
+          row(a.y),
+          column(Math.min(a.x, b.x)),
+          column(Math.max(a.x, b.x)),
+        )
+      : step(
+          false,
+          column(a.x),
+          row(Math.min(a.y, b.y)),
+          row(Math.max(a.y, b.y)),
+        );
+  }
+  return { add, cost, row, column, step };
 }
 
 function simplify(path: Point[]) {
