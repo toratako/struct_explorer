@@ -80,14 +80,18 @@ def preview_field(page, row):
     return preview
 
 
-def page_through_preview(page, preview, last_row):
-    # Each key scrolls one screen. Wait for scrolling or the next batch of rows
-    # before sending another key at the bottom of a partially populated table.
+def page_through_preview(page, last_row):
+    # Check the last row and scroll position together. A scroll event can append
+    # the last batch between separate reads and move the bottom of the table.
     while True:
-        top, height, viewport = preview.evaluate(
-            "el => [el.scrollTop, el.scrollHeight, el.clientHeight]"
+        top, height, at_end = last_row.evaluate_all(
+            """rows => {
+              const el = document.querySelector("#field-preview");
+              const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 1;
+              return [el.scrollTop, el.scrollHeight, rows.length > 0 && atBottom];
+            }"""
         )
-        if last_row.count() and top + viewport >= height - 1:
+        if at_end:
             return
         page.keyboard.press("PageDown")
         page.wait_for_function(

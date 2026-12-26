@@ -253,7 +253,7 @@ def run(url, chromium):
         preview = page.locator("#field-preview")
         expect(preview).to_be_visible()
         last_value = preview.get_by_role("rowheader", name="LARGE_VALUE_63", exact=True)
-        page_through_preview(page, preview, last_value)
+        page_through_preview(page, last_value)
         expect(last_value).to_be_in_viewport()
         page.keyboard.press("Escape")
         page.keyboard.press("Enter")
