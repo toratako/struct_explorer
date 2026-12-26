@@ -1,6 +1,5 @@
 import type {
   DatasetEntry,
-  GetJSON,
   InspectorContext,
   Manifest,
   Workspace,
@@ -23,6 +22,8 @@ import { createReferencedBy } from "./catalog/referrers.ts";
 import { createWorkspaceFiles } from "./workspace/files.ts";
 import { createWorkspaceStorage } from "./workspace/storage.ts";
 import { loadSnapshot } from "./workspace/dataset.ts";
+import { getJSON } from "./workspace/json.ts";
+import { readSnapshot } from "./workspace/snapshot/reader.ts";
 import { createPanels } from "./ui/panels.ts";
 import { initTheme } from "./ui/theme.ts";
 import { h } from "./ui/format.ts";
@@ -103,45 +104,22 @@ function toast(message: string, error = false) {
   }, 4000);
 }
 
-async function getJSON<T>(url: string, signal?: AbortSignal): Promise<T> {
-  const response = await fetch(url, { signal });
-  if (!response.ok) throw new Error(`${url} (${response.status})`);
-  if (
-    !response.body ||
-    !new URL(url, document.baseURI).pathname.endsWith(".json.gz")
-  )
-    return response.json();
-
-  // The response may already be decoded when gzip is a Content-Encoding.
-  const [body, probe] = response.body.tee();
-  const reader = probe.getReader();
-  const prefix = [];
-  try {
-    while (prefix.length < 2) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      prefix.push(...value.subarray(0, 2 - prefix.length));
-    }
-  } finally {
-    void reader.cancel().catch(() => {});
-  }
-  const decoded =
-    prefix[0] === 0x1f && prefix[1] === 0x8b
-      ? body.pipeThrough(new DecompressionStream("gzip"))
-      : body;
-  return new Response(decoded).json();
-}
-
 async function loadDataset(entry: DatasetEntry) {
   const id = entry.id;
   const datasetUrl = new URL(`data/${entry.path}`, document.baseURI);
   datasetRequest?.abort();
   datasetRequest = new AbortController();
   const { signal } = datasetRequest;
-  const read: GetJSON = <T>(url: string) => getJSON<T>(url, signal);
   const result = await Promise.all([
-    loadSnapshot(entry, datasetUrl, read, signal),
-    loadInspectorTabs(entry.plugins, datasetUrl, read),
+    loadSnapshot(
+      entry,
+      datasetUrl,
+      (snapshotUrl) => readSnapshot(snapshotUrl, signal),
+      signal,
+    ),
+    loadInspectorTabs(entry.plugins, datasetUrl, (tabUrl) =>
+      getJSON(tabUrl, signal),
+    ),
   ]).catch((error: unknown) => {
     if (!signal.aborted) throw error;
   });
