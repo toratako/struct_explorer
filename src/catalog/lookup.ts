@@ -5,6 +5,16 @@ import type { Dataset, Field, RecordMap, TypeRecord } from "../types.ts";
 const recordIndexes = new WeakMap<Dataset, RecordMap>();
 const fieldIndexes = new WeakMap<TypeRecord, Map<string, Field>>();
 
+// Index a large snapshot without blocking input, before its first lookup.
+export async function indexRecords(data: Dataset, pause: () => Promise<void>) {
+  const records: RecordMap = new Map();
+  for (let i = 0; i < data.records.length; i++) {
+    records.set(data.records[i].id, data.records[i]);
+    if ((i + 1) % 1024 === 0) await pause();
+  }
+  recordIndexes.set(data, records);
+}
+
 export function recordsById(data: Dataset): RecordMap {
   let records = recordIndexes.get(data);
   if (!records) {

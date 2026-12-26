@@ -13,3 +13,14 @@ export function yieldToInput(): Promise<void> {
     port2.postMessage(null);
   });
 }
+
+// Long loops call this between small batches of work.
+export function createPacer(signal?: AbortSignal, budget = 8) {
+  let start = performance.now();
+  return async () => {
+    if (performance.now() - start < budget) return;
+    await yieldToInput();
+    signal?.throwIfAborted();
+    start = performance.now();
+  };
+}

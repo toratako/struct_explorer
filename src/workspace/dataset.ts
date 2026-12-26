@@ -1,5 +1,6 @@
 import type { Dataset, DatasetEntry, GetJSON } from "../types.ts";
-import { yieldToInput } from "../ui/scheduling.ts";
+import { indexRecords } from "../catalog/lookup.ts";
+import { createPacer } from "../ui/scheduling.ts";
 
 type Column = [string, "value" | "string" | "row" | "rows"];
 type Row = [number, ...unknown[]];
@@ -80,22 +81,16 @@ export async function unpackViewerDataset(
 
   // A large index contains hundreds of thousands of rows. A dataset switch
   // can cancel expansion while the previous workspace remains interactive.
-  let sliceStart = performance.now();
-  async function yieldIfBusy() {
-    if (performance.now() - sliceStart < 8) return;
-    await yieldToInput();
-    signal?.throwIfAborted();
-    sliceStart = performance.now();
-  }
+  const pause = createPacer(signal);
   const expandedRecords: unknown[] = records;
   for (let i = 0; i < records.length; i++) {
     expandedRecords[i] = unpack(records[i]);
-    if ((i + 1) % 256 === 0) await yieldIfBusy();
+    if ((i + 1) % 256 === 0) await pause();
   }
   let count = 0;
   for (const uses of Object.values(references)) {
     unpackRows(uses);
-    if (++count % 256 === 0) await yieldIfBusy();
+    if (++count % 256 === 0) await pause();
   }
   return {
     ...metadata,
@@ -110,6 +105,7 @@ export async function loadSnapshot(
   read: GetJSON,
   signal: AbortSignal,
 ): Promise<Dataset> {
+  let data: Dataset;
   if (entry.viewerIndex) {
     const packed = await read<ViewerDataset>(
       new URL(entry.viewerIndex, url).href,
@@ -117,7 +113,8 @@ export async function loadSnapshot(
     signal.throwIfAborted();
     if (packed.meta.id !== entry.id)
       throw new Error("Viewer index belongs to a different dataset");
-    return unpackViewerDataset(packed, signal);
-  }
-  return read<Dataset>(url.href);
+    data = await unpackViewerDataset(packed, signal);
+  } else data = await read<Dataset>(url.href);
+  await indexRecords(data, createPacer(signal));
+  return data;
 }
