@@ -143,7 +143,8 @@ export function createCanvasNodes({
       let sliceRows = 0;
       let unmeasuredRows = 0;
       let lastMeasurement = start;
-      let last: HTMLElement | undefined;
+      const revision = geometry.revision;
+      const unmeasured = new Map<HTMLElement, ReadonlySet<string>>();
       function finishSlice() {
         // Yield to input more often than we flush layout. Measuring every
         // parsing slice repeatedly lays out the growing graph; waiting until
@@ -151,10 +152,11 @@ export function createCanvasNodes({
         unmeasuredRows += sliceRows;
         sliceRows = 0;
         if (
-          last &&
-          (unmeasuredRows >= 320 || performance.now() - lastMeasurement >= 15)
+          unmeasuredRows >= 320 ||
+          performance.now() - lastMeasurement >= 15
         ) {
-          void last.offsetHeight;
+          geometry.park(unmeasured);
+          unmeasured.clear();
           unmeasuredRows = 0;
           lastMeasurement = performance.now();
         }
@@ -177,15 +179,15 @@ export function createCanvasNodes({
             cardRows(content, records, 0, batch),
           );
           element.removeAttribute("data-node");
-          element.inert = true;
           element.ariaHidden = "true";
-          element.style.opacity = "0";
-          // Use the same absolute sizing constraints as the published card.
-          element.style.left = `${node.x}px`;
-          element.style.top = `${node.y}px`;
+          // The empty box would still paint and take clicks, so keep it far
+          // beyond any position on the canvas. Its skipped contents take no
+          // focus and cost nothing in the frames before they are measured.
+          element.style.left = "-10000000px";
+          element.style.contentVisibility = "hidden";
           cards.set(record.id, { content, element });
           container.append(element);
-          last = element;
+          unmeasured.set(element, content.connected);
           sliceRows += Math.min(count, batch);
           const list =
             count > batch ? element.querySelector(".node-fields")! : null;
@@ -198,6 +200,7 @@ export function createCanvasNodes({
               "beforeend",
               cardRows(content, records, i, i + batch),
             );
+            unmeasured.set(element, content.connected);
             sliceRows += Math.min(batch, count - i);
           }
           if (sliceRows >= batch || performance.now() - start >= 6) {
@@ -207,10 +210,14 @@ export function createCanvasNodes({
           }
         }
         if (signal.aborted) return;
+        if (geometry.revision !== revision)
+          for (const { content, element } of cards.values())
+            unmeasured.set(element, content.connected);
+        geometry.park(unmeasured);
         const heights = new Map<string, number>();
         for (const { type } of proposal.nodes) {
           const card = cards.get(type)?.element ?? nodeElements.get(type)!;
-          heights.set(type, card.offsetHeight);
+          heights.set(type, geometry.cardHeight(card));
         }
         prepared = { records, proposal, cards };
         return heights;
@@ -317,9 +324,7 @@ export function createCanvasNodes({
             built?.element ?? createCard(content, cardRows(content, records));
           if (built) {
             element.dataset.node = r.id;
-            element.inert = false;
             element.ariaHidden = null;
-            element.style.removeProperty("opacity");
           }
           nodeElements.set(r.id, element);
         } else {
@@ -350,7 +355,8 @@ export function createCanvasNodes({
               fieldElements.set(fieldKey(r.id, row.dataset.field!), row);
           }
         }
-        geometry.measureCard(element);
+        if (built) geometry.publish(element);
+        else geometry.measureCard(element);
         renderedNodes.set(r.id, content);
       }
       if (element !== nextElement) {

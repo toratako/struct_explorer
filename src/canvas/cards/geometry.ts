@@ -19,6 +19,8 @@ export function fieldTop(row: HTMLElement) {
   );
 }
 
+const rowCenter = (row: HTMLElement) => fieldTop(row) + row.offsetHeight / 2;
+
 export function createCardGeometry(
   nodeElements: Map<string, HTMLElement>,
   fieldElements: Map<FieldKey, HTMLButtonElement>,
@@ -41,23 +43,37 @@ export function createCardGeometry(
   let frame = 0;
   function publishSizes() {
     frame = 0;
+    contain(pending);
+    pending.clear();
+  }
+
+  function contain(cards: Map<HTMLElement, number>) {
     const pageHeights = new Map<HTMLElement, string>();
-    for (const card of pending.keys())
+    for (const card of cards.keys())
       for (const page of card.querySelectorAll<HTMLElement>(".field-page"))
         pageHeights.set(page, getComputedStyle(page).height);
     for (const [page, height] of pageHeights)
       page.style.containIntrinsicBlockSize = height;
-    for (const [card, height] of pending) {
+    for (const [card, height] of cards) {
       card.style.containIntrinsicBlockSize = `${height}px`;
       card.classList.add("measured");
     }
-    pending.clear();
   }
 
   const nodeSizeObserver = new ResizeObserver((entries) => {
+    let resized = false;
     for (const entry of entries) {
       const card = entry.target as HTMLElement;
-      pending.set(card, entry.contentRect.height);
+      const { height } = entry.contentRect;
+      // An intrinsic size can differ from the laid-out one by a rounding step.
+      if (
+        card.classList.contains("measured") &&
+        Math.abs(height - parseFloat(card.style.containIntrinsicBlockSize)) <
+          0.1
+      )
+        continue;
+      resized = true;
+      pending.set(card, height);
       // The first delivery can follow a synchronous layout or port read.
       // Retain that measurement if the card is still its original size.
       if (
@@ -67,6 +83,7 @@ export function createCardGeometry(
       )
         geometry.delete(card);
     }
+    if (!resized) return;
     onResize();
     if (!frame) frame = requestAnimationFrame(publishSizes);
   });
@@ -83,7 +100,44 @@ export function createCardGeometry(
     nodeSizeObserver.observe(card);
   }
 
+  // Measure prepared cards, then let the browser skip their contents until they
+  // are published. No property that rows inherit may change after this, or
+  // every card is laid out again.
+  function park(cards: Iterable<[HTMLElement, ReadonlySet<string>]>) {
+    const heights = new Map<HTMLElement, number>();
+    for (const [card] of cards) {
+      card.classList.remove("measured");
+      card.style.contentVisibility = "";
+    }
+    for (const [card, connected] of cards) {
+      const centers = new Map<string, number>();
+      for (const row of card.querySelectorAll<HTMLElement>("[data-field]"))
+        if (connected.has(row.dataset.field!))
+          centers.set(row.dataset.field!, rowCenter(row));
+      geometry.set(card, {
+        height: card.offsetHeight,
+        header: card.querySelector<HTMLElement>(".node-header")!.offsetHeight,
+        centers,
+      });
+      heights.set(
+        card,
+        parseFloat(
+          getComputedStyle(card.querySelector(".node-detail")!).height,
+        ),
+      );
+    }
+    contain(heights);
+    for (const card of heights.keys()) card.style.contentVisibility = "hidden";
+  }
+
+  function publish(card: HTMLElement) {
+    card.style.contentVisibility = "";
+    nodeSizeObserver.observe(card);
+  }
+
+  let revision = 0;
   function remeasure() {
+    revision++;
     for (const card of nodeElements.values()) measureCard(card);
   }
   $("#theme").addEventListener("change", remeasure);
@@ -91,7 +145,14 @@ export function createCardGeometry(
 
   return {
     measureCard,
+    park,
+    publish,
     unobserve,
+    // Changes when a theme or font makes every earlier measurement stale.
+    get revision() {
+      return revision;
+    },
+    cardHeight: (card: HTMLElement) => measurements(card).height,
     height: (type: string) => measurements(nodeElements.get(type)!).height,
     headerHeight(type: string) {
       const card = nodeElements.get(type)!;
@@ -104,7 +165,7 @@ export function createCardGeometry(
       const { centers } = measurements(nodeElements.get(type)!);
       let center = centers.get(field);
       if (center === undefined) {
-        center = fieldTop(row) + row.offsetHeight / 2;
+        center = rowCenter(row);
         centers.set(field, center);
       }
       return center;
