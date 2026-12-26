@@ -6,6 +6,7 @@ import {
   searchOptions,
   termLiteral,
 } from "./query.ts";
+import { createScorer, NO_MATCH } from "./scorer.ts";
 
 type SearchField = Pick<Field, "id" | "name">;
 export type SearchRecord = Pick<
@@ -14,13 +15,6 @@ export type SearchRecord = Pick<
 > & {
   fields: SearchField[];
 };
-
-interface SearchEntry {
-  record: SearchRecord;
-  refIndex: number;
-  field: SearchField | null;
-  text: string;
-}
 
 interface SearchMatch {
   text: string;
@@ -34,192 +28,257 @@ export interface SearchResult {
   matches: SearchMatch[];
 }
 
-interface RankedResult extends SearchResult {
+// Broad queries match most types, but only a few pages are ever displayed.
+// Results stay ranked numbers until a caller asks for a range of them.
+export type SearchResults = Pick<SearchResult[], "length" | "slice">;
+
+interface Term {
+  pattern: string;
+  // By text number, shared by every occurrence of the text.
+  scores: Float64Array;
+  prefixes: Uint8Array;
+  // The best occurrence in each type, or -1.
+  hits: Int32Array;
+}
+
+interface Rank {
   score: number;
   prefixes: number;
-  order: number;
+  member: boolean;
+  terms: Term[];
 }
 
 const options = {
   ...searchOptions,
-  keys: ["text"],
+  isCaseSensitive: true, // Both the texts and the queries are case-folded.
+  useExtendedSearch: true,
 };
 
-const compareResults = (a: RankedResult, b: RankedResult) =>
+const compareRanks = (a: Rank, b: Rank) =>
   a.score - b.score ||
   b.prefixes - a.prefixes ||
-  Number(Boolean(a.field)) - Number(Boolean(b.field)) ||
-  a.order - b.order;
+  Number(a.member) - Number(b.member);
+
+const typeNames = ({ name, tag, aliases }: SearchRecord) =>
+  [...new Set([name, tag, ...aliases])].filter(Boolean);
+
+// Common field names occur in many declarations. Number each distinct string
+// once and list the occurrences in declaration order: type names and aliases,
+// then fields.
+function indexTexts(records: SearchRecord[]) {
+  const numbers = new Map<string, number>();
+  const counts: number[] = [];
+  const occurrences: number[] = [];
+  const starts = new Uint32Array(records.length + 1);
+  const members = new Uint32Array(records.length);
+  let total = 0;
+  const add = (name: string) => {
+    // Fuse skips blank texts. No term matches an empty one here.
+    const text = name.trim() && name.toLowerCase();
+    if (text) total++;
+    let number = numbers.get(text);
+    if (number === undefined) {
+      number = counts.length;
+      numbers.set(text, number);
+      counts.push(0);
+    }
+    counts[number]++;
+    occurrences.push(number);
+  };
+  records.forEach((record, order) => {
+    typeNames(record).forEach(add);
+    members[order] = occurrences.length;
+    for (const { name } of record.fields) add(name);
+    starts[order + 1] = occurrences.length;
+  });
+  const texts = [...numbers.keys()];
+  return {
+    texts,
+    counts,
+    // Texts of several words, such as the names of anonymous types.
+    phrases: [...texts.keys()].filter((i) => /\s/u.test(texts[i])),
+    total,
+    occurrences: Uint32Array.from(occurrences),
+    starts,
+    members,
+  };
+}
 
 export function createTypeSearch(records: SearchRecord[]) {
-  // Common field names occur in many declarations. Score each distinct string
-  // once, then apply that score to its occurrences in declaration order.
-  const names = new Map<string, SearchEntry[]>();
-  let refIndex = 0;
-  for (const record of records) {
-    const add = (text: string, field: SearchField | null) => {
-      const entry = { record, text, field, refIndex: refIndex++ };
-      const key = text.toLowerCase();
-      const entries = names.get(key);
-      if (entries) entries.push(entry);
-      else names.set(key, [entry]);
-    };
-    for (const name of new Set([record.name, record.tag, ...record.aliases]))
-      if (name) add(name, null);
-    for (const field of record.fields) add(field.name, field);
-  }
-  const fuse = new Fuse(
-    Array.from(names.keys(), (text) => ({ text })),
-    {
-      ...options,
-      isCaseSensitive: true, // Both the dictionary and its queries are case-folded.
-      useExtendedSearch: true,
-    },
-  );
-  let tokens: Fuse<{ record: SearchRecord; text: string[] }> | undefined;
+  const { texts, counts, phrases, total, occurrences, starts, members } =
+    indexTexts(records);
+  let fuse: Fuse<string> | undefined;
 
-  return (query: string, showAnonymous = false): SearchResult[] => {
-    const q = query.trim();
-    if (!q)
-      return records
-        .filter((record) => showAnonymous || !record.anonymous)
-        .map((record) => ({ record, field: null, matches: [] }));
-
-    // A single exact identifier has one score. Occurrences already follow
-    // declaration order, with type names and aliases before their fields.
-    if (/^=[A-Za-z_][A-Za-z_0-9]*$/u.test(q)) {
-      const name = q.slice(1).toLowerCase();
-      const types: SearchResult[] = [];
-      const members: SearchResult[] = [];
-      let previous: SearchRecord | undefined;
-      for (const { record, field, text } of names.get(name) ?? []) {
-        if (record === previous || (!showAnonymous && record.anonymous))
-          continue;
-        previous = record;
-        (field ? members : types).push({
-          record,
-          field,
-          matches: [{ text, field, indices: [[0, name.length - 1]] }],
-        });
-      }
-      return types.concat(members);
+  function findTerm(term: string): Term {
+    const pattern = term.toLowerCase();
+    const literal = termLiteral(term);
+    const scores = new Float64Array(texts.length).fill(NO_MATCH);
+    const prefixes = new Uint8Array(texts.length);
+    const score = createScorer(pattern);
+    if (score)
+      for (let i = 0; i < texts.length; i++) scores[i] = score(texts[i]);
+    else {
+      fuse ??= new Fuse(texts, options);
+      for (const match of fuse.search(pattern))
+        scores[match.refIndex] = match.score ?? 1;
     }
+    for (let i = 0; i < texts.length; i++)
+      if (scores[i] < NO_MATCH && texts[i].startsWith(literal)) prefixes[i] = 1;
 
-    const groups = queryGroups(q);
-    // ExtendedSearch takes precedence over TokenSearch in Fuse. Use separate
-    // instances so ordinary multi-word queries require every term across a type.
-    const useTokens = !/[=^!'"|$]/u.test(q) && groups[0]?.length > 1;
-    let tokenScores: Map<string, number> | undefined;
-    if (useTokens) {
-      tokens ??= new Fuse(
-        records.map((record) => ({
-          record,
-          text: [
-            ...new Set(
-              [record.name, record.tag, ...record.aliases].filter(Boolean),
-            ),
-            ...record.fields.map((field) => field.name),
-          ],
-        })),
-        {
-          ...options,
-          useTokenSearch: true,
-          tokenMatch: "all",
-          tokenize: /\S+/gu,
-        },
-      );
-      tokenScores = new Map(
-        tokens.search(q).map(({ item, score }) => [item.record.id, score ?? 1]),
-      );
-    }
-
-    type Hit = {
-      item: SearchEntry;
-      score: number;
-      indices: readonly RangeTuple[];
-      prefix: boolean;
-    };
-    const compareHits = (a: Hit, b: Hit) =>
-      a.score - b.score ||
-      Number(b.prefix) - Number(a.prefix) ||
-      Number(Boolean(a.item.field)) - Number(Boolean(b.item.field)) ||
-      a.item.refIndex - b.item.refIndex;
-    const cache = new Map<string, Map<string, Hit>>();
-    function searchTerm(term: string) {
-      let found = cache.get(term);
-      if (found) return found;
-      found = new Map();
-      const literal = termLiteral(term);
-      for (const match of fuse.search(term.toLowerCase())) {
-        const { text } = match.item;
-        const prefix = text.startsWith(literal);
-        const score = match.score ?? 1;
-        const indices = match.matches?.[0]?.indices ?? [];
-        for (const item of names.get(text)!) {
-          if (!showAnonymous && item.record.anonymous) continue;
-          const best = found.get(item.record.id);
-          if (best && best.score < score) continue;
-          const hit = { item, score, indices, prefix };
-          if (!best || compareHits(hit, best) < 0)
-            found.set(item.record.id, hit);
+    const hits = new Int32Array(records.length).fill(-1);
+    for (let order = 0; order < records.length; order++) {
+      let best = NO_MATCH;
+      let prefix = 0;
+      for (let i = starts[order]; i < starts[order + 1]; i++) {
+        const text = occurrences[i];
+        if (
+          scores[text] < best ||
+          (scores[text] === best && prefixes[text] > prefix)
+        ) {
+          hits[order] = i;
+          best = scores[text];
+          prefix = prefixes[text];
         }
       }
-      cache.set(term, found);
-      return found;
     }
+    return { pattern, scores, prefixes, hits };
+  }
 
-    const found = new Map<string, RankedResult>();
-    for (const group of groups) {
-      const required: Map<string, Hit>[] = [];
-      const excluded = new Set<string>();
+  // Ordinary multi-word queries follow Fuse's token search: rare words weigh
+  // more, and each text of a type that matches any of them improves its score.
+  function weighTexts(terms: Term[]) {
+    const weighted = new Float64Array(texts.length);
+    let possible = 0;
+    for (const { pattern, scores } of terms) {
+      let found = 0;
+      const exact = scores.indexOf(0);
+      if (exact >= 0) found += counts[exact];
+      for (const i of phrases)
+        if (scores[i] < NO_MATCH && texts[i].split(/\s+/u).includes(pattern))
+          found += counts[i];
+      const weight = Math.log(1 + (total - found + 0.5) / (found + 0.5));
+      possible += weight;
+      for (let i = 0; i < texts.length; i++)
+        if (scores[i] < NO_MATCH) weighted[i] += weight * (1 - scores[i]);
+    }
+    return weighted.map((weight) => Math.max(0.001, 1 - weight / possible));
+  }
+
+  return (query: string, showAnonymous = false): SearchResults => {
+    const q = query.trim();
+    const cache = new Map<string, Term>();
+    const cached = (term: string) => {
+      let found = cache.get(term);
+      if (!found) cache.set(term, (found = findTerm(term)));
+      return found;
+    };
+    const groups = (q ? queryGroups(q) : [[]]).flatMap((group) => {
+      const required: Term[] = [];
+      const excluded: Term[] = [];
       for (const term of group) {
         const positive = exclusionTerm(term);
-        if (positive !== undefined) {
-          // Exclude the whole type if any name matches the inverse operand.
-          for (const id of searchTerm(positive).keys()) excluded.add(id);
-        } else required.push(searchTerm(term));
+        const found = cached(positive ?? term);
+        if (positive !== undefined) excluded.push(found);
+        // One word without matches settles the group, however many follow.
+        else if (found.hits.every((hit) => hit < 0)) return [];
+        else required.push(found);
       }
-      records.forEach((record, order) => {
+      return [{ required, excluded }];
+    });
+    const weights =
+      !/[=^!'"|$]/u.test(q) && groups[0]?.required.length > 1
+        ? weighTexts(groups[0].required)
+        : undefined;
+
+    function rank(order: number): Rank | undefined {
+      let best: Rank | undefined;
+      for (const { required: terms, excluded } of groups) {
+        // Exclude the whole type if any name matches the inverse operand.
         if (
-          (!showAnonymous && record.anonymous) ||
-          excluded.has(record.id) ||
-          (tokenScores && !tokenScores.has(record.id)) ||
-          required.some((matches) => !matches.has(record.id))
+          terms.some(({ hits }) => hits[order] < 0) ||
+          excluded.some(({ hits }) => hits[order] >= 0)
         )
-          return;
-        const hits = required.map((matches) => matches.get(record.id)!);
-        const field =
-          hits.filter(({ item }) => item.field).sort(compareHits)[0]?.item
-            .field ?? null;
-        const highlights = new Map<number, SearchMatch>();
-        for (const hit of hits) {
-          const match = highlights.get(hit.item.refIndex);
-          const indices = hit.indices;
-          highlights.set(hit.item.refIndex, {
-            text: hit.item.text,
-            field: hit.item.field,
-            indices: [...(match?.indices ?? []), ...indices],
-          });
+          continue;
+        let score = 0;
+        let prefixes = 0;
+        let member = false;
+        for (const term of terms) {
+          const hit = term.hits[order];
+          // Fuse raises a perfect score so that it can be weighted.
+          score += term.scores[occurrences[hit]] || Number.EPSILON;
+          prefixes += term.prefixes[occurrences[hit]];
+          member ||= hit >= members[order];
         }
-        const result: RankedResult = {
-          record,
-          field,
-          matches: [...highlights.values()],
-          score:
-            tokenScores?.get(record.id) ??
-            (hits.length
-              ? hits.reduce((sum, hit) => sum + hit.score, 0) / hits.length
-              : 1),
-          prefixes: hits.filter(({ prefix }) => prefix).length,
-          order,
-        };
-        const best = found.get(record.id);
-        if (!best || compareResults(result, best) < 0)
-          found.set(record.id, result);
-      });
+        score = terms.length ? score / terms.length : 1;
+        if (weights) {
+          score = 1;
+          for (let i = starts[order]; i < starts[order + 1]; i++)
+            score *= weights[occurrences[i]];
+        }
+        const found = { score, prefixes, member, terms };
+        if (!best || compareRanks(found, best) < 0) best = found;
+      }
+      return best;
     }
-    return [...found.values()]
-      .sort(compareResults)
-      .map(({ record, field, matches }) => ({ record, field, matches }));
+
+    // Many types share a score, and those are visited in their final order.
+    const ranking = new Map<number, number[][]>();
+    const most = Math.max(0, ...groups.map(({ required }) => required.length));
+    for (let order = 0; order < records.length; order++) {
+      const found = rank(order);
+      if (!found || (!showAnonymous && records[order].anonymous)) continue;
+      let ties = ranking.get(found.score);
+      if (!ties) ranking.set(found.score, (ties = []));
+      const tie = 2 * (most - found.prefixes) + Number(found.member);
+      (ties[tie] ??= []).push(order);
+    }
+    const ranked = [...ranking.keys()]
+      .sort((a, b) => a - b)
+      .flatMap((score) => ranking.get(score)!.flat());
+
+    function result(order: number): SearchResult {
+      const record = records[order];
+      const names = typeNames(record);
+      const { terms } = rank(order)!;
+      const hits = terms.map(({ pattern, scores, prefixes, hits }) => {
+        const occurrence = hits[order];
+        const text = occurrences[occurrence];
+        const field = record.fields[occurrence - members[order]] ?? null;
+        return {
+          occurrence,
+          field,
+          text: field?.name ?? names[occurrence - starts[order]],
+          score: scores[text],
+          prefix: prefixes[text],
+          indices: Fuse.match(pattern, texts[text], options).indices ?? [],
+        };
+      });
+      const [closest] = hits
+        .filter(({ field }) => field)
+        .sort(
+          (a, b) =>
+            a.score - b.score ||
+            b.prefix - a.prefix ||
+            a.occurrence - b.occurrence,
+        );
+      const highlights = new Map<number, SearchMatch>();
+      for (const { occurrence, field, text, indices } of hits) {
+        const previous = highlights.get(occurrence)?.indices ?? [];
+        highlights.set(occurrence, {
+          text,
+          field,
+          indices: [...previous, ...indices],
+        });
+      }
+      return {
+        record,
+        field: closest?.field ?? null,
+        matches: [...highlights.values()],
+      };
+    }
+    return {
+      length: ranked.length,
+      slice: (start, end) => ranked.slice(start, end).map(result),
+    };
   };
 }

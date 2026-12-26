@@ -1,6 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createTypeSearch } from "../../../../src/catalog/search/engine.ts";
+import * as engine from "../../../../src/catalog/search/engine.ts";
+
+function createTypeSearch(records) {
+  const search = engine.createTypeSearch(records);
+  return (...query) => search(...query).slice();
+}
 
 const records = [
   {

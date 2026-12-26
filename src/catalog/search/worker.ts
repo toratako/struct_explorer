@@ -1,7 +1,7 @@
 import {
   createTypeSearch,
   type SearchRecord,
-  type SearchResult,
+  type SearchResults,
 } from "./engine.ts";
 import { SEARCH_PAGE_SIZE, type PageRequest } from "./pages.ts";
 
@@ -20,7 +20,7 @@ export interface SearchRequest {
 const records: SearchRecord[] = [];
 let search: ReturnType<typeof createTypeSearch> | undefined;
 let generation = 0;
-let results: SearchResult[] = [];
+let results: SearchResults = [];
 
 function page(start: number) {
   return results
