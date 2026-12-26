@@ -18,6 +18,7 @@ import { loadInspectorTabs } from "../plugins/index.ts";
 import { createSourceViewer } from "./source/viewer.ts";
 import { findField, recordsById } from "./catalog/lookup.ts";
 import { createTypeIndex } from "./catalog/view.ts";
+import { prepareTypeReferences } from "./catalog/references.ts";
 import { createReferencedBy } from "./catalog/referrers.ts";
 import { createWorkspaceFiles } from "./workspace/files.ts";
 import { createWorkspaceStorage } from "./workspace/storage.ts";
@@ -145,6 +146,7 @@ async function loadDataset(entry: DatasetEntry) {
   ]);
   render(session);
   save();
+  void prepareTypeReferences(records, signal);
   if (extensions.errors.length) toast(extensions.errors.join("\n"), true);
 }
 

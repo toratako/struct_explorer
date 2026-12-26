@@ -14,6 +14,15 @@ export function yieldToInput(): Promise<void> {
   });
 }
 
+// Unlike yieldToInput, this lets the browser paint first.
+export function whenIdle(): Promise<void> {
+  return new Promise((resolve) => {
+    if (typeof requestIdleCallback === "function")
+      requestIdleCallback(() => resolve());
+    else setTimeout(resolve, 32);
+  });
+}
+
 // Long loops call this between small batches of work.
 export function createPacer(signal?: AbortSignal, budget = 8) {
   let start = performance.now();
