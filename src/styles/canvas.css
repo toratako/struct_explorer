@@ -40,6 +40,12 @@
   outline-offset: inherit;
   pointer-events: none;
 }
+/* The canvas cursor changes on every press. Stop its inheritance here, or each
+   press restyles all cards and edges. Those that take input set their own. */
+.world,
+.edges {
+  cursor: default;
+}
 .world {
   position: absolute;
   inset: 0;
