@@ -101,6 +101,38 @@ export function createObstacleIndex(cards: Rect[]) {
     visit(root);
     return room;
   }
+  // Cards at most the gap above or below a row, or on it, in no particular order.
+  function beside(y: number, gap: number) {
+    const found: Rect[] = [];
+    function visit(node: Region) {
+      if (y < node.top - gap || y > node.bottom + gap) return;
+      if ("cards" in node) {
+        for (const r of node.cards)
+          if (y >= r.y - gap && y <= r.y + r.height + gap) found.push(r);
+      } else {
+        visit(node.a);
+        visit(node.b);
+      }
+    }
+    visit(root);
+    return found;
+  }
+  // Cards in a column share their edges. List each edge within a band once,
+  // without collecting all the cards there.
+  function edges(edge: (r: Rect) => number) {
+    const groups = new Map<number, Rect[]>();
+    for (const r of cards) {
+      const group = groups.get(edge(r));
+      if (group) group.push(r);
+      else groups.set(edge(r), [r]);
+    }
+    return (top: number, bottom: number) =>
+      [...groups]
+        .filter(([, group]) =>
+          group.some((r) => r.y <= bottom && r.y + r.height >= top),
+        )
+        .map(([x]) => x);
+  }
   // The standard layout aligns cards in columns. A line between columns
   // stays clear for its entire length, including every A* step along it.
   const openColumns = new Map<number, boolean>();
@@ -119,6 +151,9 @@ export function createObstacleIndex(cards: Rect[]) {
   return {
     overlaps,
     escapeDistance,
+    beside,
+    lefts: edges((r) => r.x),
+    rights: edges((r) => r.x + r.width),
     columnBends(a: Point, b: Point, gap: number) {
       columns ??= indexColumns(cards);
       return columnBends(columns, a, b, gap);

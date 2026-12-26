@@ -381,12 +381,13 @@ export function routeEdge(
       if (best) return best;
     }
   }
-  const columns = (rectangles: Rect[]) =>
+  const columns = (top: number, bottom: number) =>
     [
       ...new Set([
         source.x,
         target.x,
-        ...rectangles.flatMap((r) => [r.x - gap, r.x + r.width + gap]),
+        ...obstacles.lefts(top, bottom).map((x) => x - gap),
+        ...obstacles.rights(top, bottom).map((x) => x + gap),
       ]),
     ].sort((a, b) => a - b);
   const rows = (rectangles: Rect[]) =>
@@ -397,41 +398,82 @@ export function routeEdge(
         ...rectangles.flatMap((r) => [r.y - gap, r.y + r.height + gap]),
       ]),
     ].sort((a, b) => a - b);
-  const nearby = cards.filter(
-    (r) =>
-      (source.y >= r.y - gap && source.y <= r.y + r.height + gap) ||
-      (target.y >= r.y - gap && target.y <= r.y + r.height + gap),
-  );
+  const nearby = [
+    ...new Set([
+      ...obstacles.beside(source.y, gap),
+      ...obstacles.beside(target.y, gap),
+    ]),
+  ];
   // Try the rows around the ports first. Cards outside that horizontal band
   // cannot obstruct it, so their columns only subdivide traversable segments.
   // Enclosures can require leaving the band; retain the full-grid fallback.
   const localRows = rows(nearby);
   const top = localRows[0],
     bottom = localRows[localRows.length - 1];
-  const localColumns = columns(
-    cards.filter((r) => r.y <= bottom && r.y + r.height >= top),
-  );
-  const local = search(localColumns, localRows);
+  const local = search(columns(top, bottom), localRows);
   return local.length || nearby.length === cards.length
     ? local
-    : search(columns(cards), rows(cards));
+    : search(columns(-Infinity, Infinity), rows(cards));
 
   function search(xs: number[], ys: number[]) {
     const width = xs.length;
-    // Most of the Cartesian grid is never visited. Check only the points and
-    // segments A* reaches, and share their costs across both arrival directions.
-    const points: Point[] = [];
-    const point = (at: number) =>
-      (points[at] ??= { x: xs[at % width], y: ys[Math.floor(at / width)] });
-    const allowed = new Uint8Array(width * ys.length);
-    const from = ys.indexOf(source.y) * width + xs.indexOf(source.x);
-    const to = ys.indexOf(target.y) * width + xs.indexOf(target.x);
-    const queue = new Queue(),
-      costs = new Map<number, number>(),
-      parents = new Map<number, number>(),
-      segments = new Map<number, number>();
-    const initial = from * 2; // 0 horizontal, 1 vertical
-    costs.set(initial, 0);
+    const columnLines = xs.map(congestion.column),
+      rowLines = ys.map(congestion.row);
+    // Most of the full Cartesian grid is never visited. Number the points as
+    // A* reaches them, so that only this lookup covers the entire grid.
+    const ids = new Int32Array(width * ys.length);
+    const points: Point[] = [source],
+      cells = [-1];
+    // Two entries for each point: 0 horizontal, 1 vertical. A step leads right
+    // or down from its point, and is shared by both arrival directions.
+    const costs = [Infinity, Infinity],
+      parents = [0, 0],
+      steps = [-1, -1];
+    function reach(cell: number) {
+      if (!ids[cell]) {
+        ids[cell] = points.length;
+        points.push({ x: xs[cell % width], y: ys[Math.floor(cell / width)] });
+        cells.push(cell);
+        costs.push(Infinity, Infinity);
+        parents.push(0, 0);
+        steps.push(-1, -1);
+      }
+      return ids[cell];
+    }
+    function measure(cell: number, direction: number, a: Point, b: Point) {
+      const travel = distance(a, b);
+      // Any longer step would also intersect a card that contains its end.
+      if (travel < EPS && obstacles.inside(b)) return Infinity;
+      if (obstacles.intersects(a, b)) return Infinity;
+      const column = cell % width,
+        row = Math.floor(cell / width);
+      if (direction === 0)
+        return (
+          travel +
+          congestion.step(
+            true,
+            rowLines[row],
+            columnLines[column],
+            columnLines[column + 1],
+          )
+        );
+      // Rows this close count as one, with no segments between them.
+      if (travel < EPS) return travel;
+      return (
+        travel +
+        congestion.step(
+          false,
+          columnLines[column],
+          rowLines[row],
+          rowLines[row + 1],
+        )
+      );
+    }
+    const from = reach(ys.indexOf(source.y) * width + xs.indexOf(source.x));
+    const to = reach(ys.indexOf(target.y) * width + xs.indexOf(target.x));
+    const queue = new Queue();
+    const initial = from * 2;
+    costs[initial] = 0;
     // A route arriving horizontally must still turn if it needs vertical
     // travel (and vice versa). Every such turn costs at least one bend.
     const estimate = (p: Point, direction: number) => {
@@ -439,62 +481,57 @@ export function routeEdge(
       return distance(p, target) + (needsTurn ? BEND_COST : 0);
     };
     queue.push({ key: initial, score: 0, cost: estimate(source, 0) });
-    let finish: number | undefined;
+    let finish = 0;
     while (queue.items.length) {
       const current = queue.pop();
-      if (current.score !== costs.get(current.key)) continue;
-      const at = Math.floor(current.key / 2),
-        direction = current.key % 2;
+      if (current.score !== costs[current.key]) continue;
+      const at = current.key >> 1,
+        direction = current.key & 1;
       if (at === to) {
         finish = current.key;
         break;
       }
-      const x = at % width,
-        y = Math.floor(at / width);
-      for (const [next, nextDirection] of [
-        [x > 0 ? at - 1 : -1, 0],
-        [x + 1 < width ? at + 1 : -1, 0],
-        [y > 0 ? at - width : -1, 1],
-        [y + 1 < ys.length ? at + width : -1, 1],
-      ]) {
-        if (next < 0) continue;
-        if (!allowed[next])
-          allowed[next] = obstacles.inside(point(next)) ? 1 : 2;
-        if (allowed[next] === 1) continue;
+      const cell = cells[at],
+        x = cell % width;
+      const neighbors = [
+        x > 0 ? cell - 1 : -1,
+        x + 1 < width ? cell + 1 : -1,
+        cell - width,
+        cell + width < ids.length ? cell + width : -1,
+      ];
+      for (let side = 0; side < 4; side++) {
+        if (neighbors[side] < 0) continue;
+        const next = reach(neighbors[side]),
+          nextDirection = side >> 1;
         const key = next * 2 + nextDirection,
-          segment = Math.min(at, next) * 2 + nextDirection;
-        let step = segments.get(segment);
-        if (step === undefined) {
-          step = obstacles.intersects(point(at), point(next))
-            ? Infinity
-            : distance(point(at), point(next)) +
-              congestion.cost(point(at), point(next));
-          segments.set(segment, step);
-        }
-        if (!Number.isFinite(step)) continue;
+          segment = (side & 1 ? at : next) * 2 + nextDirection;
+        if (steps[segment] < 0)
+          steps[segment] = measure(
+            Math.min(cell, neighbors[side]),
+            nextDirection,
+            points[at],
+            points[next],
+          );
         const score =
-          current.score + step + (direction !== nextDirection ? BEND_COST : 0);
-        if (score >= (costs.get(key) ?? Infinity)) continue;
+          current.score +
+          steps[segment] +
+          (direction !== nextDirection ? BEND_COST : 0);
+        if (score >= costs[key]) continue;
         // An arrival along the other axis can pay one bend and take any
         // continuation available from here. Strict inequality preserves ties.
-        if (score > (costs.get(key ^ 1) ?? Infinity) + BEND_COST) continue;
-        costs.set(key, score);
-        parents.set(key, current.key);
+        if (score > costs[key ^ 1] + BEND_COST) continue;
+        costs[key] = score;
+        parents[key] = current.key;
         queue.push({
           key,
           score,
-          cost: score + estimate(point(next), nextDirection),
+          cost: score + estimate(points[next], nextDirection),
         });
       }
     }
-    if (finish === undefined) return [];
+    if (!finish) return [];
     const path: Point[] = [end];
-    for (
-      let key: number | undefined = finish;
-      key !== undefined;
-      key = parents.get(key)
-    )
-      path.push(point(Math.floor(key / 2)));
+    for (let key = finish; key; key = parents[key]) path.push(points[key >> 1]);
     path.push(start);
     path.reverse();
     return simplify(path);
