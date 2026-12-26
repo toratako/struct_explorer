@@ -60,12 +60,22 @@ export function createResultList(
     { root: scrollRoot, rootMargin: "500px 0px" },
   );
 
-  function fillIdlePage() {
+  // Every frame that follows a fill updates the whole list's layout and
+  // visibility. Fill a few milliseconds of pages before each one.
+  function fillIdlePages(deadline?: IdleDeadline) {
     idle = undefined;
     if (!visible) return;
-    while (next < pages.length && pages[next].firstChild) next++;
-    if (next >= pages.length) return;
-    fill(pages[next++]);
+    const start = performance.now();
+    do {
+      while (next < pages.length && pages[next].firstChild) next++;
+      if (next >= pages.length) return;
+      fill(pages[next++]);
+    } while (
+      loading.size < 4 &&
+      performance.now() - start < 12 &&
+      deadline &&
+      deadline.timeRemaining() > 2
+    );
     schedule();
   }
 
@@ -73,8 +83,8 @@ export function createResultList(
     if (visible && idle === undefined && next < pages.length)
       idle =
         typeof requestIdleCallback === "function"
-          ? requestIdleCallback(fillIdlePage)
-          : window.setTimeout(fillIdlePage, 32);
+          ? requestIdleCallback(fillIdlePages)
+          : window.setTimeout(fillIdlePages, 32);
   }
 
   new IntersectionObserver(([entry]) => {
